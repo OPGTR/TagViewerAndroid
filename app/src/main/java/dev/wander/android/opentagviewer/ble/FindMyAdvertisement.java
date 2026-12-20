@@ -60,7 +60,25 @@ public final class FindMyAdvertisement {
         VERY_LOW,
     }
 
+    /**
+     * The DULT (Detecting Unwanted Location Trackers) service UUID, 0xFCB2, in its 128-bit form.
+     *
+     * <p><b>An AirTag (2nd generation) near its owner advertises only this.</b> It carries no Apple
+     * manufacturer data at all in that state, so a parser and a hardware scan filter that look
+     * for Apple's company ID never see it, and the tag presents as "never nearby" however close it
+     * is. Separated, it sends this and the ordinary offline-finding frame together. Reported in
+     * malmeloo/FindMy.py#287 and fixed the same way in malmeloo/hass-FindMy#56.
+     */
+    public static final String DULT_SERVICE_UUID = "0000fcb2-0000-1000-8000-00805f9b34fb";
+
     private final State state;
+
+    /**
+     * Null when the advertisement does not say, which is the case for a DULT-only frame: its
+     * status byte is not Apple's (FindMy.py#287), and nobody has mapped its battery bits yet.
+     * Reading Apple's bits 6-7 out of it would be a confident wrong answer.
+     */
+    @Nullable
     private final BatteryLevel batteryLevel;
 
     /** The raw status byte, kept so a bug report can quote it rather than only our reading. */
@@ -90,6 +108,24 @@ public final class FindMyAdvertisement {
 
         final int status = appleManufacturerData[2] & 0xFF;
         return new FindMyAdvertisement(state, batteryLevelOf(status), status);
+    }
+
+    /**
+     * Reads a DULT service-data frame from an accessory that sent no Apple manufacturer data.
+     *
+     * <p>Only used as a fallback: when Apple data is present, {@link #parse} reads it and this is
+     * not consulted. A DULT-only frame is what an AirTag (2nd generation) sends while its owner is
+     * near (FindMy.py#287), so the state is {@link State#OWNER_NEARBY}. Whether the sender is ours
+     * is still decided by the address, exactly as for the Apple frame.
+     *
+     * @param dultServiceData the service data for {@link #DULT_SERVICE_UUID}. Null-safe.
+     */
+    @Nullable
+    public static FindMyAdvertisement parseDult(@Nullable final byte[] dultServiceData) {
+        if (dultServiceData == null || dultServiceData.length < 1) {
+            return null;
+        }
+        return new FindMyAdvertisement(State.OWNER_NEARBY, null, dultServiceData[0] & 0xFF);
     }
 
     /**

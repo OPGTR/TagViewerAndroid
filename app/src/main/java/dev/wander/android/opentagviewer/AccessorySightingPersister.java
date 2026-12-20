@@ -206,6 +206,12 @@ public final class AccessorySightingPersister {
     }
 
     private void persistLastSighting(final NearbyTagSighting sighting) {
+        // A DULT-only frame (an AirTag 2nd generation near its owner) carries no battery reading
+        // we can decode. Storing nothing keeps the last real reading rather than inventing one,
+        // and storeLastSighting would throw on a null level in any case.
+        if (sighting.getBatteryLevel() == null) {
+            return;
+        }
         this.beaconRepo.storeLastSighting(
                         sighting.getBeaconId(),
                         sighting.getBatteryLevel(),

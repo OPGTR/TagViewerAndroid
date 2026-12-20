@@ -96,4 +96,25 @@ public class FindMyAdvertisementTest {
         assertNull(FindMyAdvertisement.parse(new byte[] {0x12, 0x19}));
         assertNull(FindMyAdvertisement.parse(new byte[] {}));
     }
+
+    /**
+     * <b>A DULT-only frame is an AirTag (2nd generation) beside its owner.</b> These bytes are
+     * constructed, not captured: the first byte is the status byte and the last carries key bits,
+     * per malmeloo/FindMy.py#287. Pinned so the state is right and no battery is invented from a
+     * byte whose encoding is not Apple's.
+     */
+    @Test
+    public void readsADultFrameAsOwnerNearbyWithNoBattery() {
+        final FindMyAdvertisement dult =
+                FindMyAdvertisement.parseDult(new byte[] {(byte) 0x90, 0x00, 0x00, 0x03});
+        assertEquals(State.OWNER_NEARBY, dult.getState());
+        assertNull(dult.getBatteryLevel());
+        assertEquals(0x90, dult.getStatusByte());
+    }
+
+    @Test
+    public void ignoresAnEmptyOrMissingDultFrame() {
+        assertNull(FindMyAdvertisement.parseDult(null));
+        assertNull(FindMyAdvertisement.parseDult(new byte[] {}));
+    }
 }

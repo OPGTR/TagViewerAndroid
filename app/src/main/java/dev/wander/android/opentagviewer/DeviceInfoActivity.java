@@ -764,8 +764,11 @@ public class DeviceInfoActivity extends AppCompatActivity
 
         this.binding.setBleLastSeen(this.getString(R.string.seen_just_now));
         this.binding.setBleSignalStrength(NearbyTagLabel.signalStrengthBars(sighting.getRssi()));
-        this.binding.setBleBatteryLevel(
-                this.getString(NearbyTagLabel.shortBatteryLabel(sighting.getBatteryLevel())));
+        // Null for a DULT-only frame (AirTag 2nd generation near its owner): its status byte is
+        // not Apple's, so say it is unknown rather than decode it as if it were.
+        this.binding.setBleBatteryLevel(this.getString(sighting.getBatteryLevel() == null
+                ? R.string.battery_level_unknown
+                : NearbyTagLabel.shortBatteryLabel(sighting.getBatteryLevel())));
         this.showStatusByteForDebugging(sighting.getStatusByte());
 
         this.showBluetoothSection(true);
