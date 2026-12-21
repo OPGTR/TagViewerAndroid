@@ -519,4 +519,10 @@ Appleが要求を拒否しただけなら、少し待ってからもう一度お
     <string name="findmy_location_unavailable">位置情報を利用できません</string>
     <string name="findmy_manage_items">持ち物を管理</string>
     <string name="findmy_notification_settings">通知</string>
+    <string name="find_direction_turn">方向を知るには、スマートフォンを胸に平らに当て、その場でゆっくり回ってください。1周を約30秒かけて回ります。</string>
+    <string name="find_direction_keep_turning">リングが埋まるまで、ゆっくり回り続けてください。</string>
+    <string name="find_direction_rough">おおよその方向です。回り続けると精度が上がります。</string>
+    <string name="find_direction_good">矢印は最も強い信号の方向を示します。壁や反射で誤ることがあります。</string>
+    <string name="find_direction_unclear">ここでははっきりした方向がわかりません。開けた場所でもう一度お試しください。</string>
+    <string name="find_direction_no_compass">このスマートフォンにはコンパスがないため、近さのみ表示できます。</string>
 </resources>

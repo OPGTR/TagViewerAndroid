@@ -519,4 +519,10 @@ Als Apple het verzoek simpelweg weigerde, is even wachten en opnieuw proberen he
     <string name="findmy_location_unavailable">Locatie niet beschikbaar</string>
     <string name="findmy_manage_items">Mijn voorwerpen beheren</string>
     <string name="findmy_notification_settings">Meldingen</string>
+    <string name="find_direction_turn">Voor een richting: houd de telefoon plat tegen je borst en draai langzaam om je as - één volledige draai in ongeveer 30 seconden.</string>
+    <string name="find_direction_keep_turning">Blijf langzaam draaien tot de ring vol is.</string>
+    <string name="find_direction_rough">Globale richting. Blijf draaien om hem te verfijnen.</string>
+    <string name="find_direction_good">De pijl wijst naar het sterkste signaal. Muren en reflecties kunnen hem misleiden.</string>
+    <string name="find_direction_unclear">Hier geen duidelijke richting. Probeer het opnieuw op een opener plek.</string>
+    <string name="find_direction_no_compass">Deze telefoon heeft geen kompas, dus alleen de nabijheid kan worden getoond.</string>
 </resources>

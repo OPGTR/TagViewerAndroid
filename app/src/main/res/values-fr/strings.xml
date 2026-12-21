@@ -519,4 +519,10 @@ Si Apple a simplement refusé la requête, il vaut mieux attendre et réessayer.
     <string name="findmy_location_unavailable">Position indisponible</string>
     <string name="findmy_manage_items">Gérer mes objets</string>
     <string name="findmy_notification_settings">Notifications</string>
+    <string name="find_direction_turn">Pour obtenir une direction, tenez le téléphone à plat contre votre poitrine et tournez lentement sur vous-même - un tour complet en 30 secondes environ.</string>
+    <string name="find_direction_keep_turning">Continuez à tourner lentement jusqu’à ce que l’anneau soit complet.</string>
+    <string name="find_direction_rough">Direction approximative. Continuez à tourner pour l’affiner.</string>
+    <string name="find_direction_good">La flèche indique le signal le plus fort. Les murs et les reflets peuvent la tromper.</string>
+    <string name="find_direction_unclear">Aucune direction nette ici. Réessayez depuis un endroit plus dégagé.</string>
+    <string name="find_direction_no_compass">Ce téléphone n’a pas de boussole : seule la proximité peut être affichée.</string>
 </resources>

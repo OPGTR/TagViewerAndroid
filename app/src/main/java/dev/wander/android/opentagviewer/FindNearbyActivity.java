@@ -4,6 +4,10 @@ package dev.wander.android.opentagviewer;
 import android.bluetooth.le.ScanSettings;
 import android.content.Context;
 import android.content.Intent;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.VibrationEffect;
@@ -20,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
+import dev.wander.android.opentagviewer.ble.BearingEstimator;
 import dev.wander.android.opentagviewer.ble.BlePermissions;
 import dev.wander.android.opentagviewer.ble.NearbyTagSighting;
 import dev.wander.android.opentagviewer.ble.NearbyTagWatcher;
@@ -28,6 +33,8 @@ import dev.wander.android.opentagviewer.db.repo.BeaconRepository;
 import dev.wander.android.opentagviewer.db.room.OpenTagViewerDatabase;
 import dev.wander.android.opentagviewer.python.AppDependencies;
 import dev.wander.android.opentagviewer.ui.compat.WindowPaddingUtil;
+import dev.wander.android.opentagviewer.ui.find.DirectionView;
+import dev.wander.android.opentagviewer.ui.find.Heading;
 import dev.wander.android.opentagviewer.ui.find.ProximityCircleView;
 import dev.wander.android.opentagviewer.util.parse.BeaconDataParser;
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
@@ -38,11 +45,13 @@ import io.reactivex.rxjava3.disposables.Disposable;
 /**
  * "Find": a full-screen hot/cold gauge for one tag, from its Bluetooth signal strength.
  *
- * <p><b>Why no arrow, unlike Apple's.</b> Apple's Find Nearby points with UWB, through a session
+ * <p><b>The arrow is not Apple's.</b> Apple's Find Nearby points with UWB, through a session
  * keyed with the owner's keys over a protocol nobody has published (issue #253 upstream). Android
  * has UWB hardware and an API for it, but nothing to talk to the tag with. Bluetooth signal
- * strength is what is left, and it gives proximity, not direction - so this screen says "warmer",
- * which is true, rather than drawing an arrow, which would not be.
+ * strength is what is left. On its own it gives proximity, not direction; paired with the compass
+ * while the person turns on the spot, their body's shadow gives a rough direction - see
+ * {@link BearingEstimator}. So the arrow only appears after a turn, is drawn faint while it is
+ * rough, and the screen says that walls and reflections can mislead it, because they can.
  *
  * <p>The listening is the same {@link NearbyTagWatcher} the device screen uses, at the
  * low-latency scan rate, for this one tag. Every sighting also goes through
@@ -57,7 +66,15 @@ public class FindNearbyActivity extends AppCompatActivity {
     /** No advertisement for this long and the reading is withdrawn rather than left stale. */
     static final long SILENCE_MS = 8_000L;
 
+    /** Within this many degrees of the arrow counts as facing the item, for the buzz. */
+    static final double FACING_DEG = 15.0;
+
+    /** A heading older than this is not paired with a reading - the sensor stalled. */
+    static final long HEADING_STALE_MS = 1_000L;
+
     private final ProximityMeter meter = new ProximityMeter();
+    private final BearingEstimator bearings = new BearingEstimator();
+    private final float[] rotation = new float[9];
     private final CompositeDisposable lifetime = new CompositeDisposable();
 
     private String beaconId;
@@ -73,6 +90,28 @@ public class FindNearbyActivity extends AppCompatActivity {
     private TextView levelView;
     private TextView trendView;
     private ProximityCircleView circle;
+    private DirectionView direction;
+    private TextView directionText;
+
+    @Nullable private SensorManager sensors;
+    @Nullable private Sensor rotationSensor;
+    private double heading = Double.NaN;
+    private long headingAtMs = 0L;
+    private boolean facing = false;
+
+    private final SensorEventListener compass = new SensorEventListener() {
+        @Override
+        public void onSensorChanged(final SensorEvent event) {
+            SensorManager.getRotationMatrixFromVector(FindNearbyActivity.this.rotation, event.values);
+            FindNearbyActivity.this.onHeading(
+                    Heading.degreesFrom(FindNearbyActivity.this.rotation));
+        }
+
+        @Override
+        public void onAccuracyChanged(final Sensor sensor, final int accuracy) {
+            // The rotation vector recalibrates itself; nothing to show.
+        }
+    };
 
     private final ActivityResultLauncher<String[]> askForBluetooth = this.registerForActivityResult(
             new ActivityResultContracts.RequestMultiplePermissions(), result -> this.startListening());
@@ -94,6 +133,14 @@ public class FindNearbyActivity extends AppCompatActivity {
         this.levelView = this.findViewById(R.id.find_level);
         this.trendView = this.findViewById(R.id.find_trend);
         this.circle = this.findViewById(R.id.find_circle);
+        this.direction = this.findViewById(R.id.find_direction_arrow);
+        this.directionText = this.findViewById(R.id.find_direction);
+
+        // The fused rotation vector, gyroscope included, rather than the raw magnetometer: turning
+        // on the spot is exactly the motion a magnetometer alone lags behind.
+        this.sensors = this.getSystemService(SensorManager.class);
+        this.rotationSensor = this.sensors == null ? null
+                : this.sensors.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
         this.findViewById(R.id.find_back).setOnClickListener(v -> this.finish());
 
         this.beaconRepo = new BeaconRepository(
@@ -127,6 +174,10 @@ public class FindNearbyActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (this.sensors != null && this.rotationSensor != null) {
+            this.sensors.registerListener(this.compass, this.rotationSensor,
+                    SensorManager.SENSOR_DELAY_GAME);
+        }
         if (this.accessoryJson != null) {
             this.startListening();
         }
@@ -135,6 +186,9 @@ public class FindNearbyActivity extends AppCompatActivity {
     @Override
     protected void onPause() {
         super.onPause();
+        if (this.sensors != null) {
+            this.sensors.unregisterListener(this.compass);
+        }
         this.stopListening();
     }
 
@@ -175,9 +229,13 @@ public class FindNearbyActivity extends AppCompatActivity {
                         this.showNoSignal();
                     } else if (this.lastHeardMs != 0L && since > SILENCE_MS) {
                         this.meter.reset();
+                        this.bearings.reset();
                         this.lastHeardMs = 0L;
                         this.lastLevel = -1;
                         this.showNoSignal();
+                    } else if (this.lastHeardMs != 0L) {
+                        // Readings expire with time even when none arrive.
+                        this.showDirection();
                     }
                 });
     }
@@ -196,10 +254,68 @@ public class FindNearbyActivity extends AppCompatActivity {
     private void onHeard(final NearbyTagSighting sighting) {
         this.lastHeardMs = System.currentTimeMillis();
         this.meter.add(sighting.getRssi());
+        if (this.lastHeardMs - this.headingAtMs <= HEADING_STALE_MS) {
+            this.bearings.add(this.heading, sighting.getRssi(), this.lastHeardMs);
+        }
         this.showReading();
+        this.showDirection();
+    }
+
+    void onHeading(final double raw) {
+        if (Double.isNaN(raw)) {
+            return;
+        }
+        this.heading = Heading.smooth(this.heading, raw, 0.2);
+        this.headingAtMs = System.currentTimeMillis();
+        this.direction.setHeading(this.heading);
+        this.buzzWhenFacing();
+    }
+
+    private void showDirection() {
+        if (this.rotationSensor == null) {
+            this.directionText.setText(R.string.find_direction_no_compass);
+            return;
+        }
+        final BearingEstimator.Estimate estimate =
+                this.bearings.estimate(System.currentTimeMillis());
+        this.direction.setEstimate(estimate);
+        this.directionText.setText(directionMessage(estimate));
+        this.direction.setContentDescription(this.directionText.getText());
+        this.buzzWhenFacing();
+    }
+
+    /** What to tell the person, for an estimate. */
+    public static int directionMessage(final BearingEstimator.Estimate estimate) {
+        switch (estimate.quality) {
+            case GOOD:
+                return R.string.find_direction_good;
+            case ROUGH:
+                return R.string.find_direction_rough;
+            default:
+                final int covered = estimate.coveredCount();
+                if (covered == 0) {
+                    return R.string.find_direction_turn;
+                }
+                // The circle is all but done and still no shadow showed: turning more will not help.
+                return covered >= BearingEstimator.BINS - 1
+                        ? R.string.find_direction_unclear : R.string.find_direction_keep_turning;
+        }
+    }
+
+    /** A light tap when the person turns to face the arrow, once per time they come round to it. */
+    private void buzzWhenFacing() {
+        final double relative = this.direction.getRelativeBearing();
+        final boolean nowFacing = !Double.isNaN(relative) && Math.abs(relative) <= FACING_DEG;
+        if (nowFacing && !this.facing) {
+            this.vibrate(20L);
+        }
+        this.facing = nowFacing;
     }
 
     private void showSearching() {
+        this.direction.clear();
+        this.directionText.setText(this.rotationSensor == null
+                ? R.string.find_direction_no_compass : R.string.find_direction_turn);
         this.levelView.setTextSize(40);
         this.levelView.setText(R.string.find_searching);
         this.trendView.setText("");
@@ -207,6 +323,8 @@ public class FindNearbyActivity extends AppCompatActivity {
     }
 
     private void showNoSignal() {
+        this.direction.clear();
+        this.directionText.setText("");
         this.levelView.setTextSize(18);
         this.levelView.setText(R.string.find_no_signal);
         this.trendView.setText("");
@@ -238,11 +356,14 @@ public class FindNearbyActivity extends AppCompatActivity {
 
     /** One short buzz per level gained, stronger the closer it gets. */
     private void tick(final int level) {
+        this.vibrate(30L + 25L * level);
+    }
+
+    private void vibrate(final long ms) {
         final Vibrator vibrator = this.getSystemService(Vibrator.class);
         if (vibrator == null || !vibrator.hasVibrator()) {
             return;
         }
-        final long ms = 30L + 25L * level;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             vibrator.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE));
         } else {

@@ -519,4 +519,10 @@
     <string name="findmy_location_unavailable">無法使用位置</string>
     <string name="findmy_manage_items">管理我的物品</string>
     <string name="findmy_notification_settings">通知</string>
+    <string name="find_direction_turn">要取得方向，請將手機平貼在胸前，原地慢慢轉身——轉一整圈約 30 秒。</string>
+    <string name="find_direction_keep_turning">請繼續慢慢轉動，直到圓環填滿。</string>
+    <string name="find_direction_rough">大致方向。繼續轉動可使其更準確。</string>
+    <string name="find_direction_good">箭頭指向訊號最強的方向。牆壁和反射可能造成偏差。</string>
+    <string name="find_direction_unclear">此處無法確定明確方向。請換到更開闊的地方再試。</string>
+    <string name="find_direction_no_compass">此手機沒有指南針，因此只能顯示遠近。</string>
 </resources>

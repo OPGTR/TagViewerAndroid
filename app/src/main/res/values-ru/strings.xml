@@ -519,4 +519,10 @@
     <string name="findmy_location_unavailable">Геопозиция недоступна</string>
     <string name="findmy_manage_items">Управление вещами</string>
     <string name="findmy_notification_settings">Уведомления</string>
+    <string name="find_direction_turn">Чтобы узнать направление, прижмите телефон плашмя к груди и медленно повернитесь на месте - полный оборот примерно за 30 секунд.</string>
+    <string name="find_direction_keep_turning">Продолжайте медленно поворачиваться, пока кольцо не заполнится.</string>
+    <string name="find_direction_rough">Приблизительное направление. Продолжайте поворачиваться, чтобы уточнить его.</string>
+    <string name="find_direction_good">Стрелка указывает на самый сильный сигнал. Стены и отражения могут её сбить.</string>
+    <string name="find_direction_unclear">Здесь направление неясно. Попробуйте снова с более открытого места.</string>
+    <string name="find_direction_no_compass">В этом телефоне нет компаса, поэтому можно показать только близость.</string>
 </resources>

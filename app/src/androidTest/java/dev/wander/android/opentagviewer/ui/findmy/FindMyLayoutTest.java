@@ -2,11 +2,15 @@ package dev.wander.android.opentagviewer.ui.findmy;
 
 import static androidx.test.platform.app.InstrumentationRegistry.getInstrumentation;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
 import android.content.res.Configuration;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
 import android.view.ContextThemeWrapper;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -23,7 +27,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
+import dev.wander.android.opentagviewer.FindNearbyActivity;
 import dev.wander.android.opentagviewer.R;
+import dev.wander.android.opentagviewer.ble.BearingEstimator;
+import dev.wander.android.opentagviewer.ui.find.DirectionView;
 import dev.wander.android.opentagviewer.ui.find.ProximityCircleView;
 
 /**
@@ -208,6 +215,109 @@ public class FindMyLayoutTest {
                 assertEquals("clamped", 1f, circle.getTargetFraction(), 0f);
             });
         }
+    }
+
+    /** One full slow turn with the body's shadow facing {@code tagBearing}. */
+    private static BearingEstimator.Estimate turnedTowards(final double tagBearing) {
+        final BearingEstimator estimator = new BearingEstimator();
+        long t = 0;
+        for (int h = 0; h < 360; h += 20) {
+            final double r = -70 + 6 * Math.cos(Math.toRadians(h - tagBearing));
+            estimator.add(h, (int) Math.round(r), t);
+            t += 1_000;
+        }
+        return estimator.estimate(t);
+    }
+
+    private static boolean isArrow(final Bitmap bitmap, final float cx, final float cy,
+                                   final double screenDeg, final float distance) {
+        final double rad = Math.toRadians(screenDeg);
+        // Screen angle 0 is straight up; clockwise positive, as Canvas.rotate draws it.
+        final int x = Math.round(cx + (float) Math.sin(rad) * distance);
+        final int y = Math.round(cy - (float) Math.cos(rad) * distance);
+        final int pixel = bitmap.getPixel(x, y);
+        return Color.alpha(pixel) > 200 && Color.red(pixel) > 200 && Color.green(pixel) > 200;
+    }
+
+    @Test
+    public void theFindScreenHasItsDirectionControls() {
+        for (final Context context : List.of(this.light, this.dark)) {
+            getInstrumentation().runOnMainSync(() -> {
+                final View screen = LayoutInflater.from(context)
+                        .inflate(R.layout.activity_find_nearby, null);
+                screen.measure(
+                        View.MeasureSpec.makeMeasureSpec(WIDTH_PX, View.MeasureSpec.EXACTLY),
+                        View.MeasureSpec.makeMeasureSpec(SCREEN_HEIGHT_PX, View.MeasureSpec.EXACTLY));
+                screen.layout(0, 0, WIDTH_PX, SCREEN_HEIGHT_PX);
+                final DirectionView arrow = screen.findViewById(R.id.find_direction_arrow);
+                assertTrue("the arrow must have room to draw, got " + arrow.getMeasuredHeight()
+                        + "px", arrow.getMeasuredHeight() > 600);
+                final TextView text = screen.findViewById(R.id.find_direction);
+                assertNotNull(text);
+                assertTrue(text.getMinHeight() > 0);
+            });
+        }
+    }
+
+    /**
+     * The arrow is drawn where the tag lies relative to where the person faces: tag at 100 degrees,
+     * person facing 40, so 60 degrees to the right on screen - and nothing at the opposite side.
+     */
+    @Test
+    public void theArrowPointsWhereTheTagIsRelativeToTheHeading() {
+        getInstrumentation().runOnMainSync(() -> {
+            final DirectionView arrow = new DirectionView(this.light);
+            final int size = 1000;
+            arrow.measure(View.MeasureSpec.makeMeasureSpec(size, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(size, View.MeasureSpec.EXACTLY));
+            arrow.layout(0, 0, size, size);
+
+            arrow.setHeading(40);
+            assertFalse("no arrow before a turn", arrow.isShowingArrow());
+
+            final BearingEstimator.Estimate estimate = turnedTowards(100);
+            assertEquals(BearingEstimator.Quality.GOOD, estimate.quality);
+            arrow.setEstimate(estimate);
+            assertTrue(arrow.isShowingArrow());
+            assertEquals(60, arrow.getRelativeBearing(), 8);
+
+            final Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+            arrow.draw(new Canvas(bitmap));
+            final float c = size / 2f;
+            final float radius = c * 0.8f;
+            final double drawn = arrow.getRelativeBearing();
+            assertTrue("arrow head missing", isArrow(bitmap, c, c, drawn, radius * 0.45f));
+            assertFalse("arrow drawn backwards", isArrow(bitmap, c, c, drawn + 180, radius * 0.7f));
+            assertFalse("arrow drawn at the heading, ignoring the bearing",
+                    isArrow(bitmap, c, c, 0, radius * 0.45f));
+
+            arrow.clear();
+            assertFalse(arrow.isShowingArrow());
+        });
+    }
+
+    @Test
+    public void theFindScreenTellsThePersonWhatToDoAtEachStage() {
+        final BearingEstimator nothing = new BearingEstimator();
+        assertEquals(R.string.find_direction_turn,
+                FindNearbyActivity.directionMessage(nothing.estimate(0)));
+
+        final BearingEstimator half = new BearingEstimator();
+        for (int h = 0; h < 120; h += 20) {
+            half.add(h, -70, 0);
+        }
+        assertEquals(R.string.find_direction_keep_turning,
+                FindNearbyActivity.directionMessage(half.estimate(0)));
+
+        final BearingEstimator flat = new BearingEstimator();
+        for (int h = 0; h < 360; h += 15) {
+            flat.add(h, -70, 0);
+        }
+        assertEquals(R.string.find_direction_unclear,
+                FindNearbyActivity.directionMessage(flat.estimate(0)));
+
+        assertEquals(R.string.find_direction_good,
+                FindNearbyActivity.directionMessage(turnedTowards(200)));
     }
 
     @Test

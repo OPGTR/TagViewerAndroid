@@ -554,4 +554,10 @@ If Apple simply refused the request, waiting and trying again is worth doing fir
     <string name="findmy_location_unavailable">Location unavailable</string>
     <string name="findmy_manage_items">Manage my items</string>
     <string name="findmy_notification_settings">Notifications</string>
+    <string name="find_direction_turn">For a direction, hold the phone flat against your chest and turn slowly on the spot - one full turn in about 30 seconds.</string>
+    <string name="find_direction_keep_turning">Keep turning slowly until the ring fills.</string>
+    <string name="find_direction_rough">Rough direction. Keep turning to refine it.</string>
+    <string name="find_direction_good">The arrow points to the strongest signal. Walls and reflections can mislead it.</string>
+    <string name="find_direction_unclear">No clear direction here. Try again from a more open spot.</string>
+    <string name="find_direction_no_compass">This phone has no compass, so only proximity can be shown.</string>
 </resources>

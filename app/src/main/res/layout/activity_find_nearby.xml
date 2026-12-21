@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     The Find screen: a full-screen hot/cold gauge for one tag, from its Bluetooth signal.
-    Modelled on Apple's Find Nearby screen, without the arrow - see FindNearbyActivity for why
-    there is no arrow.
+    Modelled on Apple's Find Nearby screen. The arrow comes from turning on the spot, not from UWB -
+    see FindNearbyActivity and BearingEstimator.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
@@ -67,12 +67,38 @@
         android:textSize="18sp"
         tools:text="Vous vous rapprochez" />
 
-    <dev.wander.android.opentagviewer.ui.find.ProximityCircleView
-        android:id="@+id/find_circle"
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_margin="24dp"
-        android:layout_weight="1" />
+        android:layout_weight="1">
+
+        <dev.wander.android.opentagviewer.ui.find.ProximityCircleView
+            android:id="@+id/find_circle"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_margin="14dp" />
+
+        <dev.wander.android.opentagviewer.ui.find.DirectionView
+            android:id="@+id/find_direction_arrow"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/find_direction"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="32dp"
+        android:layout_marginEnd="32dp"
+        android:layout_marginBottom="12dp"
+        android:accessibilityLiveRegion="polite"
+        android:fontFamily="@font/nunito_bold"
+        android:gravity="center"
+        android:minHeight="44dp"
+        android:textColor="?attr/colorOnSurface"
+        android:textSize="16sp"
+        tools:text="@string/find_direction_turn" />
 
     <TextView
         android:id="@+id/find_hint"

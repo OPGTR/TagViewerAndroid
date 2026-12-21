@@ -519,4 +519,10 @@ Wenn Apple die Anfrage lediglich abgelehnt hat, lohnt es sich, zu warten und es 
     <string name="findmy_location_unavailable">Standort nicht verfügbar</string>
     <string name="findmy_manage_items">Meine Objekte verwalten</string>
     <string name="findmy_notification_settings">Mitteilungen</string>
+    <string name="find_direction_turn">Für eine Richtung halte das Handy flach an die Brust und dreh dich langsam auf der Stelle - eine ganze Drehung in etwa 30 Sekunden.</string>
+    <string name="find_direction_keep_turning">Dreh dich weiter langsam, bis der Ring voll ist.</string>
+    <string name="find_direction_rough">Ungefähre Richtung. Dreh dich weiter, um sie zu verfeinern.</string>
+    <string name="find_direction_good">Der Pfeil zeigt zum stärksten Signal. Wände und Reflexionen können ihn täuschen.</string>
+    <string name="find_direction_unclear">Hier keine klare Richtung. Versuch es an einer offeneren Stelle erneut.</string>
+    <string name="find_direction_no_compass">Dieses Handy hat keinen Kompass, daher kann nur die Nähe angezeigt werden.</string>
 </resources>
