@@ -34,6 +34,7 @@ import dev.wander.android.opentagviewer.ui.find.ProximityCircleView;
 public class FindMyLayoutTest {
 
     private static final int WIDTH_PX = 1080;
+    private static final int SCREEN_HEIGHT_PX = 2200;
 
     private static final String A_RIDICULOUS_NAME =
             "My absolutely enormous and unreasonably descriptive spare bicycle key tag";
@@ -187,13 +188,19 @@ public class FindMyLayoutTest {
             getInstrumentation().runOnMainSync(() -> {
                 final View screen = LayoutInflater.from(context)
                         .inflate(R.layout.activity_find_nearby, null);
-                measure(screen);
+                // A real screen's height, not UNSPECIFIED: the circle takes the space left over
+                // (height 0dp, weight 1), so with no height to share out it gets none.
+                screen.measure(
+                        View.MeasureSpec.makeMeasureSpec(WIDTH_PX, View.MeasureSpec.EXACTLY),
+                        View.MeasureSpec.makeMeasureSpec(SCREEN_HEIGHT_PX, View.MeasureSpec.EXACTLY));
+                screen.layout(0, 0, WIDTH_PX, SCREEN_HEIGHT_PX);
                 assertNotNull(screen.findViewById(R.id.find_back));
                 assertNotNull(screen.findViewById(R.id.find_title));
                 assertNotNull(screen.findViewById(R.id.find_level));
                 assertNotNull(screen.findViewById(R.id.find_trend));
                 final ProximityCircleView circle = screen.findViewById(R.id.find_circle);
-                assertTrue("the circle must have room to draw", circle.getMeasuredHeight() > 0);
+                assertTrue("the circle must have room to draw, got "
+                        + circle.getMeasuredHeight() + "px", circle.getMeasuredHeight() > 600);
 
                 circle.setFraction(0.8f);
                 assertEquals(0.8f, circle.getTargetFraction(), 0f);
