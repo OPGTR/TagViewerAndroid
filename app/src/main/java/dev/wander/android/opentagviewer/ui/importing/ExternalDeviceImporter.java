@@ -24,6 +24,7 @@ import dev.wander.android.opentagviewer.SamsungFindActivity;
 import dev.wander.android.opentagviewer.samsung.SamsungFindApi;
 import dev.wander.android.opentagviewer.samsung.SamsungFindSource;
 import dev.wander.android.opentagviewer.samsung.SamsungSession;
+import dev.wander.android.opentagviewer.samsung.SmartThingsFind;
 import dev.wander.android.opentagviewer.db.repo.BeaconRepository;
 import dev.wander.android.opentagviewer.db.repo.model.ImportData;
 import dev.wander.android.opentagviewer.db.room.OpenTagViewerDatabase;
@@ -144,12 +145,12 @@ public final class ExternalDeviceImporter {
      */
     public void importFromSamsung() {
         final ExtraSourcesSettings settings = new ExtraSourcesSettings(this.activity);
-        if (!settings.isSamsungConfigured() || SamsungSession.isExpired(settings)) {
+        final SamsungSession session = new SamsungSession(settings);
+        if (!session.isSignedIn() || session.isExpired()) {
             this.activity.startActivity(SamsungFindActivity.toSignInAndImport(this.activity));
             return;
         }
-        final String session = settings.get(ExtraSourcesSettings.SAMSUNG_SESSION);
-        final var async = Observable.fromCallable(() -> SamsungFindSource.api(session).devices())
+        final var async = Observable.fromCallable(() -> SamsungFindSource.client(settings).devices())
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(devices -> {
@@ -182,7 +183,7 @@ public final class ExternalDeviceImporter {
                 }, error -> {
                     Log.w(TAG, "Could not list SmartThings Find devices", error);
                     if (error instanceof SamsungFindApi.SessionExpiredException) {
-                        SamsungSession.markExpired(settings);
+                        session.markExpired();
                         this.activity.startActivity(SamsungFindActivity.toSignInAndImport(this.activity));
                         return;
                     }
@@ -192,14 +193,15 @@ public final class ExternalDeviceImporter {
                 });
     }
 
-    private static OwnedBeacon samsungBeacon(final SamsungFindApi.Device device) {
+    private static OwnedBeacon samsungBeacon(final SmartThingsFind.Device device) {
         final String id = "samsung-" + device.id;
         return OwnedBeacon.builder()
                 .id(id)
                 .version(VERSION)
                 .content(null)
                 .alignmentPlist(null)
-                .accessoryJson(ExternalAccessory.newSamsung(device.id, device.userId, device.name, device.kind))
+                .accessoryJson(ExternalAccessory.newSamsung(device.id, "", device.name,
+                        device.isTag() ? "TAG" : device.kind))
                 .build();
     }
 

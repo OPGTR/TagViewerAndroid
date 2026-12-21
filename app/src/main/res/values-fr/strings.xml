@@ -547,11 +547,11 @@ Home Assistant reçoit ce que l’app reçoit : les positions récupérées quan
     <string name="home_assistant_last_seen_sensor">Vu pour la dernière fois</string>
     <string name="samsung_find">Samsung SmartThings Find</string>
     <string name="settings_samsung_find_subtitle">SmartTag et appareils Galaxy sur la même carte</string>
-    <string name="samsung_find_explainer">Connectez-vous avec votre compte Samsung sur la page SmartThings Find de Samsung, ici dans l’app, puis ajoutez vos SmartTag, téléphones, montres et écouteurs à la carte. Votre mot de passe va à la page de Samsung, pas à cette app.
+    <string name="samsung_find_explainer">Connectez-vous à votre compte Samsung dans le navigateur de votre choix - avec Google, un mot de passe ou une clé d’accès - et le navigateur revient ici tout seul. Ajoutez ensuite vos SmartTag à la carte. Votre mot de passe va à la page de Samsung, jamais à cette app, et la connexion se renouvelle d’elle-même.
 
-Cela passe par le site SmartThings Find, que Samsung ne documente pas : cela peut cesser de fonctionner sans prévenir. SmartThings Find ne garde que la dernière position de chaque appareil, l’historique se construit donc à partir de ce que l’app récupère.</string>
-    <string name="samsung_find_connect">Se connecter avec Samsung</string>
-    <string name="samsung_find_reconnect">Se reconnecter avec Samsung</string>
+Cela utilise SmartThings Find comme le font les apps de Samsung, ce que Samsung ne documente pas : cela peut cesser de fonctionner sans prévenir. SmartThings Find ne garde que la dernière position de chaque SmartTag, l’historique se construit donc à partir de ce que l’app récupère. Les téléphones, montres et écouteurs Galaxy sont listés, mais seuls les SmartTag ont une position ici.</string>
+    <string name="samsung_find_connect">Se connecter à Samsung dans le navigateur</string>
+    <string name="samsung_find_reconnect">Se reconnecter à Samsung</string>
     <string name="samsung_find_import">Ajouter mes appareils Samsung</string>
     <string name="samsung_find_disconnect">Se déconnecter</string>
     <string name="samsung_find_not_signed_in">Non connecté.</string>
@@ -583,4 +583,12 @@ Cela passe par le site SmartThings Find, que Samsung ne documente pas : cela peu
     <string name="find_signal_strong">signal fort</string>
     <string name="find_signal_medium">signal moyen</string>
     <string name="find_signal_weak">signal faible</string>
+    <string name="samsung_find_sign_in_first">Connectez-vous d’abord à Samsung, puis vos appareils pourront être ajoutés.</string>
+    <string name="samsung_find_preparing">Préparation de la connexion Samsung…</string>
+    <string name="samsung_find_finish_in_browser">Terminez la connexion dans le navigateur. Il vous ramènera ici.</string>
+    <string name="samsung_find_choose_browser">Se connecter avec quel navigateur ?</string>
+    <string name="samsung_find_no_browser">Aucun navigateur de ce téléphone ne peut ouvrir la connexion Samsung.</string>
+    <string name="samsung_find_sign_in_failed">Échec de la connexion Samsung : %1$s</string>
+    <string name="samsung_find_sign_in_stale">Cette connexion n’a pas été lancée depuis cet écran. Relancez-la ici.</string>
+    <string name="samsung_find_finishing">Finalisation de la connexion…</string>
 </resources>

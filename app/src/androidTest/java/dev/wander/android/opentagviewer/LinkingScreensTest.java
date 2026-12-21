@@ -31,6 +31,7 @@ import org.junit.runner.RunWith;
 import java.util.List;
 
 import dev.wander.android.opentagviewer.homeassistant.HomeAssistantSettings;
+import dev.wander.android.opentagviewer.samsung.SamsungAuth;
 import dev.wander.android.opentagviewer.samsung.SamsungSession;
 import dev.wander.android.opentagviewer.source.ExtraSourcesSettings;
 
@@ -49,7 +50,7 @@ public class LinkingScreensTest {
     public void forgetBothLinks() {
         this.target = getInstrumentation().getTargetContext();
         new HomeAssistantSettings(this.target).unlink();
-        SamsungSession.signOut(new ExtraSourcesSettings(this.target));
+        new SamsungSession(new ExtraSourcesSettings(this.target)).signOut();
     }
 
     @After
@@ -58,7 +59,7 @@ public class LinkingScreensTest {
             this.scenario.close();
         }
         new HomeAssistantSettings(this.target).unlink();
-        SamsungSession.signOut(new ExtraSourcesSettings(this.target));
+        new SamsungSession(new ExtraSourcesSettings(this.target)).signOut();
     }
 
     @Test
@@ -82,9 +83,7 @@ public class LinkingScreensTest {
                 final View samsung = LayoutInflater.from(context).inflate(R.layout.activity_samsung_find, null);
                 for (final int id : new int[] {R.id.samsung_find_root, R.id.samsung_find_back,
                         R.id.samsung_find_explainer, R.id.samsung_find_status, R.id.samsung_find_connect,
-                        R.id.samsung_find_import, R.id.samsung_find_disconnect, R.id.samsung_find_login,
-                        R.id.samsung_find_login_cancel, R.id.samsung_find_login_progress,
-                        R.id.samsung_find_webview_holder}) {
+                        R.id.samsung_find_import, R.id.samsung_find_disconnect}) {
                     assertNotNull("samsung id " + id, samsung.findViewById(id));
                 }
             });
@@ -126,7 +125,8 @@ public class LinkingScreensTest {
 
     @Test
     public void samsungSignedInOffersAddingDevices() {
-        SamsungSession.store(new ExtraSourcesSettings(this.target), "SESSION");
+        new SamsungSession(new ExtraSourcesSettings(this.target)).signedIn(
+                new SamsungAuth.Tokens("ACC", "REF", "user", "https://auth"));
         this.scenario = ActivityScenario.launch(SamsungFindActivity.class);
         Eventually.check(() -> onView(withId(R.id.samsung_find_status))
                 .check(matches(withText(R.string.samsung_find_signed_in))));
@@ -137,9 +137,9 @@ public class LinkingScreensTest {
     /** An ended session says so and offers signing in again, rather than going quiet. */
     @Test
     public void anExpiredSamsungSessionAsksToSignInAgain() {
-        final ExtraSourcesSettings settings = new ExtraSourcesSettings(this.target);
-        SamsungSession.store(settings, "SESSION");
-        SamsungSession.markExpired(settings);
+        final SamsungSession session = new SamsungSession(new ExtraSourcesSettings(this.target));
+        session.signedIn(new SamsungAuth.Tokens("ACC", "REF", "user", "https://auth"));
+        session.markExpired();
         this.scenario = ActivityScenario.launch(SamsungFindActivity.class);
         Eventually.check(() -> onView(withId(R.id.samsung_find_status))
                 .check(matches(withText(R.string.samsung_find_expired))));

@@ -547,10 +547,10 @@ Home Assistant erhält, was diese App erhält: Standorte, die bei geöffneter Ka
     <string name="home_assistant_last_seen_sensor">Zuletzt gesehen</string>
     <string name="samsung_find">Samsung SmartThings Find</string>
     <string name="settings_samsung_find_subtitle">SmartTags und Galaxy-Geräte auf derselben Karte</string>
-    <string name="samsung_find_explainer">Melde dich hier in der App auf Samsungs SmartThings-Find-Seite mit deinem Samsung-Konto an und füge deine SmartTags, Handys, Uhren und Earbuds zur Karte hinzu. Dein Passwort geht an Samsungs Seite, nicht an diese App.
+    <string name="samsung_find_explainer">Melde dich im Browser deiner Wahl bei deinem Samsung-Konto an - mit Google, Passwort oder Passkey -, und der Browser kehrt von selbst hierher zurück. Füge dann deine SmartTags zur Karte hinzu. Dein Passwort geht an Samsungs Seite, nie an diese App, und die Anmeldung erneuert sich selbst.
 
-Das nutzt die SmartThings-Find-Website, die Samsung nicht dokumentiert: Es kann ohne Vorwarnung aufhören zu funktionieren. SmartThings Find speichert nur den letzten Standort jedes Geräts, daher entsteht der Verlauf aus dem, was diese App abruft.</string>
-    <string name="samsung_find_connect">Mit Samsung anmelden</string>
+Das nutzt SmartThings Find so wie Samsungs eigene Apps, was Samsung nicht dokumentiert: Es kann ohne Vorwarnung aufhören zu funktionieren. SmartThings Find speichert nur den letzten Standort jedes SmartTags, daher entsteht der Verlauf aus dem, was diese App abruft. Galaxy-Handys, -Uhren und -Earbuds werden aufgelistet, aber nur SmartTags haben hier einen Standort.</string>
+    <string name="samsung_find_connect">Im Browser mit Samsung anmelden</string>
     <string name="samsung_find_reconnect">Erneut mit Samsung anmelden</string>
     <string name="samsung_find_import">Meine Samsung-Geräte hinzufügen</string>
     <string name="samsung_find_disconnect">Abmelden</string>
@@ -583,4 +583,12 @@ Das nutzt die SmartThings-Find-Website, die Samsung nicht dokumentiert: Es kann 
     <string name="find_signal_strong">starkes Signal</string>
     <string name="find_signal_medium">mittleres Signal</string>
     <string name="find_signal_weak">schwaches Signal</string>
+    <string name="samsung_find_sign_in_first">Melde dich zuerst bei Samsung an, dann können deine Geräte hinzugefügt werden.</string>
+    <string name="samsung_find_preparing">Samsung-Anmeldung wird vorbereitet…</string>
+    <string name="samsung_find_finish_in_browser">Schließ die Anmeldung im Browser ab. Er bringt dich hierher zurück.</string>
+    <string name="samsung_find_choose_browser">Mit welchem Browser anmelden?</string>
+    <string name="samsung_find_no_browser">Kein Browser auf diesem Handy kann die Samsung-Anmeldung öffnen.</string>
+    <string name="samsung_find_sign_in_failed">Samsung-Anmeldung fehlgeschlagen: %1$s</string>
+    <string name="samsung_find_sign_in_stale">Diese Anmeldung wurde nicht hier gestartet. Starte sie hier erneut.</string>
+    <string name="samsung_find_finishing">Anmeldung wird abgeschlossen…</string>
 </resources>

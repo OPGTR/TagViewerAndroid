@@ -8,7 +8,6 @@ import java.util.Random;
 
 import dev.wander.android.opentagviewer.FindNearbyActivity;
 import dev.wander.android.opentagviewer.R;
-import dev.wander.android.opentagviewer.SamsungFindActivity;
 import dev.wander.android.opentagviewer.ble.TagLocator;
 
 public class FindNearbyWordsTest {
@@ -56,13 +55,5 @@ public class FindNearbyWordsTest {
         assertEquals(R.string.find_signal_strong, FindNearbyActivity.signalWord(-55));
         assertEquals(R.string.find_signal_medium, FindNearbyActivity.signalWord(-72));
         assertEquals(R.string.find_signal_weak, FindNearbyActivity.signalWord(-90));
-    }
-
-    @Test
-    public void theSamsungSessionIsReadOutOfTheCookies() {
-        assertEquals("abc", SamsungFindActivity.sessionCookie("WMONID=x; JSESSIONID=abc; other=y"));
-        assertEquals(null, SamsungFindActivity.sessionCookie("WMONID=x"));
-        assertEquals(null, SamsungFindActivity.sessionCookie("JSESSIONID="));
-        assertEquals(null, SamsungFindActivity.sessionCookie(null));
     }
 }

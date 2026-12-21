@@ -547,10 +547,10 @@ Home Assistant receives what this app receives: locations fetched while the map 
     <string name="home_assistant_last_seen_sensor">Last seen</string>
     <string name="samsung_find">Samsung SmartThings Find</string>
     <string name="settings_samsung_find_subtitle">SmartTags and Galaxy devices on the same map</string>
-    <string name="samsung_find_explainer">Sign in with your Samsung account on Samsung\'s SmartThings Find page, here in the app, and add your SmartTags, phones, watches and earbuds to the map. Your password goes to Samsung\'s page, not to this app.
+    <string name="samsung_find_explainer">Sign in to your Samsung account in the browser of your choice - with Google, a password or a passkey - and the browser comes back here by itself. Then add your SmartTags to the map. Your password goes to Samsung\'s page, never to this app, and the sign-in renews itself.
 
-This uses the SmartThings Find website, which Samsung does not document: it can stop working without notice. SmartThings Find keeps only each device\'s last location, so their history builds up from what this app fetches.</string>
-    <string name="samsung_find_connect">Sign in with Samsung</string>
+This uses SmartThings Find the way Samsung\'s own apps do, which Samsung does not document: it can stop working without notice. SmartThings Find keeps only each SmartTag\'s last location, so their history builds up from what this app fetches. Galaxy phones, watches and earbuds are listed, but only SmartTags have a location here.</string>
+    <string name="samsung_find_connect">Sign in with Samsung in a browser</string>
     <string name="samsung_find_reconnect">Sign in with Samsung again</string>
     <string name="samsung_find_import">Add my Samsung devices</string>
     <string name="samsung_find_disconnect">Sign out</string>
@@ -583,4 +583,12 @@ This uses the SmartThings Find website, which Samsung does not document: it can 
     <string name="find_signal_strong">strong signal</string>
     <string name="find_signal_medium">medium signal</string>
     <string name="find_signal_weak">weak signal</string>
+    <string name="samsung_find_sign_in_first">Sign in to Samsung first, then your devices can be added.</string>
+    <string name="samsung_find_preparing">Preparing Samsung\'s sign-in…</string>
+    <string name="samsung_find_finish_in_browser">Finish signing in in the browser. It will bring you back here.</string>
+    <string name="samsung_find_choose_browser">Sign in with which browser?</string>
+    <string name="samsung_find_no_browser">No browser on this phone can open Samsung\'s sign-in.</string>
+    <string name="samsung_find_sign_in_failed">Samsung sign-in failed: %1$s</string>
+    <string name="samsung_find_sign_in_stale">That sign-in was not started from this screen. Start it again here.</string>
+    <string name="samsung_find_finishing">Finishing the sign-in…</string>
 </resources>

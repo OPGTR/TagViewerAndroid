@@ -547,11 +547,11 @@ Home Assistant 收到的就是本 App 收到的內容：地圖開啟時取得的
     <string name="home_assistant_last_seen_sensor">最後出現</string>
     <string name="samsung_find">Samsung SmartThings Find</string>
     <string name="settings_samsung_find_subtitle">在同一張地圖上顯示 SmartTag 和 Galaxy 裝置</string>
-    <string name="samsung_find_explainer">在 App 內的 Samsung SmartThings Find 頁面登入你的 Samsung 帳戶，然後將 SmartTag、手機、手錶和耳機加入地圖。你的密碼會傳送到 Samsung 的頁面，而不是本 App。
+    <string name="samsung_find_explainer">在你選擇的瀏覽器中登入 Samsung 帳戶（可用 Google、密碼或通行金鑰），瀏覽器會自動返回這裡。接著將 SmartTag 加入地圖。你的密碼會傳送到 Samsung 的頁面，絕不經過本 App，登入狀態會自動續期。
 
-這使用的是 Samsung 未公開說明的 SmartThings Find 網站，可能會在沒有通知的情況下失效。SmartThings Find 只保留每台裝置的最後位置，因此歷史紀錄來自本 App 取得的位置。</string>
-    <string name="samsung_find_connect">使用 Samsung 登入</string>
-    <string name="samsung_find_reconnect">再次使用 Samsung 登入</string>
+這以 Samsung 自家 App 的方式使用 SmartThings Find，但 Samsung 未公開說明，可能會在沒有通知的情況下失效。SmartThings Find 只保留每個 SmartTag 的最後位置，因此歷史紀錄來自本 App 取得的位置。Galaxy 手機、手錶和耳機會列出，但只有 SmartTag 在這裡有位置。</string>
+    <string name="samsung_find_connect">在瀏覽器中登入 Samsung</string>
+    <string name="samsung_find_reconnect">重新登入 Samsung</string>
     <string name="samsung_find_import">新增我的 Samsung 裝置</string>
     <string name="samsung_find_disconnect">登出</string>
     <string name="samsung_find_not_signed_in">未登入。</string>
@@ -583,4 +583,12 @@ Home Assistant 收到的就是本 App 收到的內容：地圖開啟時取得的
     <string name="find_signal_strong">訊號強</string>
     <string name="find_signal_medium">訊號中等</string>
     <string name="find_signal_weak">訊號弱</string>
+    <string name="samsung_find_sign_in_first">請先登入 Samsung，之後即可新增裝置。</string>
+    <string name="samsung_find_preparing">正在準備 Samsung 登入…</string>
+    <string name="samsung_find_finish_in_browser">請在瀏覽器中完成登入，完成後會返回這裡。</string>
+    <string name="samsung_find_choose_browser">使用哪個瀏覽器登入？</string>
+    <string name="samsung_find_no_browser">此手機上沒有可以開啟 Samsung 登入的瀏覽器。</string>
+    <string name="samsung_find_sign_in_failed">Samsung 登入失敗：%1$s</string>
+    <string name="samsung_find_sign_in_stale">此登入不是從這個畫面發起的，請在這裡重新開始。</string>
+    <string name="samsung_find_finishing">正在完成登入…</string>
 </resources>

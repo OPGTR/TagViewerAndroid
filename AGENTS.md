@@ -905,6 +905,15 @@ question is "can Apple's paths take this?" - `isGoogle` was the only check befor
 site that used it had to be found by hand. Report routing lives in `ReportSources`, sounds in
 `RoutingSoundTrigger`.
 
+**Samsung is signed in to in the person's browser, never in a WebView.** A Samsung account made
+with Google can only be entered through Google, and Google refuses sign-ins inside an embedded page;
+Samsung's page then simply hides its Google button. Making the WebView look like a browser to get the
+button back is getting around Google's control, and was taken out again. `SamsungAuth` builds the
+sign-in address for the SmartThings app for Windows's client and return address (`ms-app://…`,
+answered by `SamsungFindActivity` through an intent filter), as the HA-SmartThings-Find integration
+does, and the tokens it ends with renew themselves. Locations come through SmartThings Find's
+installed app on the account (`SmartThingsFind`); only SmartTags have one there.
+
 Home Assistant registers each tag **once**, through `mobile_app` (`HomeAssistantClient`), and keeps
 the webhook in `HomeAssistantSettings`. A registration per report would add a device to Home
 Assistant every time. Locations reach it through `NewReportFeed` (rule 25), so a new report source

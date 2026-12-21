@@ -1,48 +1,43 @@
 package dev.wander.android.opentagviewer;
 
-import android.annotation.SuppressLint;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
-import java.util.List;
-import java.util.ArrayList;
-import android.webkit.WebChromeClient;
-import android.os.Message;
 import android.util.Log;
 import android.view.View;
-import android.webkit.CookieManager;
-import android.webkit.WebView;
-import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.TextView;
+import android.widget.Toast;
 
-import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
-import dev.wander.android.opentagviewer.samsung.SamsungFindApi;
+import java.util.Locale;
+
+import dev.wander.android.opentagviewer.samsung.SamsungAuth;
 import dev.wander.android.opentagviewer.samsung.SamsungSession;
 import dev.wander.android.opentagviewer.source.ExtraSourcesSettings;
 import dev.wander.android.opentagviewer.ui.compat.WindowPaddingUtil;
 import dev.wander.android.opentagviewer.ui.importing.ExternalDeviceImporter;
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
-import io.reactivex.rxjava3.core.Completable;
+import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import io.reactivex.rxjava3.schedulers.Schedulers;
-import android.widget.FrameLayout;
 
 /**
- * Settings -> Samsung SmartThings Find: sign in on Samsung's own website, in the app, then add
- * the account's SmartTags, phones, watches and earbuds to the map.
+ * Settings -> Samsung SmartThings Find: sign in to the Samsung account in a browser of the person's
+ * choosing, then add the account's SmartTags to the map.
  *
- * <p><b>Why the website.</b> SmartThings Find has no public API. The website has one it uses
- * itself, and a session there is what the Home Assistant integrations read it with (see
- * {@link SamsungFindApi}). Signing in inside a WebView gets that session without the person
- * copying a cookie out of a desktop browser, which is how those integrations ask for it. The
- * password goes to Samsung's page and never through this app.
+ * <p><b>Why a browser, not a page inside the app.</b> A Samsung account made with Google can only be
+ * entered through Google, and Google refuses sign-ins inside an app's embedded page. In a browser it
+ * is allowed, so the person signs in there - with Google, a password or a passkey - and Samsung sends
+ * the browser back to an address only this screen answers ({@link SamsungAuth#REDIRECT_URI},
+ * declared in the manifest). See {@link SamsungAuth} for the rest, and whose sign-in it borrows.
  *
- * <p>The WebView keeps Samsung's own cookies, so when the website session lapses, signing in
- * again is usually one tap: Samsung's account page remembers the person.
+ * <p>The sign-in renews itself after that: there is nothing to do again unless Samsung ends it.
  */
 public class SamsungFindActivity extends AppCompatActivity {
     private static final String TAG = SamsungFindActivity.class.getSimpleName();
@@ -51,16 +46,13 @@ public class SamsungFindActivity extends AppCompatActivity {
 
     private final CompositeDisposable lifetime = new CompositeDisposable();
     private ExtraSourcesSettings settings;
+    private SamsungSession session;
     private ExternalDeviceImporter importer;
 
     private TextView status;
     private Button connect;
     private Button importDevices;
     private Button disconnect;
-    private View loginOverlay;
-    private WebView webView;
-    private boolean checking = false;
-    private final List<WebView> popups = new ArrayList<>();
 
     public static Intent toSignInAndImport(final Context context) {
         return new Intent(context, SamsungFindActivity.class).putExtra(EXTRA_IMPORT_AFTER_SIGN_IN, true);
@@ -75,6 +67,7 @@ public class SamsungFindActivity extends AppCompatActivity {
             this.getSupportActionBar().hide();
         }
         this.settings = new ExtraSourcesSettings(this);
+        this.session = new SamsungSession(this.settings);
         this.importer = new ExternalDeviceImporter(this, this::showState);
 
         ((TextView) this.findViewById(R.id.samsung_find_explainer)).setText(R.string.samsung_find_explainer);
@@ -82,65 +75,39 @@ public class SamsungFindActivity extends AppCompatActivity {
         this.connect = this.findViewById(R.id.samsung_find_connect);
         this.importDevices = this.findViewById(R.id.samsung_find_import);
         this.disconnect = this.findViewById(R.id.samsung_find_disconnect);
-        this.loginOverlay = this.findViewById(R.id.samsung_find_login);
 
         this.findViewById(R.id.samsung_find_back).setOnClickListener(v -> this.finish());
-        this.findViewById(R.id.samsung_find_login_cancel).setOnClickListener(v -> this.closeLogin());
-        this.connect.setOnClickListener(v -> this.startLogin());
+        this.connect.setOnClickListener(v -> this.openSignInInABrowser());
         this.importDevices.setOnClickListener(v -> this.importer.importFromSamsung());
         this.disconnect.setOnClickListener(v -> {
-            SamsungSession.signOut(this.settings);
-            // Samsung's own cookies too, or the next sign-in would silently reuse the account.
-            CookieManager.getInstance().removeAllCookies(null);
+            this.session.signOut();
             this.showState();
         });
 
-        this.getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
-            @Override
-            public void handleOnBackPressed() {
-                if (SamsungFindActivity.this.loginOverlay.getVisibility() == View.VISIBLE) {
-                    if (!SamsungFindActivity.this.popups.isEmpty()) {
-                        final WebView top = SamsungFindActivity.this.popups.get(
-                                SamsungFindActivity.this.popups.size() - 1);
-                        if (top.canGoBack()) {
-                            top.goBack();
-                        } else {
-                            SamsungFindActivity.this.closePopup(top);
-                        }
-                    } else if (SamsungFindActivity.this.webView != null
-                            && SamsungFindActivity.this.webView.canGoBack()) {
-                        SamsungFindActivity.this.webView.goBack();
-                    } else {
-                        SamsungFindActivity.this.closeLogin();
-                    }
-                } else {
-                    SamsungFindActivity.this.finish();
-                }
-            }
-        });
-
         this.showState();
-        if (this.getIntent().getBooleanExtra(EXTRA_IMPORT_AFTER_SIGN_IN, false)
-                && !this.settings.isSamsungConfigured()) {
-            this.startLogin();
+        if (!this.handleReturn(this.getIntent())
+                && this.getIntent().getBooleanExtra(EXTRA_IMPORT_AFTER_SIGN_IN, false)
+                && (!this.session.isSignedIn() || this.session.isExpired())) {
+            this.status.setText(R.string.samsung_find_sign_in_first);
         }
+    }
+
+    @Override
+    protected void onNewIntent(final Intent intent) {
+        super.onNewIntent(intent);
+        this.setIntent(intent);
+        this.handleReturn(intent);
     }
 
     @Override
     protected void onDestroy() {
         this.lifetime.dispose();
-        for (final WebView popup : this.popups) {
-            popup.destroy();
-        }
-        if (this.webView != null) {
-            this.webView.destroy();
-        }
         super.onDestroy();
     }
 
     void showState() {
-        final boolean signedIn = this.settings.isSamsungConfigured();
-        final boolean expired = signedIn && SamsungSession.isExpired(this.settings);
+        final boolean signedIn = this.session.isSignedIn();
+        final boolean expired = signedIn && this.session.isExpired();
         this.importDevices.setVisibility(signedIn && !expired ? View.VISIBLE : View.GONE);
         this.disconnect.setVisibility(signedIn ? View.VISIBLE : View.GONE);
         this.connect.setVisibility(!signedIn || expired ? View.VISIBLE : View.GONE);
@@ -149,150 +116,78 @@ public class SamsungFindActivity extends AppCompatActivity {
                 : expired ? R.string.samsung_find_expired : R.string.samsung_find_signed_in);
     }
 
-    @SuppressLint("SetJavaScriptEnabled")
-    private void setUpWebView() {
-        if (this.webView != null) {
-            return;
-        }
-        this.webView = new WebView(this);
-        ((FrameLayout) this.findViewById(R.id.samsung_find_webview_holder)).addView(this.webView,
-                new FrameLayout.LayoutParams(
-                        FrameLayout.LayoutParams.MATCH_PARENT,
-                        FrameLayout.LayoutParams.MATCH_PARENT));
-        this.configure(this.webView);
-        // "Continue with Google" and Samsung's other sign-in partners open their page in a new
-        // window and report back to the page that opened it. A WebView ignores new windows unless
-        // told otherwise, and Samsung's page then waits for that report forever: the endless spinner
-        // on "finalising the sign-in". So windows are allowed, and each one gets a WebView of its own
-        // laid over the first, with the opener relationship WebView keeps between them.
-        this.webView.getSettings().setSupportMultipleWindows(true);
-        this.webView.getSettings().setJavaScriptCanOpenWindowsAutomatically(true);
-        this.webView.setWebChromeClient(new WebChromeClient() {
-            @Override
-            public boolean onCreateWindow(final WebView view, final boolean isDialog,
-                                          final boolean isUserGesture, final Message resultMsg) {
-                return SamsungFindActivity.this.openPopup(resultMsg);
-            }
-        });
-    }
-
-    @SuppressLint("SetJavaScriptEnabled")
-    private void configure(final WebView view) {
-        view.getSettings().setJavaScriptEnabled(true);
-        view.getSettings().setDomStorageEnabled(true);
-        CookieManager.getInstance().setAcceptCookie(true);
-        CookieManager.getInstance().setAcceptThirdPartyCookies(view, true);
-        view.setWebViewClient(new WebViewClient() {
-            @Override
-            public void onPageFinished(final WebView v, final String url) {
-                SamsungFindActivity.this.findViewById(R.id.samsung_find_login_progress)
-                        .setVisibility(View.INVISIBLE);
-                SamsungFindActivity.this.checkForSession(url);
-            }
-        });
-    }
-
-    /** A sign-in partner's window, over the main page until it closes itself. */
-    private boolean openPopup(final Message resultMsg) {
-        final WebView popup = new WebView(this);
-        this.configure(popup);
-        popup.getSettings().setSupportMultipleWindows(true);
-        popup.getSettings().setJavaScriptCanOpenWindowsAutomatically(true);
-        popup.setWebChromeClient(new WebChromeClient() {
-            @Override
-            public boolean onCreateWindow(final WebView view, final boolean isDialog,
-                                          final boolean isUserGesture, final Message msg) {
-                return SamsungFindActivity.this.openPopup(msg);
-            }
-
-            @Override
-            public void onCloseWindow(final WebView window) {
-                SamsungFindActivity.this.closePopup(window);
-            }
-        });
-        this.popups.add(popup);
-        ((FrameLayout) this.findViewById(R.id.samsung_find_webview_holder)).addView(popup,
-                new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT,
-                        FrameLayout.LayoutParams.MATCH_PARENT));
-        ((WebView.WebViewTransport) resultMsg.obj).setWebView(popup);
-        resultMsg.sendToTarget();
-        return true;
-    }
-
-    private void closePopup(final WebView popup) {
-        this.popups.remove(popup);
-        ((FrameLayout) this.findViewById(R.id.samsung_find_webview_holder)).removeView(popup);
-        popup.destroy();
-        // The main page usually goes on to SmartThings Find once the partner window reports back.
-        if (this.webView != null && this.webView.getUrl() != null) {
-            this.checkForSession(this.webView.getUrl());
-        }
-    }
-
-    private void closeAllPopups() {
-        for (final WebView popup : new ArrayList<>(this.popups)) {
-            this.closePopup(popup);
-        }
-    }
-
-    private void startLogin() {
-        this.setUpWebView();
-        this.loginOverlay.setVisibility(View.VISIBLE);
-        this.findViewById(R.id.samsung_find_login_progress).setVisibility(View.VISIBLE);
-        this.webView.loadUrl(SamsungFindApi.SITE + "/");
-    }
-
-    private void closeLogin() {
-        this.closeAllPopups();
-        if (this.webView != null) {
-            this.webView.stopLoading();
-        }
-        this.loginOverlay.setVisibility(View.GONE);
-    }
-
     /**
-     * Each time a SmartThings Find page finishes loading, sees whether its session is a signed-in
-     * one. The landing page sets a session before anybody signs in, so having a cookie proves
-     * nothing; the CSRF check is what says the person is in.
+     * Builds Samsung's sign-in address (it asks Samsung for its key first) and offers every browser
+     * on the phone to open it in, rather than picking one: whichever the person is signed in to
+     * Google in is the one that saves them typing anything.
      */
-    private void checkForSession(final String url) {
-        if (this.checking || url == null || !url.startsWith(SamsungFindApi.SITE)) {
-            return;
-        }
-        final String session = sessionCookie(CookieManager.getInstance().getCookie(SamsungFindApi.SITE));
-        if (session == null) {
-            return;
-        }
-        this.checking = true;
-        this.lifetime.add(Completable.fromAction(() -> new SamsungFindApi(session).checkSession())
+    private void openSignInInABrowser() {
+        this.connect.setEnabled(false);
+        this.status.setText(R.string.samsung_find_preparing);
+        final SamsungAuth.Pending pending = this.session.begin();
+        final SamsungAuth.Device device = new SamsungAuth.Device(Build.MODEL,
+                Build.MANUFACTURER + " " + Build.MODEL, String.valueOf(Build.VERSION.SDK_INT),
+                countryCode());
+        this.lifetime.add(Single.fromCallable(() -> new SamsungAuth().signInUrl(pending, device))
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(() -> {
-                    this.checking = false;
-                    SamsungSession.store(this.settings, session);
-                    this.closeLogin();
-                    this.showState();
-                    this.importer.importFromSamsung();
+                .subscribe(url -> {
+                    this.connect.setEnabled(true);
+                    this.status.setText(R.string.samsung_find_finish_in_browser);
+                    final Intent view = new Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                            .addCategory(Intent.CATEGORY_BROWSABLE);
+                    try {
+                        this.startActivity(Intent.createChooser(view, this.getString(R.string.samsung_find_choose_browser)));
+                    } catch (final ActivityNotFoundException e) {
+                        Toast.makeText(this, R.string.samsung_find_no_browser, Toast.LENGTH_LONG).show();
+                        this.showState();
+                    }
                 }, error -> {
-                    // Not signed in yet: the person is still on the page. Nothing to say.
-                    this.checking = false;
-                    Log.d(TAG, "No signed-in SmartThings Find session yet: " + error.getMessage());
+                    Log.w(TAG, "Could not prepare the Samsung sign-in", error);
+                    this.connect.setEnabled(true);
+                    this.showState();
+                    Toast.makeText(this, this.getString(R.string.samsung_find_sign_in_failed, error.getMessage()),
+                            Toast.LENGTH_LONG).show();
                 }));
     }
 
-    /** {@code JSESSIONID} out of a {@code Cookie} header's worth of cookies. */
-    @Nullable
-    public static String sessionCookie(@Nullable final String cookies) {
-        if (cookies == null) {
-            return null;
+    /** Samsung sending the browser back here. True if the intent was such a return. */
+    private boolean handleReturn(@Nullable final Intent intent) {
+        final Uri data = intent == null ? null : intent.getData();
+        if (data == null || !SamsungAuth.REDIRECT_SCHEME.equalsIgnoreCase(data.getScheme())) {
+            return false;
         }
-        for (final String part : cookies.split(";")) {
-            final String trimmed = part.trim();
-            if (trimmed.startsWith("JSESSIONID=")) {
-                final String value = trimmed.substring("JSESSIONID=".length());
-                return value.isEmpty() ? null : value;
-            }
+        // Handled once: a recreated screen must not redeem the same code again.
+        intent.setData(null);
+        final SamsungAuth.Pending pending = this.session.pending();
+        if (pending == null) {
+            Toast.makeText(this, R.string.samsung_find_sign_in_stale, Toast.LENGTH_LONG).show();
+            return true;
         }
-        return null;
+        final String url = data.toString();
+        this.status.setText(R.string.samsung_find_finishing);
+        this.connect.setEnabled(false);
+        this.lifetime.add(Single.fromCallable(() -> new SamsungAuth().finish(pending,
+                        SamsungAuth.Return.parse(url, pending.state)))
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(tokens -> {
+                    this.session.signedIn(tokens);
+                    this.connect.setEnabled(true);
+                    this.showState();
+                    this.importer.importFromSamsung();
+                }, error -> {
+                    Log.w(TAG, "The Samsung sign-in could not be finished", error);
+                    this.connect.setEnabled(true);
+                    this.showState();
+                    Toast.makeText(this, this.getString(R.string.samsung_find_sign_in_failed, error.getMessage()),
+                            Toast.LENGTH_LONG).show();
+                }));
+        return true;
+    }
+
+    private String countryCode() {
+        final String country = Locale.getDefault().getCountry();
+        return country.isEmpty() ? "us" : country.toLowerCase(Locale.ROOT);
     }
 }

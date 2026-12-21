@@ -547,11 +547,11 @@ Home Assistant krijgt wat deze app krijgt: locaties die worden opgehaald terwijl
     <string name="home_assistant_last_seen_sensor">Laatst gezien</string>
     <string name="samsung_find">Samsung SmartThings Find</string>
     <string name="settings_samsung_find_subtitle">SmartTags en Galaxy-apparaten op dezelfde kaart</string>
-    <string name="samsung_find_explainer">Meld je hier in de app aan met je Samsung-account op Samsungs SmartThings Find-pagina en voeg je SmartTags, telefoons, horloges en oordopjes toe aan de kaart. Je wachtwoord gaat naar de pagina van Samsung, niet naar deze app.
+    <string name="samsung_find_explainer">Meld je aan bij je Samsung-account in de browser van je keuze - met Google, een wachtwoord of een passkey - en de browser keert vanzelf hierheen terug. Voeg daarna je SmartTags toe aan de kaart. Je wachtwoord gaat naar de pagina van Samsung, nooit naar deze app, en de aanmelding vernieuwt zichzelf.
 
-Dit gebruikt de SmartThings Find-website, die Samsung niet documenteert: het kan zonder waarschuwing stoppen met werken. SmartThings Find bewaart alleen de laatste locatie van elk apparaat, dus de geschiedenis wordt opgebouwd uit wat deze app ophaalt.</string>
-    <string name="samsung_find_connect">Aanmelden met Samsung</string>
-    <string name="samsung_find_reconnect">Opnieuw aanmelden met Samsung</string>
+Dit gebruikt SmartThings Find zoals Samsungs eigen apps dat doen, wat Samsung niet documenteert: het kan zonder waarschuwing stoppen. SmartThings Find bewaart alleen de laatste locatie van elke SmartTag, dus de geschiedenis wordt opgebouwd uit wat deze app ophaalt. Galaxy-telefoons, -horloges en -oordopjes worden getoond, maar alleen SmartTags hebben hier een locatie.</string>
+    <string name="samsung_find_connect">Aanmelden bij Samsung in een browser</string>
+    <string name="samsung_find_reconnect">Opnieuw aanmelden bij Samsung</string>
     <string name="samsung_find_import">Mijn Samsung-apparaten toevoegen</string>
     <string name="samsung_find_disconnect">Afmelden</string>
     <string name="samsung_find_not_signed_in">Niet aangemeld.</string>
@@ -583,4 +583,12 @@ Dit gebruikt de SmartThings Find-website, die Samsung niet documenteert: het kan
     <string name="find_signal_strong">sterk signaal</string>
     <string name="find_signal_medium">gemiddeld signaal</string>
     <string name="find_signal_weak">zwak signaal</string>
+    <string name="samsung_find_sign_in_first">Meld je eerst aan bij Samsung, daarna kunnen je apparaten worden toegevoegd.</string>
+    <string name="samsung_find_preparing">Aanmelding bij Samsung voorbereiden…</string>
+    <string name="samsung_find_finish_in_browser">Rond het aanmelden af in de browser. Die brengt je hierheen terug.</string>
+    <string name="samsung_find_choose_browser">Met welke browser aanmelden?</string>
+    <string name="samsung_find_no_browser">Geen browser op deze telefoon kan de aanmelding van Samsung openen.</string>
+    <string name="samsung_find_sign_in_failed">Aanmelden bij Samsung mislukt: %1$s</string>
+    <string name="samsung_find_sign_in_stale">Deze aanmelding is niet vanaf dit scherm gestart. Start hem hier opnieuw.</string>
+    <string name="samsung_find_finishing">Aanmelding afronden…</string>
 </resources>

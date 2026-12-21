@@ -1,11 +1,10 @@
 package dev.wander.android.opentagviewer.samsung;
 
-import android.util.Log;
-
 import androidx.annotation.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import dev.wander.android.opentagviewer.data.model.BeaconLocationReport;
 import dev.wander.android.opentagviewer.db.room.entity.LocationReport;
@@ -13,24 +12,17 @@ import dev.wander.android.opentagviewer.source.ExtraSourcesSettings;
 import dev.wander.android.opentagviewer.source.ReportSources;
 
 /**
- * SmartThings Find as a report source: the device's last known location, as one report.
+ * SmartThings Find as a report source: a SmartTag's last known location, as one report.
  *
  * <p>SmartThings Find keeps a location per device, not a history, so each fetch brings at most
  * one report; the database drops it if it already holds it, and the history builds up from what
- * the app happened to fetch.
+ * the app happened to fetch. A SmartTag's location is refreshed by Samsung whenever a Galaxy
+ * phone passes it - the owner's own phone included - so there is nothing to ask for.
  *
- * <p>An expired session is remembered in the settings, so the SmartThings Find screen can say
- * "sign in again" rather than the map going quiet with no explanation.
+ * <p>An ended sign-in is remembered, so the Samsung screen can say "sign in again" rather than the
+ * map going quiet with no explanation.
  */
 public final class SamsungFindSource implements ReportSources.Samsung {
-    private static final String TAG = SamsungFindSource.class.getSimpleName();
-
-    /** How long a refresh waits for a device to answer a fresh location request. */
-    static final long WAIT_FOR_ANSWER_MS = 8_000L;
-
-    /** One client per session, so the CSRF token is reused rather than fetched per device. */
-    private static SamsungFindApi shared;
-    private static String sharedSession;
 
     private final ExtraSourcesSettings settings;
 
@@ -38,39 +30,21 @@ public final class SamsungFindSource implements ReportSources.Samsung {
         this.settings = settings;
     }
 
-    public static synchronized SamsungFindApi api(final String session) {
-        if (shared == null || !session.equals(sharedSession)) {
-            shared = new SamsungFindApi(session);
-            sharedSession = session;
-        }
-        return shared;
+    public static SmartThingsFind client(final ExtraSourcesSettings settings) {
+        return new SmartThingsFind(new SamsungSession(settings), Locale.getDefault().toLanguageTag());
     }
 
     @Override
     public List<BeaconLocationReport> reports(final String deviceId, final String userId,
                                               final boolean askNow, final boolean waitForAnswer)
             throws Exception {
-        final String session = this.settings.get(ExtraSourcesSettings.SAMSUNG_SESSION);
-        if (session.isEmpty()) {
+        final SamsungSession session = new SamsungSession(this.settings);
+        if (!session.isSignedIn()) {
             return new ArrayList<>();
         }
-        final SamsungFindApi api = api(session);
         try {
-            if (askNow) {
-                try {
-                    api.requestLocation(deviceId, userId);
-                    if (waitForAnswer) {
-                        Thread.sleep(WAIT_FOR_ANSWER_MS);
-                    }
-                } catch (final SamsungFindApi.SessionExpiredException e) {
-                    throw e;
-                } catch (final Exception e) {
-                    // The stored location is still worth showing
-                    Log.w(TAG, "Samsung location request failed for " + deviceId, e);
-                }
-            }
-            final SamsungFindApi.Location location = api.lastLocation(deviceId);
-            SamsungSession.markWorking(this.settings);
+            final SmartThingsFind.Location location = client(this.settings).location(deviceId);
+            session.markWorking();
             final List<BeaconLocationReport> reports = new ArrayList<>();
             final BeaconLocationReport report = toReport(location);
             if (report != null) {
@@ -78,13 +52,13 @@ public final class SamsungFindSource implements ReportSources.Samsung {
             }
             return reports;
         } catch (final SamsungFindApi.SessionExpiredException e) {
-            SamsungSession.markExpired(this.settings);
+            session.markExpired();
             throw e;
         }
     }
 
     @Nullable
-    static BeaconLocationReport toReport(@Nullable final SamsungFindApi.Location location) {
+    static BeaconLocationReport toReport(@Nullable final SmartThingsFind.Location location) {
         if (location == null) {
             return null;
         }

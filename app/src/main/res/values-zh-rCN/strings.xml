@@ -547,11 +547,11 @@ Home Assistant 收到的就是本应用收到的内容：地图打开时获取�
     <string name="home_assistant_last_seen_sensor">最后出现</string>
     <string name="samsung_find">Samsung SmartThings Find</string>
     <string name="settings_samsung_find_subtitle">在同一地图上显示 SmartTag 和 Galaxy 设备</string>
-    <string name="samsung_find_explainer">在应用内的 Samsung SmartThings Find 页面登录你的 Samsung 账户，然后将 SmartTag、手机、手表和耳机添加到地图。你的密码发送给 Samsung 的页面，而不是本应用。
+    <string name="samsung_find_explainer">在你选择的浏览器中登录 Samsung 账户（可用 Google、密码或通行密钥），浏览器会自动返回这里。然后将 SmartTag 添加到地图。你的密码发送给 Samsung 的页面，绝不会经过本应用，登录状态会自动续期。
 
-这使用的是 Samsung 未公开说明的 SmartThings Find 网站，可能会在没有通知的情况下失效。SmartThings Find 只保留每台设备的最后位置，因此历史记录来自本应用获取的位置。</string>
-    <string name="samsung_find_connect">使用 Samsung 登录</string>
-    <string name="samsung_find_reconnect">再次使用 Samsung 登录</string>
+这以 Samsung 自家应用的方式使用 SmartThings Find，但 Samsung 未公开说明，可能会在没有通知的情况下失效。SmartThings Find 只保留每个 SmartTag 的最后位置，因此历史记录来自本应用获取的位置。Galaxy 手机、手表和耳机会被列出，但只有 SmartTag 在这里有位置。</string>
+    <string name="samsung_find_connect">在浏览器中登录 Samsung</string>
+    <string name="samsung_find_reconnect">重新登录 Samsung</string>
     <string name="samsung_find_import">添加我的 Samsung 设备</string>
     <string name="samsung_find_disconnect">退出登录</string>
     <string name="samsung_find_not_signed_in">未登录。</string>
@@ -583,4 +583,12 @@ Home Assistant 收到的就是本应用收到的内容：地图打开时获取�
     <string name="find_signal_strong">信号强</string>
     <string name="find_signal_medium">信号中等</string>
     <string name="find_signal_weak">信号弱</string>
+    <string name="samsung_find_sign_in_first">请先登录 Samsung，然后即可添加设备。</string>
+    <string name="samsung_find_preparing">正在准备 Samsung 登录…</string>
+    <string name="samsung_find_finish_in_browser">请在浏览器中完成登录，完成后会返回这里。</string>
+    <string name="samsung_find_choose_browser">使用哪个浏览器登录？</string>
+    <string name="samsung_find_no_browser">此手机上没有可以打开 Samsung 登录的浏览器。</string>
+    <string name="samsung_find_sign_in_failed">Samsung 登录失败：%1$s</string>
+    <string name="samsung_find_sign_in_stale">此登录不是从这个页面发起的，请在这里重新开始。</string>
+    <string name="samsung_find_finishing">正在完成登录…</string>
 </resources>

@@ -14,19 +14,15 @@ import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 
 /**
- * Rings a Samsung device through SmartThings Find, as the website's "Ring" button does. Not over
- * Bluetooth: Samsung relays it to the device, through a Galaxy phone near it for a SmartTag, so
- * it works from anywhere - and only when such a phone is there.
+ * Rings a SmartTag through SmartThings Find, as the SmartThings app does. Not over Bluetooth:
+ * Samsung relays it, through a Galaxy phone near the tag, so it works from anywhere - and only when
+ * such a phone is there. Phones, watches and earbuds ring only through SmartThings Find's website,
+ * which this sign-in cannot open.
  */
 public final class SamsungFindRingTrigger implements AccessorySoundTrigger {
 
-    private static SamsungFindApi api(final Context context) {
-        final ExtraSourcesSettings settings = new ExtraSourcesSettings(context);
-        final String session = settings.get(ExtraSourcesSettings.SAMSUNG_SESSION);
-        if (session.isEmpty()) {
-            throw new IllegalStateException("Not signed in to SmartThings Find");
-        }
-        return SamsungFindSource.api(session);
+    private static SmartThingsFind api(final Context context) {
+        return SamsungFindSource.client(new ExtraSourcesSettings(context));
     }
 
     @Override
@@ -34,8 +30,10 @@ public final class SamsungFindRingTrigger implements AccessorySoundTrigger {
         return Observable.<BleSoundTriggerUpdate>create(emitter -> {
             emitter.onNext(BleSoundTriggerUpdate.progress(BleSoundTriggerPhase.TRIGGERING));
             try {
-                api(context).ring(ExternalAccessory.samsungDeviceId(accessoryJson),
-                        nullToEmpty(ExternalAccessory.samsungUserId(accessoryJson)), true);
+                if (!ExternalAccessory.isSamsungTag(accessoryJson)) {
+                    throw new IllegalStateException("Only a SmartTag can be rung from here");
+                }
+                api(context).ring(ExternalAccessory.samsungDeviceId(accessoryJson), true);
                 emitter.onNext(BleSoundTriggerUpdate.done(new BleSoundTriggerResult(
                         BleSoundTriggerStatus.SUCCESS, "SmartThings Find", null, null)));
             } catch (final Exception e) {
@@ -54,12 +52,7 @@ public final class SamsungFindRingTrigger implements AccessorySoundTrigger {
 
     @Override
     public Completable stopSound(final Context context, final String accessoryJson) {
-        return Completable.fromAction(() -> api(context).ring(ExternalAccessory.samsungDeviceId(accessoryJson),
-                nullToEmpty(ExternalAccessory.samsungUserId(accessoryJson)), false))
+        return Completable.fromAction(() -> api(context).ring(ExternalAccessory.samsungDeviceId(accessoryJson), false))
                 .subscribeOn(Schedulers.io());
-    }
-
-    private static String nullToEmpty(final String s) {
-        return s == null ? "" : s;
     }
 }

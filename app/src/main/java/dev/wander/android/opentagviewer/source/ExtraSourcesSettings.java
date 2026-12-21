@@ -29,10 +29,14 @@ public final class ExtraSourcesSettings {
     public static final String GOOGLE_TOKEN = "google_token";
     public static final String GOOGLE_USER = "google_user";
     public static final String GOOGLE_PASSWORD = "google_password";
-    /** SmartThings Find's {@code JSESSIONID}, from signing in on its website in the app. */
-    public static final String SAMSUNG_SESSION = "samsung_session";
+    /** Samsung's SmartThings tokens, from signing in in the browser - see SamsungSession. */
+    public static final String SAMSUNG_ACCESS = "samsung_access_token";
+    public static final String SAMSUNG_REFRESH = "samsung_refresh_token";
+    /** The PKCE verifier of a sign-in on its way through the browser. */
+    public static final String SAMSUNG_PENDING_VERIFIER = "samsung_pending_verifier";
 
-    private static final Set<String> SECRETS = Set.of(GOOGLE_TOKEN, GOOGLE_PASSWORD, SAMSUNG_SESSION);
+    private static final Set<String> SECRETS = Set.of(GOOGLE_TOKEN, GOOGLE_PASSWORD,
+            SAMSUNG_ACCESS, SAMSUNG_REFRESH, SAMSUNG_PENDING_VERIFIER);
     private static final String ENCRYPTED_SUFFIX = "_encrypted";
 
     private final SharedPreferences prefs;
@@ -88,6 +92,6 @@ public final class ExtraSourcesSettings {
     }
 
     public boolean isSamsungConfigured() {
-        return !this.get(SAMSUNG_SESSION).isEmpty();
+        return !this.get(SAMSUNG_REFRESH).isEmpty();
     }
 }

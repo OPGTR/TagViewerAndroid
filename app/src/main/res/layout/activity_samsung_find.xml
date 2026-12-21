@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Settings -> Samsung SmartThings Find: what it is in a card, then the controls; the sign-in page opens over all of it, in
-    the app, so the password is typed into the service's own page and never into this app.
+    Settings -> Samsung SmartThings Find: what it is in a card, then the controls. Signing in
+    happens in the person's own browser, which Samsung then sends back here - see SamsungAuth.
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -107,45 +107,4 @@
         </ScrollView>
     </LinearLayout>
 
-    <!-- The sign-in page, over the screen while it is open. -->
-    <LinearLayout
-        android:id="@+id/samsung_find_login"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="?android:attr/colorBackground"
-        android:orientation="vertical"
-        android:visibility="gone">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingStart="8dp"
-            android:paddingEnd="16dp">
-
-            <Button
-                android:id="@+id/samsung_find_login_cancel"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@android:string/cancel" />
-
-            <ProgressBar
-                android:id="@+id/samsung_find_login_progress"
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:indeterminate="true" />
-        </LinearLayout>
-
-        <!-- The WebView is added here only when signing in starts: it is heavy, and the test
-             devices' images may not ship one at all. -->
-        <FrameLayout
-            android:id="@+id/samsung_find_webview_holder"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1" />
-    </LinearLayout>
 </FrameLayout>

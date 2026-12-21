@@ -75,7 +75,7 @@ public final class ThisPhonesTagData implements LocalDataEraser {
                     // The links that send tags elsewhere or read them from elsewhere: erasing
                     // the tags and carrying on sending their positions would be no erase at all.
                     new HomeAssistantSettings(app).unlink();
-                    SamsungSession.signOut(new ExtraSourcesSettings(app));
+                    new SamsungSession(new ExtraSourcesSettings(app)).signOut();
                 });
     }
 

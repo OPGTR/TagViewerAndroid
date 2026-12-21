@@ -184,10 +184,26 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize"
             android:theme="@style/Theme.OpenTagViewer.GenericGreyishActivity" />
+        <!--
+            Exported for one thing only: Samsung's sign-in sends the browser back to this
+            ms-app:// address (the SmartThings app for Windows's, see SamsungAuth), and the browser
+            hands it to this screen. A return that does not carry the state this install chose is
+            refused there, so another app opening it achieves nothing.
+        -->
         <activity
             android:name=".SamsungFindActivity"
-            android:exported="false"
-            android:theme="@style/Theme.OpenTagViewer.GenericGreyishActivity" />
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:theme="@style/Theme.OpenTagViewer.GenericGreyishActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="s-1-15-2-4027708247-2189610-1983755848-2937435718-1578786913-2158692839-1974417358"
+                    android:scheme="ms-app" />
+            </intent-filter>
+        </activity>
 
         <activity
             android:name=".HistoryViewActivity"

@@ -547,11 +547,11 @@ Home Assistant が受け取るのはこのアプリが受け取った情報で�
     <string name="home_assistant_last_seen_sensor">最終確認</string>
     <string name="samsung_find">Samsung SmartThings Find</string>
     <string name="settings_samsung_find_subtitle">SmartTag と Galaxy デバイスを同じ地図に</string>
-    <string name="samsung_find_explainer">アプリ内の Samsung の SmartThings Find ページで Samsung アカウントにサインインし、SmartTag、スマートフォン、ウォッチ、イヤホンを地図に追加します。パスワードは Samsung のページに送られ、このアプリには渡りません。
+    <string name="samsung_find_explainer">お好みのブラウザで Samsung アカウントにサインインしてください（Google、パスワード、パスキーのいずれでも可）。ブラウザは自動でここに戻ります。その後、SmartTag を地図に追加します。パスワードは Samsung のページに送られ、このアプリには渡りません。サインインは自動で更新されます。
 
-Samsung が公開していない SmartThings Find のウェブサイトを使うため、予告なく使えなくなる場合があります。SmartThings Find は各デバイスの最新の位置だけを保持するため、履歴はこのアプリが取得した位置から作られます。</string>
-    <string name="samsung_find_connect">Samsung でサインイン</string>
-    <string name="samsung_find_reconnect">もう一度 Samsung でサインイン</string>
+Samsung のアプリと同じ方法で SmartThings Find を使いますが、Samsung はこれを公開していないため、予告なく使えなくなる場合があります。SmartThings Find は各 SmartTag の最新の位置だけを保持するため、履歴はこのアプリが取得した位置から作られます。Galaxy のスマートフォン、ウォッチ、イヤホンも一覧に表示されますが、位置がわかるのは SmartTag だけです。</string>
+    <string name="samsung_find_connect">ブラウザで Samsung にサインイン</string>
+    <string name="samsung_find_reconnect">もう一度 Samsung にサインイン</string>
     <string name="samsung_find_import">Samsung デバイスを追加</string>
     <string name="samsung_find_disconnect">サインアウト</string>
     <string name="samsung_find_not_signed_in">サインインしていません。</string>
@@ -583,4 +583,12 @@ Samsung が公開していない SmartThings Find のウェブサイトを使う
     <string name="find_signal_strong">強い信号</string>
     <string name="find_signal_medium">中程度の信号</string>
     <string name="find_signal_weak">弱い信号</string>
+    <string name="samsung_find_sign_in_first">まず Samsung にサインインすると、デバイスを追加できます。</string>
+    <string name="samsung_find_preparing">Samsung のサインインを準備しています…</string>
+    <string name="samsung_find_finish_in_browser">ブラウザでサインインを完了してください。完了するとここに戻ります。</string>
+    <string name="samsung_find_choose_browser">どのブラウザでサインインしますか？</string>
+    <string name="samsung_find_no_browser">このスマートフォンには Samsung のサインインを開けるブラウザがありません。</string>
+    <string name="samsung_find_sign_in_failed">Samsung のサインインに失敗しました: %1$s</string>
+    <string name="samsung_find_sign_in_stale">このサインインはこの画面から開始されていません。ここでもう一度開始してください。</string>
+    <string name="samsung_find_finishing">サインインを完了しています…</string>
 </resources>
