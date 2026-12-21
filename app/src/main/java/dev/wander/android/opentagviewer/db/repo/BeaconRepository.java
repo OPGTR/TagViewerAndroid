@@ -1,5 +1,6 @@
 package dev.wander.android.opentagviewer.db.repo;
 
+import dev.wander.android.opentagviewer.found.NewReportFeed;
 import android.util.Log;
 
 import java.util.ArrayList;
@@ -48,6 +49,7 @@ import lombok.NonNull;
 import dev.wander.android.opentagviewer.db.room.dao.OwnedBeaconDao;
 import java.util.Collections;
 import java.util.Random;
+import java.util.Comparator;
 
 public class BeaconRepository {
     private final static String TAG = BeaconRepository.class.getSimpleName();
@@ -734,6 +736,9 @@ public class BeaconRepository {
             // Handed back rather than announced as a bare boolean so a caller that draws a map
             // can put this on it without rebuilding the same report from the same inputs and
             // risking a second, subtly different definition of what a local report looks like.
+            NewReportFeed.publish(new NewReportFeed.Report(beaconId, report.getTimestamp(),
+                    report.getLatitude(), report.getLongitude(), true));
+
             return Optional.of(report);
         }).subscribeOn(Schedulers.io());
     }
@@ -979,6 +984,20 @@ public class BeaconRepository {
                             .toArray(LocationReport[]::new);
 
             db.locationReportDao().insertAll(allRecords);
+
+            // The newest report per tag only: a fetch brings back dozens per tag, and a listener
+            // that wants "has this been seen since X" needs only the latest. See NewReportFeed.
+            for (final var entry : reportsForBeaconId.entrySet()) {
+                if (!held.contains(entry.getKey()) || entry.getValue() == null) {
+                    continue;
+                }
+                entry.getValue().stream()
+                        .max(Comparator.comparingLong(BeaconLocationReport::getTimestamp))
+                        .ifPresent(newest -> NewReportFeed.publish(new NewReportFeed.Report(
+                                entry.getKey(), newest.getTimestamp(), newest.getLatitude(),
+                                newest.getLongitude(),
+                                LocationReport.PROVENANCE_LOCAL.equals(newest.getProvenance()))));
+            }
 
             return reportsForBeaconId;
         }).subscribeOn(Schedulers.io());

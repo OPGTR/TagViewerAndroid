@@ -1,0 +1,5 @@
+<!-- The round grey tile behind each icon in the Find My-style list. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <solid android:color="?attr/colorSurfaceContainerHighest" />
+</shape>

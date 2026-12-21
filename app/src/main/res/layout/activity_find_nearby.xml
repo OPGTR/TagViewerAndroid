@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The Find screen: a full-screen hot/cold gauge for one tag, from its Bluetooth signal.
+    Modelled on Apple's Find Nearby screen, without the arrow - see FindNearbyActivity for why
+    there is no arrow.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/find_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?android:attr/colorBackground"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="20dp">
+
+        <ImageButton
+            android:id="@+id/find_back"
+            android:layout_width="35dp"
+            android:layout_height="35dp"
+            android:background="@drawable/ripple_background"
+            android:backgroundTint="?android:attr/colorBackground"
+            android:contentDescription="@android:string/cancel"
+            android:padding="10dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/angle_left_24"
+            android:tint="?attr/colorOutline" />
+
+        <TextView
+            android:id="@+id/find_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:fontFamily="@font/nunito_bold"
+            android:maxLines="1"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="20sp"
+            tools:text="Recherche de Sac à dos" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/find_level"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:fontFamily="@font/nunito_bold"
+        android:gravity="center"
+        android:textColor="?attr/colorOnSurface"
+        android:textSize="40sp"
+        tools:text="Chaud" />
+
+    <TextView
+        android:id="@+id/find_trend"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_medium"
+        android:gravity="center"
+        android:minHeight="24dp"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        android:textSize="18sp"
+        tools:text="Vous vous rapprochez" />
+
+    <dev.wander.android.opentagviewer.ui.find.ProximityCircleView
+        android:id="@+id/find_circle"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_margin="24dp"
+        android:layout_weight="1" />
+
+    <TextView
+        android:id="@+id/find_hint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="32dp"
+        android:layout_marginEnd="32dp"
+        android:layout_marginBottom="32dp"
+        android:fontFamily="@font/nunito_medium"
+        android:gravity="center"
+        android:text="@string/find_hint"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        android:textSize="14sp" />
+</LinearLayout>

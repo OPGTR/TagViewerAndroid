@@ -1,5 +1,6 @@
 package dev.wander.android.opentagviewer;
 
+import dev.wander.android.opentagviewer.found.NotifyWhenFoundStore;
 import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
 import static android.view.View.inflate;
@@ -103,6 +104,9 @@ import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 import io.reactivex.rxjava3.annotations.NonNull;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import androidx.core.content.ContextCompat;
 
 public class DeviceInfoActivity extends AppCompatActivity
         implements ActivityCompat.OnRequestPermissionsResultCallback {
@@ -668,6 +672,41 @@ public class DeviceInfoActivity extends AppCompatActivity
         this.startWatchingForThisTag();
         this.showWhatWasHeardOverBluetooth();
         this.showLeftBehindSwitch();
+        this.showNotifyWhenFoundSwitch();
+    }
+
+    /**
+     * Wires "Notify when found" and the Find button. The switch reads its state on every resume,
+     * because {@code FoundNotifier} turns it off by itself once it has notified.
+     */
+    private void showNotifyWhenFoundSwitch() {
+        final NotifyWhenFoundStore store = new NotifyWhenFoundStore(this);
+        final MaterialSwitch toggle = this.findViewById(R.id.device_notify_when_found);
+        toggle.setOnCheckedChangeListener(null);
+        toggle.setChecked(store.isArmed(this.beaconId));
+        toggle.setOnCheckedChangeListener((button, isChecked) -> {
+            if (isChecked) {
+                store.arm(this.beaconId, System.currentTimeMillis());
+                this.askForNotificationPermissionIfNeeded();
+            } else {
+                store.disarm(this.beaconId);
+            }
+            Log.i(TAG, "Notify-when-found for beaconId=" + this.beaconId + " is now "
+                    + (isChecked ? "on" : "off"));
+        });
+
+        this.findViewById(R.id.device_find_nearby).setOnClickListener(v ->
+                this.startActivity(FindNearbyActivity.forBeacon(this, this.beaconId)));
+    }
+
+    private void askForNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && ContextCompat.checkSelfPermission(this,
+                android.Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            this.requestPermissions(
+                    new String[] {android.Manifest.permission.POST_NOTIFICATIONS}, 0x0F0D);
+        }
     }
 
     @Override

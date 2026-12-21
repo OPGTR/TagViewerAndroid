@@ -883,6 +883,17 @@ the row (`moveToFirst()`), and do the same for any `PRAGMA` run for its effect.
 `auto_vacuum` on it is always 0. `CompactingAfterDeletingHistoryTest` reads the files byte for byte
 for text only the deleted rows carried, and both of its tests fail with the cursor left unread.
 
+### 25. Every location report goes through `BeaconRepository`, because "Notify when found" listens there
+
+`FoundNotifier` hears about new reports through `NewReportFeed`, which `BeaconRepository`
+publishes to from the two methods every report is written by: `storeToLocationCache` (fetches,
+from the map and the history screen alike) and `recordLocalSighting` (Bluetooth). A new source of
+reports that inserts into `locationReportDao` directly is never heard, and the only symptom is a
+notification that does not arrive - nothing fails, nothing logs, and the switch still looks on.
+
+So add any new report source as a call to one of those two methods, or publish to the feed beside
+the insert. The feed is hot and process-wide; `OpenAirTagApplication` starts the one subscriber.
+
 ---
 
 ## Building and testing

@@ -16,6 +16,17 @@
         android:background="?android:attr/colorBackground"
         tools:context=".MapsActivity" />
 
+    <!-- The Find My-style tab bar (Devices / Items / Me). Declared before the carousel because
+         the carousel is laid out above it, and RelativeLayout resolves an anchor declared
+         earlier more predictably. It takes the navigation bar inset that the carousel used to
+         take - see MapsActivity.setupTagScrollArea. -->
+    <include
+        android:id="@+id/findmy_tab_bar"
+        layout="@layout/findmy_tab_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true" />
+
     <!-- clipChildren/clipToPadding are both off so the cards' 8dp elevation shadow can draw
          outside the content box. MapsActivity pads the bottom of this view by the navigation
          bar inset, and with the default clipToPadding="true" that padding would slice the
@@ -26,7 +37,7 @@
         android:layout_height="wrap_content"
         android:layout_alignParentLeft="true"
         android:layout_alignParentRight="true"
-        android:layout_alignParentBottom="true"
+        android:layout_above="@id/findmy_tab_bar"
         android:clipChildren="false"
         android:clipToPadding="false"
         android:scrollbarAlwaysDrawHorizontalTrack="false"

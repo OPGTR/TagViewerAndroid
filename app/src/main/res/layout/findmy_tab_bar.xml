@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The bottom tab bar, after Apple's Find My: Devices, Items, Me. Each tab opens a list sheet
+    (FindMyListSheet) over the map; the card carousel above it is left exactly as it was, so
+    everything the cards do keeps working while this is added on top.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/findmy_tab_bar"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/findmy_tab_bar_background"
+    android:elevation="12dp"
+    android:orientation="horizontal"
+    android:paddingTop="6dp"
+    android:paddingBottom="6dp">
+
+    <LinearLayout
+        android:id="@+id/findmy_tab_devices"
+        style="@style/FindMyTab">
+
+        <ImageView
+            style="@style/FindMyTabIcon"
+            android:importantForAccessibility="no"
+            android:src="@drawable/devices_24px" />
+
+        <TextView
+            style="@style/FindMyTabLabel"
+            android:text="@string/findmy_tab_devices" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/findmy_tab_items"
+        style="@style/FindMyTab">
+
+        <ImageView
+            style="@style/FindMyTabIcon"
+            android:importantForAccessibility="no"
+            android:src="@drawable/findmy_items_24" />
+
+        <TextView
+            style="@style/FindMyTabLabel"
+            android:text="@string/findmy_tab_items" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/findmy_tab_me"
+        style="@style/FindMyTab">
+
+        <ImageView
+            style="@style/FindMyTabIcon"
+            android:importantForAccessibility="no"
+            android:src="@drawable/findmy_me_24" />
+
+        <TextView
+            style="@style/FindMyTabLabel"
+            android:text="@string/findmy_tab_me" />
+    </LinearLayout>
+</LinearLayout>

@@ -27,6 +27,7 @@ import java.io.FileInputStream;
 import java.nio.charset.StandardCharsets;
 import android.content.Context;
 import java.lang.reflect.Method;
+import dev.wander.android.opentagviewer.found.FoundNotifier;
 
 public class OpenAirTagApplication extends Application {
     private static final String TAG = OpenAirTagApplication.class.getSimpleName();
@@ -58,6 +59,10 @@ public class OpenAirTagApplication extends Application {
         this.setupTheme();
         this.setupSystemColors();
         this.resumeBackgroundScanIfEnabled();
+
+        // "Notify when found" hears every report written in this process, from a fetch or the
+        // background scan alike; see FoundNotifier for what that does and does not cover.
+        FoundNotifier.start(this);
         this.deleteHistoryOlderThanChosen();
     }
 

@@ -16,6 +16,11 @@ public class BeaconInformation {
     private static final String IPAD = "iPad";
 
     private static final int AIRTAG_PRODUCT_ID = 21760;
+    /**
+     * AirTag (2nd generation), released January 2026. Read from a real one imported through
+     * iCloud: product id 22034, vendor 76, firmware 3.0.41, empty model like the first.
+     */
+    private static final int AIRTAG_2_PRODUCT_ID = 22034;
 
     /**
      * The {@code <family><major>,<minor>} shape Apple's own hardware uses and accessories do
@@ -272,7 +277,7 @@ public class BeaconInformation {
      * Disclaimer: not clear if this is exhaustive enough of a check
      */
     public boolean isAirTag() {
-        return this.productId == AIRTAG_PRODUCT_ID;
+        return this.productId == AIRTAG_PRODUCT_ID || this.productId == AIRTAG_2_PRODUCT_ID;
     }
 
     /**

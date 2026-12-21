@@ -581,6 +581,55 @@
                         android:visibility="gone"
                         tools:visibility="visible" />
 
+                    <!--
+                        Apple's "Notify When Found". Stored outside Room on purpose - see
+                        NotifyWhenFoundStore - and always visible: unlike the row above it, it
+                        works from Apple's network as well as from the radio.
+                    -->
+                    <LinearLayout
+                        android:id="@+id/device_notify_when_found_row"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingLeft="22dp"
+                        android:paddingTop="8dp"
+                        android:paddingRight="22dp">
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/device_notify_when_found"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/nunito_medium"
+                            android:text="@string/notify_when_found"
+                            android:textSize="16sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/device_notify_when_found_explainer"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="22dp"
+                        android:layout_marginEnd="22dp"
+                        android:layout_marginBottom="8dp"
+                        android:fontFamily="@font/nunito_medium"
+                        android:text="@string/notify_when_found_explainer"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textSize="13sp" />
+
+                    <!-- Opens the hot/cold Find screen. See FindNearbyActivity. -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/device_find_nearby"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="22dp"
+                        android:layout_marginTop="4dp"
+                        android:layout_marginEnd="22dp"
+                        android:layout_marginBottom="8dp"
+                        android:fontFamily="@font/nunito_bold"
+                        android:text="@string/find_nearby" />
+
                     <include
                         android:id="@+id/device_settings_ble_battery"
                         layout="@layout/settings_item_noicon_clickable"

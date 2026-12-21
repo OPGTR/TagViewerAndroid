@@ -1,5 +1,7 @@
 package dev.wander.android.opentagviewer;
 
+import dev.wander.android.opentagviewer.ui.findmy.FindMyList;
+import dev.wander.android.opentagviewer.ui.findmy.FindMyListSheet;
 import static android.Manifest.permission.ACCESS_COARSE_LOCATION;
 import static android.Manifest.permission.ACCESS_FINE_LOCATION;
 import static android.content.pm.PackageManager.PERMISSION_GRANTED;
@@ -162,6 +164,14 @@ import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 import lombok.Data;
 import android.graphics.Bitmap;
+import android.annotation.SuppressLint;
+import android.location.Location;
+import android.provider.Settings;
+import androidx.annotation.Nullable;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import java.util.function.Consumer;
 
 /**
  * TODO: this whole thing is a bit of a godclass. Decouple it.
@@ -589,6 +599,7 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
                 this.getApplicationContext(), Locale.getDefault());
 
         this.setupTagScrollArea();
+        this.rememberFocusFrom(this.getIntent());
 
         // The map draws under the status bar, so the controls along the top take its real
         // height rather than a fixed guess at it (#286).
@@ -958,6 +969,9 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        if (this.findMyMeLookup != null && !this.findMyMeLookup.isDisposed()) {
+            this.findMyMeLookup.dispose();
+        }
         if (this.updateOffer != null) {
             this.updateOffer.onDestroy();
         }
@@ -2701,13 +2715,198 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
         }
     }
 
+    /**
+     * The Find My-style tab bar: Devices, Items, Me. Each opens a sheet over the map - see
+     * FindMyListSheet for why a sheet rather than replacing the carousel.
+     */
+    private void setupFindMyTabs() {
+        final View tabBar = this.findViewById(R.id.findmy_tab_bar);
+        // Its own padding plus the navigation bar, rather than WindowPaddingUtil's bottom inset,
+        // which replaces the view's padding and would sit the labels on the gesture handle.
+        final int ownBottom = tabBar.getPaddingBottom();
+        ViewCompat.setOnApplyWindowInsetsListener(tabBar, (v, insets) -> {
+            final Insets bars = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars());
+            v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(),
+                    ownBottom + bars.bottom);
+            return insets;
+        });
+
+        this.findViewById(R.id.findmy_tab_devices).setOnClickListener(
+                v -> this.showFindMyList(FindMyListSheet.Kind.DEVICES));
+        this.findViewById(R.id.findmy_tab_items).setOnClickListener(
+                v -> this.showFindMyList(FindMyListSheet.Kind.ITEMS));
+        this.findViewById(R.id.findmy_tab_me).setOnClickListener(v -> this.showFindMyMe());
+    }
+
+    /** Every tag the map holds, with or without a location, as the list wants them. */
+    private List<FindMyList.Input> findMyInputs() {
+        final long now = System.currentTimeMillis();
+        final List<BeaconInformation> inOrder = TagOrder.sorted(this.beacons.values().stream()
+                .map(BeaconData::getInfo)
+                .collect(Collectors.toList()));
+
+        final List<FindMyList.Input> inputs = new ArrayList<>();
+        for (final BeaconInformation info : inOrder) {
+            final BeaconData data = this.beacons.get(info.getBeaconId());
+            if (data == null) {
+                continue;
+            }
+            final Optional<BeaconLocationReport> last =
+                    this.beaconLocations.lastLocationOf(info.getBeaconId());
+            final List<Address> geocoding = data.getGeocoding();
+            inputs.add(FindMyList.Input.builder()
+                    .beaconId(info.getBeaconId())
+                    .name(info.getName())
+                    .emoji(info.isEmojiFilled() ? info.getEmoji() : null)
+                    .appleDevice(info.isOwnDevice())
+                    .latitude(last.map(BeaconLocationReport::getLatitude).orElse(null))
+                    .longitude(last.map(BeaconLocationReport::getLongitude).orElse(null))
+                    .lastSeenMs(last.map(BeaconLocationReport::getTimestamp).orElse(null))
+                    .address(geocoding.isEmpty() ? null : geocoding.get(0).getAddressLine(0))
+                    .heardNearbyNow(this.nearbySightings.freshFor(info.getBeaconId(), now) != null)
+                    .build());
+        }
+        return inputs;
+    }
+
+    @SuppressLint("MissingPermission")
+    private void withMyLastLocation(final Consumer<Location> then) {
+        final boolean allowed = ContextCompat.checkSelfPermission(this,
+                android.Manifest.permission.ACCESS_FINE_LOCATION) == PERMISSION_GRANTED
+                || ContextCompat.checkSelfPermission(this,
+                android.Manifest.permission.ACCESS_COARSE_LOCATION) == PERMISSION_GRANTED;
+        if (!allowed || this.fusedLocationClient == null) {
+            then.accept(null);
+            return;
+        }
+        this.fusedLocationClient.getLastLocation()
+                .addOnSuccessListener(this, then::accept)
+                .addOnFailureListener(this, error -> then.accept(null));
+    }
+
+    private void showFindMyList(final FindMyListSheet.Kind kind) {
+        this.withMyLastLocation(me -> {
+            if (this.isFinishing() || this.isDestroyed()) {
+                return;
+            }
+            final List<FindMyList.Row> rows = FindMyList.rowsFor(
+                    kind == FindMyListSheet.Kind.DEVICES
+                            ? FindMyList.Tab.DEVICES : FindMyList.Tab.ITEMS,
+                    this.findMyInputs(),
+                    me == null ? null : me.getLatitude(),
+                    me == null ? null : me.getLongitude());
+            FindMyListSheet.showList(this, kind, rows, (view, beaconId) -> {
+                final BeaconData data = this.beacons.get(beaconId);
+                if (data != null) {
+                    BeaconIcon.applyTo(view, data.getInfo());
+                }
+            }, this::openFromFindMy);
+        });
+    }
+
+    /**
+     * A row was tapped: show its card on the map if it has one, or its device screen if it has
+     * no location yet - which is where Find and "Notify when found" live.
+     */
+    private void openFromFindMy(final String beaconId) {
+        if (this.dynamicCardsForTag.containsKey(beaconId) && this.tagListSwiperHelper != null) {
+            this.tagListSwiperHelper.navigateToCard(beaconId);
+            this.goToBeaconOnMap(beaconId);
+            return;
+        }
+        final Intent deviceInfoIntent = new Intent(this, DeviceInfoActivity.class);
+        deviceInfoIntent.putExtra("beaconId", beaconId);
+        this.deviceInfoActivityLauncher.launch(deviceInfoIntent);
+    }
+
+    private void showFindMyMe() {
+        final FindMyListSheet.MeActions actions = new FindMyListSheet.MeActions() {
+            @Override
+            public void manageItems() {
+                MapsActivity.this.showMyDevicesPage();
+            }
+
+            @Override
+            public void notificationSettings() {
+                MapsActivity.this.startActivity(new Intent(
+                        Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE,
+                                MapsActivity.this.getPackageName()));
+            }
+
+            @Override
+            public void settings() {
+                MapsActivity.this.showSettingsPage();
+            }
+        };
+
+        this.withMyLastLocation(me -> {
+            if (this.isFinishing() || this.isDestroyed()) {
+                return;
+            }
+            final var dialog = FindMyListSheet.showMe(this, null, actions);
+            if (me == null) {
+                return;
+            }
+            // The address arrives after the sheet is up, the way Find My fills it in.
+            this.findMyMeLookup = this.reverseGeocode(me.getLatitude(), me.getLongitude())
+                    .observeOn(AndroidSchedulers.mainThread())
+                    .subscribe(addresses -> {
+                        if (!addresses.isEmpty() && dialog.isShowing()) {
+                            final TextView address = dialog.findViewById(R.id.findmy_me_address);
+                            if (address != null) {
+                                address.setText(addresses.get(0).getAddressLine(0));
+                            }
+                        }
+                    }, error -> Log.w(TAG, "Could not look up the address for the Me tab", error));
+        });
+    }
+
+    /** The address lookup for the Me tab, if one is in flight. */
+    private Disposable findMyMeLookup;
+
+    /**
+     * A tag to bring into view once its card exists - set from a notification's "beaconId"
+     * extra (left behind, found). Cleared once used.
+     */
+    @Nullable
+    private String pendingFocusBeaconId;
+
+    @Override
+    protected void onNewIntent(@NonNull final Intent intent) {
+        super.onNewIntent(intent);
+        this.setIntent(intent);
+        this.rememberFocusFrom(intent);
+        this.focusPendingTagIfReady();
+    }
+
+    private void rememberFocusFrom(@Nullable final Intent intent) {
+        if (intent != null && intent.getStringExtra("beaconId") != null) {
+            this.pendingFocusBeaconId = intent.getStringExtra("beaconId");
+        }
+    }
+
+    private void focusPendingTagIfReady() {
+        final String beaconId = this.pendingFocusBeaconId;
+        if (beaconId == null || this.tagListSwiperHelper == null || this.mapProvider == null
+                || !this.dynamicCardsForTag.containsKey(beaconId)) {
+            return;
+        }
+        this.pendingFocusBeaconId = null;
+        this.tagListSwiperHelper.navigateToCard(beaconId);
+        this.goToBeaconOnMap(beaconId);
+    }
+
     private void setupTagScrollArea() {
         HorizontalScrollView scrollContainer = this.findViewById(R.id.tags_scrollable_area);
 
         // The cards size themselves to their content now, so nothing absorbs the navigation bar
         // any more. This used to be hidden by the area's fixed 240dp height, which held about
         // 70dp of slack below the card.
-        WindowPaddingUtil.insertUIBottomPadding(scrollContainer);
+        // The navigation bar inset now goes to the Find My tab bar, which is what sits at the
+        // bottom edge; the carousel sits on top of the tab bar.
+        this.setupFindMyTabs();
 
         this.tagListSwiperHelper = new TagListSwiperHelper(
                 scrollContainer,
@@ -2923,6 +3122,8 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
             scrollContainer.setVisibility(VISIBLE); // UNHIDE PARENT CONTAINER
             navigationButton.setVisibility(VISIBLE);
         }
+
+        this.focusPendingTagIfReady();
     }
 
     private void sendToLogin() {
