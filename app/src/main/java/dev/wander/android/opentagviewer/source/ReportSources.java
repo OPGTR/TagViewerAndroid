@@ -133,16 +133,17 @@ public final class ReportSources {
         if (ExternalAccessory.isSamsung(json)) {
             final String deviceId = ExternalAccessory.samsungDeviceId(json);
             final String userId = ExternalAccessory.samsungUserId(json);
-            if (deviceId == null || !this.samsungConfigured.getAsBoolean()) {
+            // Only SmartTags: the tracker API this signs in to has no location for a phone,
+            // watch or earbuds (SmartThings Find gives those only to its website), and asking
+            // about one costs a request for an answer that is always empty.
+            if (deviceId == null || !this.samsungConfigured.getAsBoolean()
+                    || !ExternalAccessory.isSamsungTag(json)) {
                 return Observable.just(empty(beaconId));
             }
             return Observable.fromCallable(() -> {
-                // A SmartTag only knows where it is when somebody's Galaxy passes it, so it is
-                // always asked; a phone is asked only on a refresh, as asking wakes its screen.
-                final boolean askNow = askGoogleNow || ExternalAccessory.isSamsungTag(json);
                 final List<BeaconLocationReport> reports = new ArrayList<>();
                 for (final BeaconLocationReport r : this.samsung.reports(
-                        deviceId, userId == null ? "" : userId, askNow, askGoogleNow)) {
+                        deviceId, userId == null ? "" : userId, true, askGoogleNow)) {
                     if (r.getTimestamp() <= untilMs) reports.add(r);
                 }
                 return withReports(beaconId, reports);

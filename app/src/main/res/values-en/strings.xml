@@ -591,4 +591,6 @@ This uses SmartThings Find the way Samsung\'s own apps do, which Samsung does no
     <string name="samsung_find_sign_in_failed">Samsung sign-in failed: %1$s</string>
     <string name="samsung_find_sign_in_stale">That sign-in was not started from this screen. Start it again here.</string>
     <string name="samsung_find_finishing">Finishing the sign-in…</string>
+    <string name="samsung_find_problem">Last location request to Samsung: %1$s</string>
+    <string name="samsung_find_no_location">Samsung answered the last location request without a location. A SmartTag only has one once a Galaxy device has passed near it.</string>
 </resources>

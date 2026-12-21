@@ -591,4 +591,6 @@ Home Assistant 收到的就是本应用收到的内容：地图打开时获取�
     <string name="samsung_find_sign_in_failed">Samsung 登录失败：%1$s</string>
     <string name="samsung_find_sign_in_stale">此登录不是从这个页面发起的，请在这里重新开始。</string>
     <string name="samsung_find_finishing">正在完成登录…</string>
+    <string name="samsung_find_problem">上次向 Samsung 请求位置：%1$s</string>
+    <string name="samsung_find_no_location">Samsung 对上次请求的回复中没有位置。只有当 Galaxy 设备经过 SmartTag 附近后，它才会有位置。</string>
 </resources>

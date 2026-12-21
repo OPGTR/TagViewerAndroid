@@ -591,4 +591,6 @@ Cela utilise SmartThings Find comme le font les apps de Samsung, ce que Samsung 
     <string name="samsung_find_sign_in_failed">Échec de la connexion Samsung : %1$s</string>
     <string name="samsung_find_sign_in_stale">Cette connexion n’a pas été lancée depuis cet écran. Relancez-la ici.</string>
     <string name="samsung_find_finishing">Finalisation de la connexion…</string>
+    <string name="samsung_find_problem">Dernière demande de position à Samsung : %1$s</string>
+    <string name="samsung_find_no_location">Samsung a répondu à la dernière demande sans position. Un SmartTag n\'en a une qu\'une fois qu\'un appareil Galaxy est passé près de lui.</string>
 </resources>

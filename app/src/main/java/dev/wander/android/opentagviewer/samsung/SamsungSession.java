@@ -22,6 +22,9 @@ public final class SamsungSession implements SmartThingsFind.TokenStore {
     static final String PENDING_VERIFIER = ExtraSourcesSettings.SAMSUNG_PENDING_VERIFIER;
     static final String STATE = "samsung_state";
     static final String EXPIRED = "expired";
+    static final String LAST_PROBLEM = "samsung_last_problem";
+    /** {@link #lastProblem()} when Samsung answered, with no location in the answer. */
+    public static final String NO_LOCATION = "no_location";
 
     private final ExtraSourcesSettings settings;
 
@@ -77,9 +80,22 @@ public final class SamsungSession implements SmartThingsFind.TokenStore {
         this.settings.put(STATE, "");
     }
 
+    /**
+     * What went wrong the last time a SmartTag's location was asked for - empty if it worked, or
+     * {@link #NO_LOCATION}. The map swallows a failing source so the others still show, so this
+     * is the only place the reason surfaces: the Samsung screen shows it.
+     */
+    public String lastProblem() {
+        return this.settings.get(LAST_PROBLEM);
+    }
+
+    public void lastProblem(@Nullable final String problem) {
+        this.settings.put(LAST_PROBLEM, problem == null ? "" : problem);
+    }
+
     public void signOut() {
         for (final String key : new String[] {ACCESS, REFRESH, USER, AUTH_SERVER, INSTALLED_APP,
-                PENDING_STATE, PENDING_VERIFIER, STATE}) {
+                PENDING_STATE, PENDING_VERIFIER, STATE, LAST_PROBLEM}) {
             this.settings.put(key, "");
         }
     }

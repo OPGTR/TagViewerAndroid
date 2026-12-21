@@ -591,4 +591,6 @@ Samsung のアプリと同じ方法で SmartThings Find を使いますが、Sam
     <string name="samsung_find_sign_in_failed">Samsung のサインインに失敗しました: %1$s</string>
     <string name="samsung_find_sign_in_stale">このサインインはこの画面から開始されていません。ここでもう一度開始してください。</string>
     <string name="samsung_find_finishing">サインインを完了しています…</string>
+    <string name="samsung_find_problem">Samsung への前回の位置情報リクエスト：%1$s</string>
+    <string name="samsung_find_no_location">Samsung は前回のリクエストに位置情報なしで応答しました。SmartTag の位置は、Galaxy デバイスが近くを通った後にのみ記録されます。</string>
 </resources>

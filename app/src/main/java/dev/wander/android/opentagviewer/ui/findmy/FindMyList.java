@@ -15,10 +15,10 @@ import lombok.NoArgsConstructor;
  * What the Find My-style list shows, worked out from plain values so it can be tested on the JVM
  * ({@code FindMyListTest}).
  *
- * <p><b>Devices and items, split the way Apple splits them.</b> Apple devices on the account go
- * under Devices; AirTags and other accessories under Items. The test is
- * {@code BeaconInformation.isOwnDevice}, which this class is handed as a boolean so it stays free
- * of the model.
+ * <p><b>Devices and items, split the way Apple splits them.</b> Apple devices on the account, and
+ * Galaxy phones, watches and earbuds from SmartThings Find, go under Devices; AirTags, SmartTags
+ * and other accessories under Items. The caller decides, and hands it in as a boolean so this
+ * class stays free of the model.
  *
  * <p><b>Every tag gets a row, with or without a location.</b> The map's card carousel only shows
  * tags it can draw, so a freshly imported AirTag with no report yet had nowhere on the map screen
@@ -35,7 +35,8 @@ public final class FindMyList {
         private final String beaconId;
         private final String name;
         @Nullable private final String emoji;
-        private final boolean appleDevice;
+        /** Under Devices rather than Items: an Apple device, or a Galaxy phone, watch or earbuds. */
+        private final boolean device;
         @Nullable private final Double latitude;
         @Nullable private final Double longitude;
         @Nullable private final Long lastSeenMs;
@@ -70,7 +71,7 @@ public final class FindMyList {
                                     @Nullable final Double myLat, @Nullable final Double myLon) {
         final List<Row> rows = new ArrayList<>();
         for (final Input in : inputs) {
-            if ((tab == Tab.DEVICES) != in.isAppleDevice()) {
+            if ((tab == Tab.DEVICES) != in.isDevice()) {
                 continue;
             }
             final boolean located = in.getLatitude() != null && in.getLongitude() != null;

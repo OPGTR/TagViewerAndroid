@@ -15,14 +15,14 @@ public class FindMyListTest {
     private static final double HOME_LON = 7.2870;
 
     private static final FindMyList.Input BAG = FindMyList.Input.builder()
-            .beaconId("bag").name("Sac à dos").emoji("🎒").appleDevice(false)
+            .beaconId("bag").name("Sac à dos").emoji("🎒").device(false)
             .build();
     private static final FindMyList.Input KEYS = FindMyList.Input.builder()
-            .beaconId("keys").name("Clés").appleDevice(false)
+            .beaconId("keys").name("Clés").device(false)
             .latitude(48.0795).longitude(7.3005).lastSeenMs(1L).address("Rue du Galz")
             .build();
     private static final FindMyList.Input IPAD = FindMyList.Input.builder()
-            .beaconId("ipad").name("iPad").appleDevice(true)
+            .beaconId("ipad").name("iPad").device(true)
             .latitude(HOME_LAT).longitude(HOME_LON).lastSeenMs(2L)
             .build();
 
@@ -52,7 +52,7 @@ public class FindMyListTest {
     @Test
     public void heardNearbyReadsAsWithYou() {
         final FindMyList.Input heard = FindMyList.Input.builder()
-                .beaconId("bag").name("Sac").appleDevice(false).heardNearbyNow(true).build();
+                .beaconId("bag").name("Sac").device(false).heardNearbyNow(true).build();
         final FindMyList.Row row = FindMyList.rowsFor(
                 FindMyList.Tab.ITEMS, List.of(heard), null, null).get(0);
         assertTrue(row.isWithYou());

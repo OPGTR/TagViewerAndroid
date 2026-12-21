@@ -591,4 +591,6 @@ SmartThings Find используется так же, как в приложе�
     <string name="samsung_find_sign_in_failed">Не удалось войти в Samsung: %1$s</string>
     <string name="samsung_find_sign_in_stale">Этот вход был начат не с этого экрана. Начните его здесь заново.</string>
     <string name="samsung_find_finishing">Завершение входа…</string>
+    <string name="samsung_find_problem">Последний запрос местоположения к Samsung: %1$s</string>
+    <string name="samsung_find_no_location">Samsung ответил на последний запрос без местоположения. У SmartTag оно появляется, только когда рядом побывало устройство Galaxy.</string>
 </resources>

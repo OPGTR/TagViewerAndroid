@@ -591,4 +591,6 @@ Dit gebruikt SmartThings Find zoals Samsungs eigen apps dat doen, wat Samsung ni
     <string name="samsung_find_sign_in_failed">Aanmelden bij Samsung mislukt: %1$s</string>
     <string name="samsung_find_sign_in_stale">Deze aanmelding is niet vanaf dit scherm gestart. Start hem hier opnieuw.</string>
     <string name="samsung_find_finishing">Aanmelding afronden…</string>
+    <string name="samsung_find_problem">Laatste locatieverzoek aan Samsung: %1$s</string>
+    <string name="samsung_find_no_location">Samsung beantwoordde het laatste verzoek zonder locatie. Een SmartTag heeft er pas een als er een Galaxy-apparaat in de buurt is geweest.</string>
 </resources>

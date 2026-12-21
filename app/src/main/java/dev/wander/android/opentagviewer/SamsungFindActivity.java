@@ -50,6 +50,8 @@ public class SamsungFindActivity extends AppCompatActivity {
     private ExternalDeviceImporter importer;
 
     private TextView status;
+    /** Why a SmartTag's location could not be had last time - see SamsungSession.lastProblem. */
+    private TextView problem;
     private Button connect;
     private Button importDevices;
     private Button disconnect;
@@ -72,6 +74,7 @@ public class SamsungFindActivity extends AppCompatActivity {
 
         ((TextView) this.findViewById(R.id.samsung_find_explainer)).setText(R.string.samsung_find_explainer);
         this.status = this.findViewById(R.id.samsung_find_status);
+        this.problem = this.findViewById(R.id.samsung_find_problem);
         this.connect = this.findViewById(R.id.samsung_find_connect);
         this.importDevices = this.findViewById(R.id.samsung_find_import);
         this.disconnect = this.findViewById(R.id.samsung_find_disconnect);
@@ -100,6 +103,13 @@ public class SamsungFindActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        // The map asks for locations meanwhile; what it last ran into is worth showing fresh
+        this.showState();
+    }
+
+    @Override
     protected void onDestroy() {
         this.lifetime.dispose();
         super.onDestroy();
@@ -114,6 +124,11 @@ public class SamsungFindActivity extends AppCompatActivity {
         this.connect.setText(expired ? R.string.samsung_find_reconnect : R.string.samsung_find_connect);
         this.status.setText(!signedIn ? R.string.samsung_find_not_signed_in
                 : expired ? R.string.samsung_find_expired : R.string.samsung_find_signed_in);
+        final String problem = signedIn && !expired ? this.session.lastProblem() : "";
+        this.problem.setVisibility(problem.isEmpty() ? View.GONE : View.VISIBLE);
+        this.problem.setText(SamsungSession.NO_LOCATION.equals(problem)
+                ? this.getString(R.string.samsung_find_no_location)
+                : this.getString(R.string.samsung_find_problem, problem));
     }
 
     /**

@@ -591,4 +591,6 @@ Samsung 앱과 같은 방식으로 SmartThings Find를 사용하지만 Samsung�
     <string name="samsung_find_sign_in_failed">Samsung 로그인 실패: %1$s</string>
     <string name="samsung_find_sign_in_stale">이 로그인은 이 화면에서 시작되지 않았습니다. 여기서 다시 시작하세요.</string>
     <string name="samsung_find_finishing">로그인을 완료하는 중…</string>
+    <string name="samsung_find_problem">Samsung에 보낸 마지막 위치 요청: %1$s</string>
+    <string name="samsung_find_no_location">Samsung이 마지막 요청에 위치 없이 응답했습니다. SmartTag는 Galaxy 기기가 근처를 지나간 후에만 위치가 생깁니다.</string>
 </resources>

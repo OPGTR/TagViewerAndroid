@@ -10,6 +10,7 @@ import androidx.appcompat.content.res.AppCompatResources;
 import com.google.android.material.button.MaterialButton;
 
 import dev.wander.android.opentagviewer.R;
+import dev.wander.android.opentagviewer.source.ExternalAccessory;
 import dev.wander.android.opentagviewer.data.model.BeaconInformation;
 import android.content.Context;
 
@@ -53,6 +54,10 @@ public final class BeaconIcon {
      */
     @DrawableRes
     public static int forBeacon(final BeaconInformation beacon) {
+        // A Galaxy phone, watch or earbuds: a device, not a haystack of keys
+        if (ExternalAccessory.isSamsungDevice(beacon.getOwnedBeaconAccessoryJson())) {
+            return R.drawable.smartphone_24px;
+        }
         if (beacon.isCustomAccessory()) {
             return R.drawable.tag_self_generated;
         }

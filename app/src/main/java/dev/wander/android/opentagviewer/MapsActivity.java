@@ -107,6 +107,7 @@ import dev.wander.android.opentagviewer.db.repo.model.AppleUserData;
 import dev.wander.android.opentagviewer.db.repo.model.UserSettings;
 import dev.wander.android.opentagviewer.db.room.OpenTagViewerDatabase;
 import dev.wander.android.opentagviewer.db.repo.BeaconRepository;
+import dev.wander.android.opentagviewer.db.repo.DeviceListChanges;
 import dev.wander.android.opentagviewer.db.repo.model.ImportData;
 import dev.wander.android.opentagviewer.db.util.BeaconCombinerUtil;
 import dev.wander.android.opentagviewer.source.ExternalAccessory;
@@ -259,6 +260,9 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
     private AddressLookup geocoder = null;
 
     private final Map<String, BeaconData> beacons = new ConcurrentHashMap<>();
+
+    /** {@link DeviceListChanges#current()} when this screen loaded its devices. */
+    private long deviceListLoaded;
 
     /** The beaconId continuous ping is currently running for, or null if it is off. Only one
      * runs at a time - see {@link #onClickRing}. */
@@ -558,6 +562,8 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Before anything is loaded, so an addition made while this loads is not missed
+        this.deviceListLoaded = DeviceListChanges.current();
         OpenAirTagApplication app = (OpenAirTagApplication) this.getApplication();
         app.setupTheme();
 
@@ -720,6 +726,13 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
     @Override
     protected void onResume() {
         super.onResume();
+
+        // Devices were added from another screen (the Samsung one, after the browser sign-in):
+        // what this screen loaded is out of date. See DeviceListChanges.
+        if (DeviceListChanges.current() != this.deviceListLoaded) {
+            this.handleDeviceListChanged();
+            return;
+        }
 
         this.userSettings = this.userSettingsRepo.getUserSettings();
         // Opt-in, and at most once a day; see UpdateOffer.
@@ -2767,7 +2780,8 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
                     .beaconId(info.getBeaconId())
                     .name(info.getName())
                     .emoji(info.isEmojiFilled() ? info.getEmoji() : null)
-                    .appleDevice(info.isOwnDevice())
+                    .device(info.isOwnDevice()
+                            || ExternalAccessory.isSamsungDevice(info.getOwnedBeaconAccessoryJson()))
                     .latitude(last.map(BeaconLocationReport::getLatitude).orElse(null))
                     .longitude(last.map(BeaconLocationReport::getLongitude).orElse(null))
                     .lastSeenMs(last.map(BeaconLocationReport::getTimestamp).orElse(null))

@@ -101,12 +101,14 @@ public class SamsungReportSourcesTest {
         assertEquals(List.of("dev1:usr1:true:false", "dev1:usr1:true:true"), this.samsung.asked);
     }
 
-    /** Asking a phone wakes its screen, so only a refresh the person pressed does. */
+    /** The tracker API has no location for a phone, so it is not asked about one at all. */
     @Test
-    public void aPhoneIsOnlyAskedOnARefresh() {
+    public void aPhoneIsNeverAsked() {
         this.fetch(this.sources(true), PHONE, false);
-        this.fetch(this.sources(true), PHONE, true);
-        assertEquals(List.of("dev2:usr1:false:false", "dev2:usr1:true:true"), this.samsung.asked);
+        final FetchResult result = this.fetch(this.sources(true), PHONE, true);
+        assertTrue(this.samsung.asked.isEmpty());
+        assertFalse(this.appleAsked.get());
+        assertTrue(result.getReports().get("samsung-x").isEmpty());
     }
 
     @Test
@@ -128,6 +130,10 @@ public class SamsungReportSourcesTest {
         assertTrue(ExternalAccessory.hasNoAppleKeys(TAG));
         assertTrue(ExternalAccessory.isSamsungTag(TAG));
         assertFalse(ExternalAccessory.isSamsungTag(PHONE));
+        // Phones, watches and earbuds are listed under Devices, SmartTags under Items
+        assertTrue(ExternalAccessory.isSamsungDevice(PHONE));
+        assertFalse(ExternalAccessory.isSamsungDevice(TAG));
+        assertFalse(ExternalAccessory.isSamsungDevice(ExternalAccessory.newGoogle("g", "G")));
         assertFalse(ExternalAccessory.isGoogle(TAG));
         assertEquals("dev1", ExternalAccessory.samsungDeviceId(TAG));
         assertEquals("usr1", ExternalAccessory.samsungUserId(TAG));

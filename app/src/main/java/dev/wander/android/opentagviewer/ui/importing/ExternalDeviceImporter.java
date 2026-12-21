@@ -26,6 +26,7 @@ import dev.wander.android.opentagviewer.samsung.SamsungFindSource;
 import dev.wander.android.opentagviewer.samsung.SamsungSession;
 import dev.wander.android.opentagviewer.samsung.SmartThingsFind;
 import dev.wander.android.opentagviewer.db.repo.BeaconRepository;
+import dev.wander.android.opentagviewer.db.repo.DeviceListChanges;
 import dev.wander.android.opentagviewer.db.repo.model.ImportData;
 import dev.wander.android.opentagviewer.db.room.OpenTagViewerDatabase;
 import dev.wander.android.opentagviewer.db.room.entity.Import;
@@ -256,6 +257,7 @@ public final class ExternalDeviceImporter {
                     .subscribeOn(Schedulers.io())
                     .observeOn(AndroidSchedulers.mainThread())
                     .subscribe(done -> {
+                        DeviceListChanges.changed();
                         Toast.makeText(this.activity, R.string.device_added, Toast.LENGTH_SHORT).show();
                         this.onChanged.run();
                     }, error -> {

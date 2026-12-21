@@ -50,9 +50,15 @@ public final class SamsungFindSource implements ReportSources.Samsung {
             if (report != null) {
                 reports.add(report);
             }
+            session.lastProblem(report == null ? SamsungSession.NO_LOCATION : "");
             return reports;
         } catch (final SamsungFindApi.SessionExpiredException e) {
             session.markExpired();
+            session.lastProblem("");
+            throw e;
+        } catch (final Exception e) {
+            session.lastProblem(e.getMessage() == null || e.getMessage().isEmpty()
+                    ? e.getClass().getSimpleName() : e.getMessage());
             throw e;
         }
     }
