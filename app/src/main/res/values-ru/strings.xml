@@ -593,4 +593,15 @@ SmartThings Find используется так же, как в приложе�
     <string name="samsung_find_finishing">Завершение входа…</string>
     <string name="samsung_find_problem">Последний запрос местоположения к Samsung: %1$s</string>
     <string name="samsung_find_no_location">Samsung ответил на последний запрос без местоположения. У SmartTag оно появляется, только когда рядом побывало устройство Galaxy.</string>
+    <string name="battery_from_find_my_network">сеть «Локатор»</string>
+    <string name="test_build_available">Доступна тестовая сборка %1$d</string>
+    <string name="test_build_install">Установить</string>
+    <string name="test_build_install_number">Установить сборку %1$d</string>
+    <string name="test_build_downloading">Загрузка тестовой сборки %1$d…</string>
+    <string name="test_build_download_failed">Не удалось загрузить обновление: %1$s</string>
+    <string name="test_build_allow_install">Разрешите OpenTagViewer устанавливать приложения, затем снова нажмите «Установить».</string>
+    <string name="test_build_up_to_date">У вас последняя тестовая сборка.</string>
+    <string name="test_build_explained">Эта тестовая сборка взята из %1$s на GitHub. При открытии приложение не чаще раза в полчаса проверяет, нет ли более новой, и предлагает установить её поверх, сохранив устройства и настройки.</string>
+    <string name="updates_subtitle_test">Тестовая сборка %1$d</string>
+    <string name="updates_subtitle_test_available">Тестовая сборка %1$d · доступна %2$d</string>
 </resources>

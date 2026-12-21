@@ -593,4 +593,15 @@ Das nutzt SmartThings Find so wie Samsungs eigene Apps, was Samsung nicht dokume
     <string name="samsung_find_finishing">Anmeldung wird abgeschlossen…</string>
     <string name="samsung_find_problem">Letzte Standortanfrage an Samsung: %1$s</string>
     <string name="samsung_find_no_location">Samsung hat die letzte Standortanfrage ohne Standort beantwortet. Ein SmartTag hat erst einen, wenn ein Galaxy-Gerät in seiner Nähe war.</string>
+    <string name="battery_from_find_my_network">„Wo ist?“-Netzwerk</string>
+    <string name="test_build_available">Testversion %1$d ist verfügbar</string>
+    <string name="test_build_install">Installieren</string>
+    <string name="test_build_install_number">Version %1$d installieren</string>
+    <string name="test_build_downloading">Testversion %1$d wird heruntergeladen…</string>
+    <string name="test_build_download_failed">Das Update konnte nicht heruntergeladen werden: %1$s</string>
+    <string name="test_build_allow_install">Erlaube OpenTagViewer, Apps zu installieren, und tippe dann erneut auf „Installieren“.</string>
+    <string name="test_build_up_to_date">Du hast bereits die neueste Testversion.</string>
+    <string name="test_build_explained">Diese Testversion stammt von %1$s auf GitHub. Beim Öffnen sucht die App höchstens alle 30 Minuten nach einer neueren und bietet an, sie darüber zu installieren – deine Geräte und Einstellungen bleiben erhalten.</string>
+    <string name="updates_subtitle_test">Testversion %1$d</string>
+    <string name="updates_subtitle_test_available">Testversion %1$d · Version %2$d verfügbar</string>
 </resources>

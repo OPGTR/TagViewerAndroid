@@ -16,6 +16,7 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import java.util.function.LongSupplier;
 
+import dev.wander.android.opentagviewer.battery.KnownBattery;
 import dev.wander.android.opentagviewer.data.model.BeaconLocationReport;
 import dev.wander.android.opentagviewer.python.AccessoryRequest;
 import dev.wander.android.opentagviewer.python.FetchResult;
@@ -61,8 +62,14 @@ public final class ReportSources {
          *
          * @param askNow ask the device for a fresh location first
          */
-        List<BeaconLocationReport> reports(String deviceId, String userId, boolean askNow,
-                                           boolean waitForAnswer) throws Exception;
+        List<BeaconLocationReport> reports(String beaconId, String deviceId, String userId,
+                                           boolean askNow, boolean waitForAnswer) throws Exception;
+
+        /**
+         * A phone, watch or earbuds: no location exists for it on this route, only perhaps a
+         * battery level, which the implementation keeps.
+         */
+        void otherDevice(String beaconId, @Nullable String deviceName) throws Exception;
     }
 
     private final BooleanSupplier samsungConfigured;
@@ -81,7 +88,19 @@ public final class ReportSources {
     ReportSources(final BooleanSupplier googleConfigured, final Function<String, String> linkedGoogleId,
                   final Google google, final LongSupplier clock, final Map<String, Long> lastFirstLocate) {
         this(googleConfigured, linkedGoogleId, google, clock, lastFirstLocate, () -> false,
-                (id, user, askNow, wait) -> new ArrayList<>());
+                new Samsung() {
+                    @Override
+                    public List<BeaconLocationReport> reports(final String beaconId, final String deviceId,
+                                                              final String userId, final boolean askNow,
+                                                              final boolean waitForAnswer) {
+                        return new ArrayList<>();
+                    }
+
+                    @Override
+                    public void otherDevice(final String beaconId, @Nullable final String deviceName) {
+                        // Samsung is off
+                    }
+                });
     }
 
     ReportSources(final BooleanSupplier googleConfigured, final Function<String, String> linkedGoogleId,
@@ -111,7 +130,7 @@ public final class ReportSources {
                 return api.googleReports(googleId, sinceMs);
             }
         }, System::currentTimeMillis, LAST_FIRST_LOCATE, settings::isSamsungConfigured,
-                new SamsungFindSource(settings));
+                new SamsungFindSource(settings, new KnownBattery(context)));
     }
 
     /**
@@ -133,16 +152,24 @@ public final class ReportSources {
         if (ExternalAccessory.isSamsung(json)) {
             final String deviceId = ExternalAccessory.samsungDeviceId(json);
             final String userId = ExternalAccessory.samsungUserId(json);
-            // Only SmartTags: the tracker API this signs in to has no location for a phone,
-            // watch or earbuds (SmartThings Find gives those only to its website), and asking
-            // about one costs a request for an answer that is always empty.
-            if (deviceId == null || !this.samsungConfigured.getAsBoolean()
-                    || !ExternalAccessory.isSamsungTag(json)) {
+            if (deviceId == null || !this.samsungConfigured.getAsBoolean()) {
                 return Observable.just(empty(beaconId));
+            }
+            // Only SmartTags have a location: the tracker API this signs in to has none for a
+            // phone, watch or earbuds (SmartThings Find gives those only to its website), so they
+            // are not asked for one - only for a battery level, from SmartThings' device list.
+            if (!ExternalAccessory.isSamsungTag(json)) {
+                return Observable.fromCallable(() -> {
+                    this.samsung.otherDevice(beaconId, ExternalAccessory.name(json));
+                    return empty(beaconId);
+                }).subscribeOn(Schedulers.io()).onErrorReturn(e -> {
+                    Log.w(TAG, "Samsung battery failed for " + beaconId, e);
+                    return empty(beaconId);
+                });
             }
             return Observable.fromCallable(() -> {
                 final List<BeaconLocationReport> reports = new ArrayList<>();
-                for (final BeaconLocationReport r : this.samsung.reports(
+                for (final BeaconLocationReport r : this.samsung.reports(beaconId,
                         deviceId, userId == null ? "" : userId, true, askGoogleNow)) {
                     if (r.getTimestamp() <= untilMs) reports.add(r);
                 }

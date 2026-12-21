@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 import dev.wander.android.opentagviewer.R;
+import dev.wander.android.opentagviewer.ui.maps.NearbyBatteryIcon;
 
 /**
  * The sheet a Find My tab opens over the map: a list of items or devices, or the Me panel.
@@ -105,6 +106,7 @@ public final class FindMyListSheet {
             }
 
             ((TextView) v.findViewById(R.id.findmy_row_detail)).setText(detailFor(context, row, now));
+            NearbyBatteryIcon.show(v.findViewById(R.id.findmy_row_battery), row.getBattery());
 
             final TextView distance = v.findViewById(R.id.findmy_row_distance);
             if (row.getDistanceMetres() != null && !row.isWithYou()) {

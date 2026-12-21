@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import dev.wander.android.opentagviewer.ble.FindMyAdvertisement;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -42,6 +43,8 @@ public final class FindMyList {
         @Nullable private final Long lastSeenMs;
         @Nullable private final String address;
         private final boolean heardNearbyNow;
+        /** The last battery level known from any source, or null. */
+        @Nullable private final FindMyAdvertisement.BatteryLevel battery;
     }
 
     /** One row, ready to draw. */
@@ -58,6 +61,7 @@ public final class FindMyList {
         @Nullable private final Long lastSeenMs;
         /** Metres from the phone, or null if either position is unknown. */
         @Nullable private final Double distanceMetres;
+        @Nullable private final FindMyAdvertisement.BatteryLevel battery;
     }
 
     /** Which tab. */
@@ -83,6 +87,7 @@ public final class FindMyList {
                     .withYou(in.isHeardNearbyNow())
                     .address(in.getAddress())
                     .lastSeenMs(in.getLastSeenMs())
+                    .battery(in.getBattery())
                     .distanceMetres(located && myLat != null && myLon != null
                             ? metresBetween(myLat, myLon, in.getLatitude(), in.getLongitude())
                             : null)

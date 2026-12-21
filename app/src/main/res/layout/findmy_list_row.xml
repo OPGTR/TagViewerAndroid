@@ -47,16 +47,35 @@
         android:layout_weight="1"
         android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/findmy_row_name"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:fontFamily="@font/nunito_bold"
-            android:maxLines="1"
-            android:textColor="?attr/colorOnSurface"
-            android:textSize="17sp"
-            tools:text="Sac à dos de Thibaut" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/findmy_row_name"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:fontFamily="@font/nunito_bold"
+                android:maxLines="1"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="17sp"
+                tools:text="Sac à dos de Thibaut" />
+
+            <!-- The last battery level known from any source; gone when none is. -->
+            <ImageView
+                android:id="@+id/findmy_row_battery"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_marginStart="6dp"
+                android:src="@drawable/battery_android_full_24px"
+                android:tint="?attr/colorOutline"
+                android:visibility="gone"
+                tools:visibility="visible" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/findmy_row_detail"

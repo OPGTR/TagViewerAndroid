@@ -593,4 +593,15 @@ Samsung 앱과 같은 방식으로 SmartThings Find를 사용하지만 Samsung�
     <string name="samsung_find_finishing">로그인을 완료하는 중…</string>
     <string name="samsung_find_problem">Samsung에 보낸 마지막 위치 요청: %1$s</string>
     <string name="samsung_find_no_location">Samsung이 마지막 요청에 위치 없이 응답했습니다. SmartTag는 Galaxy 기기가 근처를 지나간 후에만 위치가 생깁니다.</string>
+    <string name="battery_from_find_my_network">나의 찾기 네트워크</string>
+    <string name="test_build_available">테스트 빌드 %1$d을(를) 사용할 수 있습니다</string>
+    <string name="test_build_install">설치</string>
+    <string name="test_build_install_number">빌드 %1$d 설치</string>
+    <string name="test_build_downloading">테스트 빌드 %1$d 다운로드 중…</string>
+    <string name="test_build_download_failed">업데이트를 다운로드할 수 없습니다: %1$s</string>
+    <string name="test_build_allow_install">OpenTagViewer가 앱을 설치하도록 허용한 다음 설치를 다시 누르세요.</string>
+    <string name="test_build_up_to_date">최신 테스트 빌드를 사용 중입니다.</string>
+    <string name="test_build_explained">이 테스트 빌드는 GitHub의 %1$s에서 제공됩니다. 앱을 열 때 최대 30분마다 새 빌드를 확인하고, 기기와 설정을 유지한 채 덮어서 설치하도록 제안합니다.</string>
+    <string name="updates_subtitle_test">테스트 빌드 %1$d</string>
+    <string name="updates_subtitle_test_available">테스트 빌드 %1$d · 빌드 %2$d 사용 가능</string>
 </resources>

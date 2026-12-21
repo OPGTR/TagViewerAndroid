@@ -16,6 +16,7 @@ import java.util.Base64;
 import java.util.List;
 
 import dev.wander.android.opentagviewer.source.FakeGooglefindServer;
+import java.util.Map;
 
 /** SmartThings Find through the SmartThings API, against a fake SmartThings on 127.0.0.1. */
 public class SmartThingsFindTest {
@@ -129,6 +130,60 @@ public class SmartThingsFindTest {
         final JSONObject parameters = new JSONObject(this.st.lastRequest().body).getJSONObject("parameters");
         assertEquals("/trackers/geolocation", parameters.getString("uri"));
         assertEquals("tag-1", parameters.getString("stDids"));
+    }
+
+    /** The newest position, not whichever Samsung listed first. */
+    @Test
+    public void theNewestOfSeveralLocationsIsTaken() throws Exception {
+        final SmartThingsFind.Location location = SmartThingsFind.parseLocation(new JSONObject(
+                "{\"items\":[{\"stDid\":\"t\",\"geolocations\":["
+                        + "{\"latitude\":\"10\",\"longitude\":\"10\",\"accuracy\":\"5\",\"lastUpdateTime\":\"1798000000000\"},"
+                        + "{\"latitude\":\"48.08\",\"longitude\":\"7.33\",\"accuracy\":\"30\",\"lastUpdateTime\":\"1798200000000\"},"
+                        + "{\"latitude\":\"20\",\"longitude\":\"20\",\"accuracy\":\"5\",\"lastUpdateTime\":\"1798100000000\"}]}]}"), "t");
+        assertEquals(48.08, location.latitude, 1e-9);
+        assertEquals(1798200000000L, location.timestampMs);
+    }
+
+    /** Equal times: the more accurate one. */
+    @Test
+    public void equalTimesGoToTheMoreAccurate() throws Exception {
+        final SmartThingsFind.Location location = SmartThingsFind.parseLocation(new JSONObject(
+                "{\"items\":[{\"stDid\":\"t\",\"geolocations\":["
+                        + "{\"latitude\":\"1\",\"longitude\":\"1\",\"accuracy\":\"900\",\"lastUpdateTime\":\"1798200000000\"},"
+                        + "{\"latitude\":\"2\",\"longitude\":\"2\",\"accuracy\":\"15\",\"lastUpdateTime\":\"1798200000000\"}]}]}"), "t");
+        assertEquals(2, location.latitude, 1e-9);
+    }
+
+    /** Another tracker's item must never be read as this one's position. */
+    @Test
+    public void anotherTrackersItemIsNotThisOnesLocation() throws Exception {
+        assertNull(SmartThingsFind.parseLocation(new JSONObject("{\"items\":["
+                + "{\"stDid\":\"other-1\",\"geolocations\":[{\"latitude\":\"1\",\"longitude\":\"1\",\"lastUpdateTime\":\"1798200000000\"}]},"
+                + "{\"stDid\":\"other-2\",\"geolocations\":[{\"latitude\":\"2\",\"longitude\":\"2\",\"lastUpdateTime\":\"1798200000000\"}]}]}"), "mine"));
+        // One item, under a differently spelled id, is still the answer to the question asked
+        assertEquals(1, SmartThingsFind.parseLocation(new JSONObject("{\"items\":["
+                + "{\"deviceId\":\"MINE\",\"geolocations\":[{\"latitude\":\"1\",\"longitude\":\"1\",\"lastUpdateTime\":\"1798200000000\"}]}]}"),
+                "mine").latitude, 1e-9);
+    }
+
+    @Test
+    public void aTimeInSecondsIsConvertedAndZeroZeroIsNoPosition() throws Exception {
+        assertEquals(1798200000000L, SmartThingsFind.parseLocation(new JSONObject("{\"items\":[{\"stDid\":\"t\","
+                + "\"geolocations\":[{\"latitude\":\"48\",\"longitude\":\"7\",\"lastUpdateTime\":\"1798200000\"}]}]}"), "t").timestampMs);
+        assertNull(SmartThingsFind.parseLocation(new JSONObject("{\"items\":[{\"stDid\":\"t\","
+                + "\"geolocations\":[{\"latitude\":\"0\",\"longitude\":\"0\",\"lastUpdateTime\":\"1798200000000\"}]}]}"), "t"));
+    }
+
+    @Test
+    public void batteriesAreFoundByNameWhereverTheStatusNestsThem() throws Exception {
+        final Map<String, Integer> batteries = SmartThingsFind.parseBatteries(new JSONObject("{\"items\":["
+                + "{\"label\":\"Galaxy Buds+\",\"components\":[{\"id\":\"main\",\"capabilities\":[{\"id\":\"battery\"}],"
+                + "\"status\":{\"battery\":{\"battery\":{\"value\":64,\"unit\":\"%\"}}}}]},"
+                + "{\"label\":\"Watch7 de Thibaut\",\"status\":{\"components\":{\"main\":{\"battery\":{\"battery\":{\"value\":38}}}}}},"
+                + "{\"label\":\"Lampe\",\"components\":[{\"id\":\"main\"}]}]}"));
+        assertEquals(Integer.valueOf(64), batteries.get(SmartThingsFind.nameKey("Galaxy Buds+")));
+        assertEquals(Integer.valueOf(38), batteries.get("watch7 de thibaut"));
+        assertNull(batteries.get("lampe"));
     }
 
     @Test

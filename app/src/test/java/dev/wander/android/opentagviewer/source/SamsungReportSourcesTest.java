@@ -33,14 +33,25 @@ public class SamsungReportSourcesTest {
         final List<String> asked = new ArrayList<>();
         boolean failing;
 
+        final List<String> batteriesAsked = new ArrayList<>();
+
         @Override
-        public List<BeaconLocationReport> reports(final String deviceId, final String userId,
-                                                  final boolean askNow, final boolean wait) throws Exception {
+        public List<BeaconLocationReport> reports(final String beaconId, final String deviceId,
+                                                  final String userId, final boolean askNow,
+                                                  final boolean wait) throws Exception {
             this.asked.add(deviceId + ":" + userId + ":" + askNow + ":" + wait);
             if (this.failing) {
                 throw new IOException("Samsung down");
             }
             return new ArrayList<>(this.reports);
+        }
+
+        @Override
+        public void otherDevice(final String beaconId, final String deviceName) throws Exception {
+            this.batteriesAsked.add(beaconId + ":" + deviceName);
+            if (this.failing) {
+                throw new IOException("Samsung down");
+            }
         }
     }
 
@@ -101,14 +112,24 @@ public class SamsungReportSourcesTest {
         assertEquals(List.of("dev1:usr1:true:false", "dev1:usr1:true:true"), this.samsung.asked);
     }
 
-    /** The tracker API has no location for a phone, so it is not asked about one at all. */
+    /**
+     * The tracker API has no location for a phone, so it is never asked for one - only for its
+     * battery, which comes from SmartThings' device list by name.
+     */
     @Test
-    public void aPhoneIsNeverAsked() {
+    public void aPhoneIsNeverAskedForALocationOnlyItsBattery() {
         this.fetch(this.sources(true), PHONE, false);
         final FetchResult result = this.fetch(this.sources(true), PHONE, true);
         assertTrue(this.samsung.asked.isEmpty());
+        assertEquals(List.of("samsung-x:Galaxy S25", "samsung-x:Galaxy S25"), this.samsung.batteriesAsked);
         assertFalse(this.appleAsked.get());
         assertTrue(result.getReports().get("samsung-x").isEmpty());
+    }
+
+    @Test
+    public void aFailingBatteryLookupIsNotAnError() {
+        this.samsung.failing = true;
+        assertTrue(this.fetch(this.sources(true), PHONE, false).getReports().get("samsung-x").isEmpty());
     }
 
     @Test

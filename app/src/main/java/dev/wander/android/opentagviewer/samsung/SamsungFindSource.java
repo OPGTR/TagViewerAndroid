@@ -5,7 +5,10 @@ import androidx.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
+import dev.wander.android.opentagviewer.battery.BatteryReading;
+import dev.wander.android.opentagviewer.battery.KnownBattery;
 import dev.wander.android.opentagviewer.data.model.BeaconLocationReport;
 import dev.wander.android.opentagviewer.db.room.entity.LocationReport;
 import dev.wander.android.opentagviewer.source.ExtraSourcesSettings;
@@ -24,10 +27,22 @@ import dev.wander.android.opentagviewer.source.ReportSources;
  */
 public final class SamsungFindSource implements ReportSources.Samsung {
 
-    private final ExtraSourcesSettings settings;
+    /**
+     * How long SmartThings' device list, read for phone, watch and earbud batteries, is reused.
+     * It is several pages, and a battery level does not need refreshing every fetch.
+     */
+    static final long BATTERY_LIST_FOR_MS = 20 * 60_000L;
 
-    public SamsungFindSource(final ExtraSourcesSettings settings) {
+    private static final Object BATTERY_LOCK = new Object();
+    private static Map<String, Integer> batteryList;
+    private static long batteryListAt;
+
+    private final ExtraSourcesSettings settings;
+    private final KnownBattery battery;
+
+    public SamsungFindSource(final ExtraSourcesSettings settings, final KnownBattery battery) {
         this.settings = settings;
+        this.battery = battery;
     }
 
     public static SmartThingsFind client(final ExtraSourcesSettings settings) {
@@ -35,9 +50,9 @@ public final class SamsungFindSource implements ReportSources.Samsung {
     }
 
     @Override
-    public List<BeaconLocationReport> reports(final String deviceId, final String userId,
-                                              final boolean askNow, final boolean waitForAnswer)
-            throws Exception {
+    public List<BeaconLocationReport> reports(final String beaconId, final String deviceId,
+                                              final String userId, final boolean askNow,
+                                              final boolean waitForAnswer) throws Exception {
         final SamsungSession session = new SamsungSession(this.settings);
         if (!session.isSignedIn()) {
             return new ArrayList<>();
@@ -49,6 +64,8 @@ public final class SamsungFindSource implements ReportSources.Samsung {
             final BeaconLocationReport report = toReport(location);
             if (report != null) {
                 reports.add(report);
+                this.battery.put(beaconId, BatteryReading.ofPercent(location.batteryPercent,
+                        location.timestampMs, BatteryReading.Source.SAMSUNG));
             }
             session.lastProblem(report == null ? SamsungSession.NO_LOCATION : "");
             return reports;
@@ -60,6 +77,28 @@ public final class SamsungFindSource implements ReportSources.Samsung {
             session.lastProblem(e.getMessage() == null || e.getMessage().isEmpty()
                     ? e.getClass().getSimpleName() : e.getMessage());
             throw e;
+        }
+    }
+
+    @Override
+    public void otherDevice(final String beaconId, @Nullable final String deviceName) throws Exception {
+        final SamsungSession session = new SamsungSession(this.settings);
+        if (deviceName == null || !session.isSignedIn() || session.isExpired()) {
+            return;
+        }
+        final long now = System.currentTimeMillis();
+        final Map<String, Integer> list;
+        synchronized (BATTERY_LOCK) {
+            if (batteryList == null || now - batteryListAt > BATTERY_LIST_FOR_MS) {
+                batteryList = client(this.settings).batteriesByName();
+                batteryListAt = now;
+            }
+            list = batteryList;
+        }
+        final Integer percent = list.get(SmartThingsFind.nameKey(deviceName));
+        if (percent != null) {
+            this.battery.put(beaconId, BatteryReading.ofPercent(percent, batteryListAt,
+                    BatteryReading.Source.SAMSUNG));
         }
     }
 

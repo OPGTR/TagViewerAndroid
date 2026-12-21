@@ -46,6 +46,10 @@ public final class UpdateOffer {
      * offer of the published release is noise to them. Settings' "Check now" still works there.
      */
     public void onResume() {
+        if (TestBuilds.inThisBuild()) {
+            this.testBuildOnResume();
+            return;
+        }
         this.offerIfNewer();
         if (BuildConfig.DEBUG || (this.checking != null && !this.checking.isDisposed())) {
             return;
@@ -58,6 +62,43 @@ public final class UpdateOffer {
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(found -> this.offerIfNewer(),
                         error -> Log.i(TAG, "The update check did not reach GitHub", error));
+    }
+
+    /**
+     * A test build: ask GitHub for a newer one at most every half hour, and offer each newer one
+     * once, with a button that installs it. See {@link TestBuilds}.
+     */
+    private void testBuildOnResume() {
+        final TestBuilds.Memory memory = new TestBuilds.Memory(this.activity);
+        this.offerTestBuild(memory);
+        if ((this.checking != null && !this.checking.isDisposed())
+                || !memory.checkIsDue(System.currentTimeMillis())) {
+            return;
+        }
+        this.checking = checkTestBuildNow(memory)
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(found -> this.offerTestBuild(memory),
+                        error -> Log.i(TAG, "The test build check did not reach GitHub", error));
+    }
+
+    /** Ask GitHub for the newest test build now, and record its answer. */
+    public static Single<Optional<TestBuilds.Release>> checkTestBuildNow(final TestBuilds.Memory memory) {
+        return Single.fromCallable(() -> new TestBuilds(BuildConfig.TEST_BUILD_REPO).latest())
+                .doOnSuccess(found -> memory.record(System.currentTimeMillis(), found.orElse(null)))
+                .subscribeOn(Schedulers.io());
+    }
+
+    private void offerTestBuild(final TestBuilds.Memory memory) {
+        final TestBuilds.Release newer = memory.newer();
+        if (newer == null || memory.offered(newer.getNumber())) {
+            return;
+        }
+        memory.markOffered(newer.getNumber());
+        final Snackbar bar = Snackbar.make(this.anchor,
+                this.activity.getString(R.string.test_build_available, newer.getNumber()), SHOWN_FOR_MS);
+        bar.setAction(R.string.test_build_install,
+                v -> TestBuildInstaller.downloadAndInstall(this.activity, newer));
+        bar.show();
     }
 
     public void onDestroy() {

@@ -19,6 +19,8 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.Locale;
 import java.util.TimeZone;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * SmartThings Find through the SmartThings API, with the tokens {@link SamsungAuth} obtained -
@@ -230,6 +232,18 @@ public final class SmartThingsFind {
         return tags;
     }
 
+    /**
+     * The device's location in a {@code /trackers/geolocation} answer.
+     *
+     * <p><b>Only the item for this device.</b> This used to fall back to the first item whenever
+     * none matched the id, which with more than one tracker in the answer drew one tag at another
+     * tag's position. A single unmatched item is still taken: that is the answer to a question
+     * about one device, under an id spelled differently.
+     *
+     * <p><b>The newest of its locations, not the first.</b> The list's order is not documented,
+     * and taking index 0 showed an older position whenever Samsung listed more than one. Equal
+     * times go to the more accurate one. A time in seconds rather than milliseconds is converted.
+     */
     @Nullable
     static Location parseLocation(final JSONObject message, final String deviceId) {
         final JSONArray items = message.optJSONArray("items");
@@ -245,33 +259,52 @@ public final class SmartThingsFind {
                 item = candidate;
             }
         }
-        if (item == null) {
+        if (item == null && items.length() == 1) {
             item = items.optJSONObject(0);
         }
         if (item == null || item.optInt("resultCode", 200) == 403) {
             return null;
         }
-        JSONObject geo = null;
+        final List<JSONObject> geos = new ArrayList<>();
         for (final String key : new String[] {"geolocations", "geoLocations", "geoLocation"}) {
             final Object v = item.opt(key);
-            if (v instanceof JSONArray && ((JSONArray) v).length() > 0) {
-                geo = ((JSONArray) v).optJSONObject(0);
+            if (v instanceof JSONArray) {
+                for (int i = 0; i < ((JSONArray) v).length(); i++) {
+                    final JSONObject g = ((JSONArray) v).optJSONObject(i);
+                    if (g != null) {
+                        geos.add(g);
+                    }
+                }
             } else if (v instanceof JSONObject) {
-                geo = (JSONObject) v;
+                geos.add((JSONObject) v);
             }
-            if (geo != null) {
+            if (!geos.isEmpty()) {
                 break;
             }
         }
-        if (geo == null) {
-            return null;
+        Location best = null;
+        for (final JSONObject geo : geos) {
+            final Location here = locationOf(geo, item);
+            if (here != null && (best == null || here.timestampMs > best.timestampMs
+                    || (here.timestampMs == best.timestampMs && here.accuracyM < best.accuracyM))) {
+                best = here;
+            }
         }
+        return best;
+    }
+
+    @Nullable
+    private static Location locationOf(final JSONObject geo, final JSONObject item) {
         final double lat;
         final double lon;
         try {
             lat = Double.parseDouble(geo.optString("latitude", ""));
             lon = Double.parseDouble(geo.optString("longitude", ""));
         } catch (final NumberFormatException e) {
+            return null;
+        }
+        if (Double.isNaN(lat) || Double.isNaN(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180
+                || (lat == 0 && lon == 0)) {
             return null;
         }
         long when = 0;
@@ -283,14 +316,107 @@ public final class SmartThingsFind {
         if (when <= 0) {
             return null;
         }
+        if (when < 100_000_000_000L) {
+            // Seconds: no report is from before 1973 in milliseconds
+            when *= 1000;
+        }
         long accuracy = 0;
         try {
             accuracy = Math.round(Double.parseDouble(geo.optString("accuracy", "0")));
         } catch (final NumberFormatException e) {
             // unknown
         }
-        final String battery = first(geo, "battery", "batteryLevel");
+        String battery = first(geo, "battery", "batteryLevel");
+        if (battery == null) {
+            battery = first(item, "battery", "batteryLevel");
+        }
         return new Location(lat, lon, accuracy, when, SamsungFindApi.batteryPercent(battery));
+    }
+
+    /**
+     * Battery percentages of the account's SmartThings devices by name, lower-cased, from the
+     * SmartThings device list with its status: a Galaxy phone, watch or earbuds that reports a
+     * {@code battery} capability. SmartThings Find's own list has no battery for them, so this
+     * is the only place it can come from; a device that does not report one is simply absent.
+     */
+    public Map<String, Integer> batteriesByName() throws IOException {
+        final Map<String, Integer> batteries = new HashMap<>();
+        String url = this.api + "/devices?includeStatus=true";
+        while (url != null) {
+            final JSONObject page = this.call("GET", url, null);
+            batteries.putAll(parseBatteries(page));
+            url = nextPage(page);
+        }
+        return batteries;
+    }
+
+    static Map<String, Integer> parseBatteries(final JSONObject page) {
+        final Map<String, Integer> batteries = new HashMap<>();
+        final JSONArray items = page.optJSONArray("items");
+        for (int i = 0; items != null && i < items.length(); i++) {
+            final JSONObject item = items.optJSONObject(i);
+            if (item == null) {
+                continue;
+            }
+            final Integer percent = batteryIn(item, 0);
+            if (percent == null) {
+                continue;
+            }
+            for (final String key : new String[] {"label", "name"}) {
+                final String name = item.optString(key, "");
+                if (!name.isEmpty()) {
+                    batteries.put(nameKey(name), percent);
+                }
+            }
+        }
+        return batteries;
+    }
+
+    /** The name as compared: unescaped, trimmed and lower-cased. */
+    public static String nameKey(final String name) {
+        return SamsungFindApi.unescape(name).trim().toLowerCase(Locale.ROOT);
+    }
+
+    /**
+     * A {@code battery} capability's value anywhere in a device's status - its exact nesting
+     * differs between the device list and the status call ({@code components.main.battery.
+     * battery.value}, or a list of components), so it is looked for rather than addressed.
+     */
+    @Nullable
+    private static Integer batteryIn(final Object node, final int depth) {
+        if (depth > 8) {
+            return null;
+        }
+        if (node instanceof JSONObject) {
+            final JSONObject o = (JSONObject) node;
+            final JSONObject battery = o.optJSONObject("battery");
+            if (battery != null) {
+                final JSONObject inner = battery.optJSONObject("battery");
+                final Object value = (inner != null ? inner : battery).opt("value");
+                if (value instanceof Number) {
+                    final int p = ((Number) value).intValue();
+                    if (p >= 0 && p <= 100) {
+                        return p;
+                    }
+                }
+            }
+            final JSONArray names = o.names();
+            for (int i = 0; names != null && i < names.length(); i++) {
+                final Integer found = batteryIn(o.opt(names.optString(i)), depth + 1);
+                if (found != null) {
+                    return found;
+                }
+            }
+        } else if (node instanceof JSONArray) {
+            final JSONArray a = (JSONArray) node;
+            for (int i = 0; i < a.length(); i++) {
+                final Integer found = batteryIn(a.opt(i), depth + 1);
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        return null;
     }
 
     /** The installed app's answer: an envelope with its own status. */

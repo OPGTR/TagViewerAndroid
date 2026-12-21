@@ -76,6 +76,8 @@ import dev.wander.android.opentagviewer.db.repo.KeychainMembershipRepository;
 import dev.wander.android.opentagviewer.db.repo.UserSettingsRepository;
 import dev.wander.android.opentagviewer.db.repo.model.BeaconData;
 import dev.wander.android.opentagviewer.db.repo.model.LastSightingData;
+import dev.wander.android.opentagviewer.battery.BatteryReading;
+import dev.wander.android.opentagviewer.battery.KnownBattery;
 import dev.wander.android.opentagviewer.db.repo.model.UserSettings;
 import dev.wander.android.opentagviewer.db.room.OpenTagViewerDatabase;
 import dev.wander.android.opentagviewer.db.room.entity.Import;
@@ -673,6 +675,32 @@ public class DeviceInfoActivity extends AppCompatActivity
         this.showWhatWasHeardOverBluetooth();
         this.showLeftBehindSwitch();
         this.showNotifyWhenFoundSwitch();
+        this.showKnownBattery();
+    }
+
+    /**
+     * The battery level the Find My network or Samsung last reported, with its source and age -
+     * a level with no date reads as current. Bluetooth readings are left to the section below,
+     * which already shows them.
+     */
+    private void showKnownBattery() {
+        final BatteryReading reading = new KnownBattery(this).get(this.beaconId);
+        final View row = this.findViewById(R.id.device_known_battery);
+        if (reading == null || reading.source == BatteryReading.Source.BLUETOOTH) {
+            row.setVisibility(GONE);
+            return;
+        }
+        final StringBuilder text = new StringBuilder(this.getString(
+                NearbyTagLabel.shortBatteryLabel(reading.level)));
+        if (reading.percent != null) {
+            text.append(" (").append(reading.percent).append(" %)");
+        }
+        text.append(" · ").append(this.getString(reading.source == BatteryReading.Source.SAMSUNG
+                ? R.string.source_samsung : R.string.battery_from_find_my_network));
+        text.append(" · ").append(DateUtils.getRelativeTimeSpanString(reading.atMs,
+                System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS));
+        this.binding.setKnownBatteryLevel(text.toString());
+        row.setVisibility(VISIBLE);
     }
 
     /**

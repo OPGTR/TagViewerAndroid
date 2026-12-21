@@ -593,4 +593,15 @@ Samsung のアプリと同じ方法で SmartThings Find を使いますが、Sam
     <string name="samsung_find_finishing">サインインを完了しています…</string>
     <string name="samsung_find_problem">Samsung への前回の位置情報リクエスト：%1$s</string>
     <string name="samsung_find_no_location">Samsung は前回のリクエストに位置情報なしで応答しました。SmartTag の位置は、Galaxy デバイスが近くを通った後にのみ記録されます。</string>
+    <string name="battery_from_find_my_network">「探す」ネットワーク</string>
+    <string name="test_build_available">テストビルド %1$d を利用できます</string>
+    <string name="test_build_install">インストール</string>
+    <string name="test_build_install_number">ビルド %1$d をインストール</string>
+    <string name="test_build_downloading">テストビルド %1$d をダウンロード中…</string>
+    <string name="test_build_download_failed">アップデートをダウンロードできませんでした：%1$s</string>
+    <string name="test_build_allow_install">OpenTagViewer にアプリのインストールを許可してから、もう一度「インストール」をタップしてください。</string>
+    <string name="test_build_up_to_date">最新のテストビルドです。</string>
+    <string name="test_build_explained">このテストビルドは GitHub の %1$s から提供されています。アプリを開くと最大 30 分ごとに新しいビルドを確認し、デバイスと設定を残したまま上書きインストールを提案します。</string>
+    <string name="updates_subtitle_test">テストビルド %1$d</string>
+    <string name="updates_subtitle_test_available">テストビルド %1$d · ビルド %2$d あり</string>
 </resources>

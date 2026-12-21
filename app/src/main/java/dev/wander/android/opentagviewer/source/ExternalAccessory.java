@@ -81,6 +81,13 @@ public final class ExternalAccessory {
         return o != null && "TAG".equals(o.optString("samsung_kind"));
     }
 
+    /** The name the device had where it was imported from - not a name given to it here. */
+    @Nullable
+    public static String name(@Nullable final String accessoryJson) {
+        final JSONObject o = parse(accessoryJson);
+        return o == null ? null : o.optString("name", null);
+    }
+
     /** A Galaxy phone, tablet, watch or earbuds from SmartThings Find: anything of it but a SmartTag. */
     public static boolean isSamsungDevice(@Nullable final String accessoryJson) {
         return isSamsung(accessoryJson) && !isSamsungTag(accessoryJson);

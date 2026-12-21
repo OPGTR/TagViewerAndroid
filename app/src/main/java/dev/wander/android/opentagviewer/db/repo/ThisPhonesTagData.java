@@ -1,5 +1,6 @@
 package dev.wander.android.opentagviewer.db.repo;
 
+import dev.wander.android.opentagviewer.battery.KnownBattery;
 import dev.wander.android.opentagviewer.homeassistant.HomeAssistantSettings;
 import dev.wander.android.opentagviewer.samsung.SamsungSession;
 import dev.wander.android.opentagviewer.source.ExtraSourcesSettings;
@@ -76,6 +77,7 @@ public final class ThisPhonesTagData implements LocalDataEraser {
                     // the tags and carrying on sending their positions would be no erase at all.
                     new HomeAssistantSettings(app).unlink();
                     new SamsungSession(new ExtraSourcesSettings(app)).signOut();
+                    new KnownBattery(app).forgetAll();
                 });
     }
 

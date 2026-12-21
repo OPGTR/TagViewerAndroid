@@ -593,4 +593,15 @@ Home Assistant 收到的就是本 App 收到的內容：地圖開啟時取得的
     <string name="samsung_find_finishing">正在完成登入…</string>
     <string name="samsung_find_problem">上次向 Samsung 要求位置：%1$s</string>
     <string name="samsung_find_no_location">Samsung 對上次要求的回覆中沒有位置。只有當 Galaxy 裝置經過 SmartTag 附近後，它才會有位置。</string>
+    <string name="battery_from_find_my_network">「尋找」網路</string>
+    <string name="test_build_available">測試版本 %1$d 已可用</string>
+    <string name="test_build_install">安裝</string>
+    <string name="test_build_install_number">安裝版本 %1$d</string>
+    <string name="test_build_downloading">正在下載測試版本 %1$d…</string>
+    <string name="test_build_download_failed">無法下載更新：%1$s</string>
+    <string name="test_build_allow_install">請允許 OpenTagViewer 安裝應用程式，然後再次輕觸「安裝」。</string>
+    <string name="test_build_up_to_date">你已經是最新的測試版本。</string>
+    <string name="test_build_explained">此測試版本來自 GitHub 上的 %1$s。App 開啟時最多每半小時檢查一次是否有更新的版本，並提供覆蓋安裝，保留你的裝置和設定。</string>
+    <string name="updates_subtitle_test">測試版本 %1$d</string>
+    <string name="updates_subtitle_test_available">測試版本 %1$d · 可用版本 %2$d</string>
 </resources>

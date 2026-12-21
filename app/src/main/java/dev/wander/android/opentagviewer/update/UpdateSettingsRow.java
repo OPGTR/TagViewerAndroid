@@ -1,5 +1,6 @@
 package dev.wander.android.opentagviewer.update;
 
+import android.app.Activity;
 import android.content.Context;
 import android.util.Log;
 import android.widget.Toast;
@@ -41,6 +42,13 @@ public final class UpdateSettingsRow {
 
     @NonNull
     static String subtitle(final Context context, final UpdateSettings settings) {
+        if (TestBuilds.inThisBuild()) {
+            final TestBuilds.Release newer = new TestBuilds.Memory(context).newer();
+            return newer == null
+                    ? context.getString(R.string.updates_subtitle_test, TestBuilds.installedNumber())
+                    : context.getString(R.string.updates_subtitle_test_available,
+                    TestBuilds.installedNumber(), newer.getNumber());
+        }
         final String version = BuildConfig.VERSION_NAME;
         switch (UpdatePolicy.rowState(settings.enabled(), settings.lastCheckAt(),
                 settings.latestVersion(), version)) {
@@ -58,6 +66,10 @@ public final class UpdateSettingsRow {
     }
 
     public void onClick() {
+        if (TestBuilds.inThisBuild()) {
+            this.onClickInATestBuild();
+            return;
+        }
         final boolean on = Boolean.TRUE.equals(this.settings.enabled());
         final boolean newer = UpdatePolicy.rowState(this.settings.enabled(),
                 this.settings.lastCheckAt(), this.settings.latestVersion(),
@@ -87,6 +99,51 @@ public final class UpdateSettingsRow {
             });
         }
         dialog.show();
+    }
+
+    /**
+     * A test build: install the newer one when the last check found one, otherwise check now -
+     * and install straight away if that finds one, which is what somebody pressing the button
+     * wants.
+     */
+    private void onClickInATestBuild() {
+        final TestBuilds.Memory memory = new TestBuilds.Memory(this.context);
+        final TestBuilds.Release newer = memory.newer();
+        final MaterialAlertDialogBuilder dialog = new MaterialAlertDialogBuilder(this.context)
+                .setTitle(R.string.updates_title)
+                .setMessage(subtitle(this.context, this.settings) + "\n\n"
+                        + this.context.getString(R.string.test_build_explained, BuildConfig.TEST_BUILD_REPO))
+                .setNegativeButton(R.string.cancel, null);
+        if (newer != null && this.context instanceof Activity) {
+            dialog.setPositiveButton(this.context.getString(R.string.test_build_install_number,
+                    newer.getNumber()), (d, w) -> TestBuildInstaller.downloadAndInstall(
+                    (Activity) this.context, newer));
+        } else {
+            dialog.setPositiveButton(R.string.updates_check_now, (d, w) -> this.checkTestBuildNow());
+        }
+        dialog.show();
+    }
+
+    private void checkTestBuildNow() {
+        this.showSubtitle.accept(this.context.getString(R.string.updates_checking));
+        final TestBuilds.Memory memory = new TestBuilds.Memory(this.context);
+        this.inFlight.add(UpdateOffer.checkTestBuildNow(memory)
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(found -> {
+                    this.refresh();
+                    final TestBuilds.Release newer = memory.newer();
+                    if (newer != null && this.context instanceof Activity) {
+                        TestBuildInstaller.downloadAndInstall((Activity) this.context, newer);
+                    } else {
+                        Toast.makeText(this.context, R.string.test_build_up_to_date,
+                                Toast.LENGTH_LONG).show();
+                    }
+                }, error -> {
+                    Log.i(TAG, "Checking for a test build failed", error);
+                    Toast.makeText(this.context, R.string.updates_check_failed,
+                            Toast.LENGTH_LONG).show();
+                    this.refresh();
+                }));
     }
 
     private void checkNow() {

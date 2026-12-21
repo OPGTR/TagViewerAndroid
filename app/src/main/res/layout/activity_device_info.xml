@@ -123,6 +123,11 @@
             name="bleBatteryLevel"
             type="String" />
 
+        <!-- The last battery level known from the network or Samsung, with where and when. -->
+        <variable
+            name="knownBatteryLevel"
+            type="String" />
+
         <!-- The raw status byte the battery reading above was decoded from, for the debug
              panel. See the row itself for why it is worth showing next to the reading. -->
         <variable
@@ -616,6 +621,19 @@
                         android:text="@string/notify_when_found_explainer"
                         android:textColor="?attr/colorOnSurfaceVariant"
                         android:textSize="13sp" />
+
+                    <!--
+                        The last battery level the Find My network or Samsung reported. What this
+                        phone heard over Bluetooth has its own section below, so it is not here.
+                    -->
+                    <include
+                        android:id="@+id/device_known_battery"
+                        layout="@layout/settings_item_noicon_clickable"
+                        android:visibility="gone"
+                        app:clickable="@{false}"
+                        app:sectionSubtitle="@{knownBatteryLevel}"
+                        app:title="@{@string/battery}"
+                        tools:visibility="visible" />
 
                     <!-- Opens the hot/cold Find screen. See FindNearbyActivity. -->
                     <com.google.android.material.button.MaterialButton

@@ -920,6 +920,12 @@ Assistant every time. Locations reach it through `NewReportFeed` (rule 25), so a
 needs nothing extra to appear there.
 
 
+**A Samsung location is the newest one in the answer, for this device only.**
+`SmartThingsFind.parseLocation` used to take the first item when none matched the id, and the first
+of its locations - so with several trackers or several positions it could draw one tag at another's
+place, or at an older one. Keep both: match the item, take the newest location. Phones, watches and
+earbuds get no location on this route at all, only a battery from SmartThings' device list, by name.
+
 ### 27. Find is judged by simulated searches, and a sure arrow must not be a wrong one
 
 The Find screen's distance and arrow come from `TagLocator`, a particle filter over where the
@@ -941,6 +947,29 @@ Two choices that look arbitrary and are not: the gyroscope's rotation vector wit
 magnetometer, because indoors the magnetometer is pulled about while the gyroscope drifts a few
 degrees a search; and steps from the accelerometer rather than `TYPE_STEP_DETECTOR`, which needs the
 physical-activity permission - a prompt on the screen people open when they have lost something.
+
+### 28. Test builds update themselves, and only CI decides that an APK is one
+
+`build-debug.yml` publishes each debug APK as the `test-build` pre-release ("Test build <run
+number>") and stamps that APK with the repository and number (`BuildConfig.TEST_BUILD_REPO`,
+`TEST_BUILD_NUMBER`), so it can offer and install the next one (`update/TestBuilds`,
+`TestBuildInstaller`). Two conditions gate both the stamp and the publish, and they must stay the
+same condition: the shared debug key, without which the next APK cannot install over this one, and
+not a pull request from a fork, which cannot publish. An APK stamped but never published would
+offer nothing; one published but not stamped would never offer the next.
+
+A release asset, not the Actions artifact: artifacts need a signed-in download. The install
+permission and the file provider are in the **debug** manifest only, because a release installs
+nothing (see `UpdateCheck`). Builds are numbered by run number, not `versionName`, which every test
+build shares (rule 9 is why nothing patches it).
+
+### 29. Battery levels come from every source, and are kept in one place
+
+`battery/KnownBattery` holds the last level per device, whichever said it: this phone hearing the
+tag, a Find My network report's status byte, or Samsung. The status byte is read only in the two
+shapes known (`BatteryReading.levelOfStatusByte`, and `LocationReportFields` for why) - never a
+report this phone wrote, which for an AirTag 2nd generation near its owner carries a DULT byte.
+SharedPreferences, not Room: a column would be a migration (rule 1) for a value only overwritten.
 
 ---
 

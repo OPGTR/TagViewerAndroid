@@ -108,6 +108,8 @@ import dev.wander.android.opentagviewer.db.repo.model.UserSettings;
 import dev.wander.android.opentagviewer.db.room.OpenTagViewerDatabase;
 import dev.wander.android.opentagviewer.db.repo.BeaconRepository;
 import dev.wander.android.opentagviewer.db.repo.DeviceListChanges;
+import dev.wander.android.opentagviewer.battery.BatteryReading;
+import dev.wander.android.opentagviewer.battery.KnownBattery;
 import dev.wander.android.opentagviewer.db.repo.model.ImportData;
 import dev.wander.android.opentagviewer.db.util.BeaconCombinerUtil;
 import dev.wander.android.opentagviewer.source.ExternalAccessory;
@@ -152,6 +154,7 @@ import dev.wander.android.opentagviewer.ble.BlePermissions;
 import dev.wander.android.opentagviewer.ble.BleSoundTriggerPhase;
 import dev.wander.android.opentagviewer.ble.BleSoundTriggerStatus;
 import dev.wander.android.opentagviewer.ble.BleSoundTriggerUpdate;
+import dev.wander.android.opentagviewer.ble.FindMyAdvertisement;
 import dev.wander.android.opentagviewer.ble.NearbyTagLabel;
 import dev.wander.android.opentagviewer.ble.NearbyTagSighting;
 import dev.wander.android.opentagviewer.ble.NearbyTagSightings;
@@ -260,6 +263,9 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
     private AddressLookup geocoder = null;
 
     private final Map<String, BeaconData> beacons = new ConcurrentHashMap<>();
+
+    /** The last battery level known for each device, from any source. */
+    private KnownBattery knownBattery;
 
     /** {@link DeviceListChanges#current()} when this screen loaded its devices. */
     private long deviceListLoaded;
@@ -564,6 +570,7 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
         super.onCreate(savedInstanceState);
         // Before anything is loaded, so an addition made while this loads is not missed
         this.deviceListLoaded = DeviceListChanges.current();
+        this.knownBattery = new KnownBattery(this);
         OpenAirTagApplication app = (OpenAirTagApplication) this.getApplication();
         app.setupTheme();
 
@@ -923,6 +930,11 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
      */
     private void onTagHeardNearby(final NearbyTagSighting sighting) {
         this.nearbySightings.record(sighting);
+        if (sighting.getBatteryLevel() != null) {
+            this.knownBattery.put(sighting.getBeaconId(), new BatteryReading(
+                    sighting.getBatteryLevel(), null, sighting.getSeenAtMs(),
+                    BatteryReading.Source.BLUETOOTH));
+        }
         // A tag heard nearby has something to show, so it no longer counts as missing.
         if (this.bannerState.isFetching()) {
             this.updateLongFetchBanner();
@@ -968,7 +980,8 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
         // signal dots and the pulse. Hidden for Google trackers, whose battery flags are
         // encrypted, so their sightings carry none.
         NearbyBatteryIcon.show(card.findViewById(R.id.device_nearby_battery),
-                sighting.getBatteryLevel());
+                sighting.getBatteryLevel() != null ? sighting.getBatteryLevel()
+                        : this.knownBatteryOf(sighting.getBeaconId()));
 
         // Never negative: nowMs can be a hair behind seenAtMs when this runs right off the scan
         // callback, before the clock the caller reads has ticked past it.
@@ -2580,6 +2593,7 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
 
     private synchronized void addBeaconLocationsToCurrent(final Map<String, List<BeaconLocationReport>> newItems) {
         newItems.forEach((beaconId, reports) -> {
+            this.knownBattery.put(beaconId, BatteryReading.fromNetworkReports(reports));
             final int before = this.beaconLocations.sizeOf(beaconId);
             final int after = this.beaconLocations.merge(beaconId, reports);
 
@@ -2587,6 +2601,13 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
                     "Location history for beaconId=%s: %d held + %d fetched = %d after de-duplication",
                     beaconId, before, reports.size(), after));
         });
+    }
+
+    /** The last battery level known for a device, from any source, or null. */
+    @Nullable
+    private FindMyAdvertisement.BatteryLevel knownBatteryOf(final String beaconId) {
+        final BatteryReading reading = this.knownBattery == null ? null : this.knownBattery.get(beaconId);
+        return reading == null ? null : reading.level;
     }
 
     private Completable updateBeaconGeocodings() {
@@ -2787,6 +2808,7 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
                     .lastSeenMs(last.map(BeaconLocationReport::getTimestamp).orElse(null))
                     .address(geocoding.isEmpty() ? null : geocoding.get(0).getAddressLine(0))
                     .heardNearbyNow(this.nearbySightings.freshFor(info.getBeaconId(), now) != null)
+                    .battery(this.knownBatteryOf(info.getBeaconId()))
                     .build());
         }
         return inputs;
@@ -3114,10 +3136,11 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
                         : null;
                 final String updated = this.getString(R.string.last_updated_x, timeAgo);
                 deviceLastUpdate.setText(source == null ? updated : updated + " · " + source);
-                // Nothing live to pulse for once the sighting has aged out, and no battery
-                // reading that is current either.
+                // Nothing live to pulse for once the sighting has aged out. The battery is the
+                // last level any source gave - a level an hour old is still roughly the level.
                 ((ImageView) v.findViewById(R.id.device_nearby_pulse)).setVisibility(GONE);
-                NearbyBatteryIcon.show(v.findViewById(R.id.device_nearby_battery), null);
+                NearbyBatteryIcon.show(v.findViewById(R.id.device_nearby_battery),
+                        this.knownBatteryOf(beaconId));
             }
 
             // **Put an existing card where it now belongs.** Cards are created once and reused,
