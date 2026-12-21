@@ -124,6 +124,23 @@ jobs:
           ./gradlew :app:testEmulatorDebugAndroidTest --console=plain 2>&1 \
             | tee instrumented-run.log
 
+      # **Name the failures where they can be read without the artefacts.** The run log is long
+      # and the HTML report is a download; an annotation is on the run's summary page and in the
+      # checks API. One per failed test, with the first line of its message.
+      - name: Annotate failed instrumented tests
+        if: failure()
+        shell: python3 {0}
+        run: |
+          import glob, xml.etree.ElementTree as ET
+          files = glob.glob("app/build/outputs/androidTest-results/**/TEST-*.xml", recursive=True)
+          print(f"{len(files)} result file(s)")
+          for path in files:
+              for case in ET.parse(path).getroot().iter("testcase"):
+                  for bad in list(case.findall("failure")) + list(case.findall("error")):
+                      text = (bad.get("message") or bad.text or "").strip().splitlines()
+                      first = text[0][:300] if text else ""
+                      print(f"::error title={case.get('classname')}.{case.get('name')}::{first}")
+
       # **Did every test actually run?**
       #
       # A crashed instrumentation process is reported as a couple of failed tests, and those two
