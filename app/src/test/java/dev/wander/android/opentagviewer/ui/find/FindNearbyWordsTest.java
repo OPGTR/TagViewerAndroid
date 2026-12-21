@@ -4,38 +4,58 @@ import static org.junit.Assert.assertEquals;
 
 import org.junit.Test;
 
+import java.util.Random;
+
 import dev.wander.android.opentagviewer.FindNearbyActivity;
 import dev.wander.android.opentagviewer.R;
 import dev.wander.android.opentagviewer.SamsungFindActivity;
-import dev.wander.android.opentagviewer.ble.BearingEstimator;
+import dev.wander.android.opentagviewer.ble.TagLocator;
 
 public class FindNearbyWordsTest {
 
     @Test
     public void anglesBecomeWordsAPersonActsOn() {
-        assertEquals(R.string.find_ahead, FindNearbyActivity.directionWords(0));
-        assertEquals(R.string.find_ahead, FindNearbyActivity.directionWords(-15));
-        assertEquals(R.string.find_slightly_right, FindNearbyActivity.directionWords(30));
-        assertEquals(R.string.find_slightly_left, FindNearbyActivity.directionWords(-30));
-        assertEquals(R.string.find_to_the_right, FindNearbyActivity.directionWords(90));
-        assertEquals(R.string.find_to_the_left, FindNearbyActivity.directionWords(-90));
-        assertEquals(R.string.find_behind, FindNearbyActivity.directionWords(180));
-        assertEquals(R.string.find_behind, FindNearbyActivity.directionWords(-140));
-        assertEquals(0, FindNearbyActivity.directionWords(Double.NaN));
+        assertEquals(R.string.find_ahead, FindTexts.directionWords(0));
+        assertEquals(R.string.find_ahead, FindTexts.directionWords(-15));
+        assertEquals(R.string.find_slightly_right, FindTexts.directionWords(30));
+        assertEquals(R.string.find_slightly_left, FindTexts.directionWords(-30));
+        assertEquals(R.string.find_to_the_right, FindTexts.directionWords(90));
+        assertEquals(R.string.find_to_the_left, FindTexts.directionWords(-90));
+        assertEquals(R.string.find_behind, FindTexts.directionWords(180));
+        assertEquals(R.string.find_behind, FindTexts.directionWords(-140));
+        assertEquals(0, FindTexts.directionWords(Double.NaN));
+    }
+
+    /** Before any reading: the instruction to walk, and no distance. */
+    @Test
+    public void beforeAnythingIsHeardItAsksThePersonToWalk() {
+        final TagLocator.Estimate e = new TagLocator(new Random(1), null).estimate();
+        assertEquals(R.string.find_direction_turn, FindTexts.hint(e, 0));
+        assertEquals(-1, FindTexts.metres(e));
+    }
+
+    /** A strong steady signal with a remembered reference: a distance, and "here" up close. */
+    @Test
+    public void distancesBecomeWholeMetresOrHere() {
+        final TagLocator near = new TagLocator(new Random(2), -60.0);
+        for (int i = 0; i < 12; i++) {
+            near.observe(Double.NaN, -53, 1.0);
+        }
+        assertEquals(0, FindTexts.metres(near.estimate()));
+
+        final TagLocator far = new TagLocator(new Random(3), -60.0);
+        for (int i = 0; i < 12; i++) {
+            far.observe(Double.NaN, -81, 1.0);
+        }
+        final int metres = FindTexts.metres(far.estimate());
+        assertEquals("about nine metres at -81 dBm", true, metres >= 6 && metres <= 13);
     }
 
     @Test
-    public void theTurnIsShownAsProgressTowardsAGoodDirection() {
-        final BearingEstimator estimator = new BearingEstimator();
-        assertEquals(0, FindNearbyActivity.turnProgressPercent(estimator.estimate(0)));
-        for (int h = 0; h < 150; h += 30) {
-            estimator.add(h, -70, 0);
-        }
-        assertEquals(50, FindNearbyActivity.turnProgressPercent(estimator.estimate(0)));
-        for (int h = 0; h < 360; h += 30) {
-            estimator.add(h, -70, 0);
-        }
-        assertEquals(100, FindNearbyActivity.turnProgressPercent(estimator.estimate(0)));
+    public void smartTagSignalsAreDescribedInWords() {
+        assertEquals(R.string.find_signal_strong, FindNearbyActivity.signalWord(-55));
+        assertEquals(R.string.find_signal_medium, FindNearbyActivity.signalWord(-72));
+        assertEquals(R.string.find_signal_weak, FindNearbyActivity.signalWord(-90));
     }
 
     @Test

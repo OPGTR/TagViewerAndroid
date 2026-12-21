@@ -910,6 +910,29 @@ the webhook in `HomeAssistantSettings`. A registration per report would add a de
 Assistant every time. Locations reach it through `NewReportFeed` (rule 25), so a new report source
 needs nothing extra to appear there.
 
+
+### 27. Find is judged by simulated searches, and a sure arrow must not be a wrong one
+
+The Find screen's distance and arrow come from `TagLocator`, a particle filter over where the
+person walked (`StepDetector`, the gyroscope's `GAME_ROTATION_VECTOR`) and the signal heard along
+the way. Nothing in CI holds a tag, so `SearchSimulation` stands in: the tag's strength, the room's
+path loss, the person's stride and the gyroscope's drift are all drawn wrong on purpose, and the
+person follows the arrow. `TagLocatorTest` asserts outcomes - tags found, confidence that means
+something - not internals. Change the filter and that is the test that says whether Find got worse.
+
+**The worst output is an arrow that is sure of itself and wrong**, and a plain particle filter
+produces it: the cloud settles early on a wrong spot, resampling tightens it there, and no guess is
+left near the truth for later readings to favour. `FRESH_SHARE` re-draws a few guesses from each new
+reading; without it, a fifth to a half of confident arrows were off by more than 60 degrees in
+simulation. **Measure it per search, not per step.** A per-step error count makes the filter look
+miscalibrated when it is not, because failed searches last longest and contribute the most steps;
+on a fixed walk the claimed spread held 98% of the time.
+
+Two choices that look arbitrary and are not: the gyroscope's rotation vector without the
+magnetometer, because indoors the magnetometer is pulled about while the gyroscope drifts a few
+degrees a search; and steps from the accelerometer rather than `TYPE_STEP_DETECTOR`, which needs the
+physical-activity permission - a prompt on the screen people open when they have lost something.
+
 ---
 
 ## Building and testing

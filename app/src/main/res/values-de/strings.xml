@@ -518,8 +518,8 @@ Wenn Apple die Anfrage lediglich abgelehnt hat, lohnt es sich, zu warten und es 
     <string name="findmy_location_unavailable">Standort nicht verfügbar</string>
     <string name="findmy_manage_items">Meine Objekte verwalten</string>
     <string name="findmy_notification_settings">Mitteilungen</string>
-    <string name="find_direction_turn">Für eine Richtung halte das Handy flach an die Brust und dreh dich langsam auf der Stelle - eine ganze Drehung in etwa 30 Sekunden.</string>
-    <string name="find_direction_rough">Ungefähre Richtung. Dreh dich weiter, um sie zu verfeinern.</string>
+    <string name="find_direction_turn">Geh langsam mit dem Handy vor dir: ein paar Meter geradeaus, dann in eine andere Richtung. Der Pfeil wird mit jedem Schritt genauer.</string>
+    <string name="find_direction_rough">Ungefähre Richtung. Geh weiter, um sie zu verfeinern.</string>
     <string name="find_direction_good">Der Pfeil zeigt zum stärksten Signal. Wände und Reflexionen können ihn täuschen.</string>
     <string name="find_direction_unclear">Hier keine klare Richtung. Versuch es an einer offeneren Stelle erneut.</string>
     <string name="find_direction_no_compass">Dieses Handy hat keinen Kompass, daher kann nur die Nähe angezeigt werden.</string>
@@ -570,5 +570,17 @@ Das nutzt die SmartThings-Find-Website, die Samsung nicht dokumentiert: Es kann 
     <string name="find_to_the_left">Links</string>
     <string name="find_to_the_right">Rechts</string>
     <string name="find_behind">Hinter dir</string>
-    <string name="find_direction_progress">Dreh dich weiter langsam… %1$d %%</string>
+    <string name="find_direction_progress">Weitergehen… Ortung %1$d %%</string>
+    <string name="find_distance_metres">%1$d m</string>
+    <string name="find_here">Hier</string>
+    <string name="find_fast_signal">Verbunden · Signal 4× pro Sekunde gemessen</string>
+    <string name="find_ring">Ton abspielen</string>
+    <string name="find_ring_sent">Ton wird angefordert…</string>
+    <string name="find_ring_failed">Ton konnte nicht abgespielt werden: %1$s</string>
+    <string name="find_samsung_searching">SmartTag in der Nähe wird gesucht…</string>
+    <string name="find_samsung_none">Kein SmartTag in Bluetooth-Reichweite. Spiel einen Ton ab oder geh dorthin, wo es zuletzt gesehen wurde.</string>
+    <string name="find_samsung_choose">Welches SmartTag?</string>
+    <string name="find_signal_strong">starkes Signal</string>
+    <string name="find_signal_medium">mittleres Signal</string>
+    <string name="find_signal_weak">schwaches Signal</string>
 </resources>

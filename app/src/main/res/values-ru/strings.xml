@@ -518,8 +518,8 @@
     <string name="findmy_location_unavailable">Геопозиция недоступна</string>
     <string name="findmy_manage_items">Управление вещами</string>
     <string name="findmy_notification_settings">Уведомления</string>
-    <string name="find_direction_turn">Чтобы узнать направление, прижмите телефон плашмя к груди и медленно повернитесь на месте - полный оборот примерно за 30 секунд.</string>
-    <string name="find_direction_rough">Приблизительное направление. Продолжайте поворачиваться, чтобы уточнить его.</string>
+    <string name="find_direction_turn">Медленно идите, держа телефон перед собой: несколько метров прямо, затем в другую сторону. С каждым шагом стрелка точнее.</string>
+    <string name="find_direction_rough">Приблизительное направление. Продолжайте идти, чтобы уточнить его.</string>
     <string name="find_direction_good">Стрелка указывает на самый сильный сигнал. Стены и отражения могут её сбить.</string>
     <string name="find_direction_unclear">Здесь направление неясно. Попробуйте снова с более открытого места.</string>
     <string name="find_direction_no_compass">В этом телефоне нет компаса, поэтому можно показать только близость.</string>
@@ -570,5 +570,17 @@ Home Assistant получает то же, что и приложение: ме�
     <string name="find_to_the_left">Слева</string>
     <string name="find_to_the_right">Справа</string>
     <string name="find_behind">Позади</string>
-    <string name="find_direction_progress">Продолжайте медленно поворачиваться… %1$d %%</string>
+    <string name="find_direction_progress">Продолжайте идти… определение %1$d %%</string>
+    <string name="find_distance_metres">%1$d м</string>
+    <string name="find_here">Здесь</string>
+    <string name="find_fast_signal">Подключено · сигнал 4 раза в секунду</string>
+    <string name="find_ring">Воспроизвести звук</string>
+    <string name="find_ring_sent">Запрос на звук отправлен…</string>
+    <string name="find_ring_failed">Не удалось воспроизвести звук: %1$s</string>
+    <string name="find_samsung_searching">Поиск SmartTag поблизости…</string>
+    <string name="find_samsung_none">SmartTag вне зоны Bluetooth. Воспроизведите звук или идите туда, где он был замечен последним.</string>
+    <string name="find_samsung_choose">Какой SmartTag?</string>
+    <string name="find_signal_strong">сильный сигнал</string>
+    <string name="find_signal_medium">средний сигнал</string>
+    <string name="find_signal_weak">слабый сигнал</string>
 </resources>

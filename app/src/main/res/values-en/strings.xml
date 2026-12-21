@@ -518,8 +518,8 @@ If Apple simply refused the request, waiting and trying again is worth doing fir
     <string name="findmy_location_unavailable">Location unavailable</string>
     <string name="findmy_manage_items">Manage my items</string>
     <string name="findmy_notification_settings">Notifications</string>
-    <string name="find_direction_turn">For a direction, hold the phone flat against your chest and turn slowly on the spot - one full turn in about 30 seconds.</string>
-    <string name="find_direction_rough">Rough direction. Keep turning to refine it.</string>
+    <string name="find_direction_turn">Walk slowly with the phone in front of you: a few metres straight, then another way. The arrow sharpens with every step.</string>
+    <string name="find_direction_rough">Rough direction. Keep walking to sharpen it.</string>
     <string name="find_direction_good">The arrow points to the strongest signal. Walls and reflections can mislead it.</string>
     <string name="find_direction_unclear">No clear direction here. Try again from a more open spot.</string>
     <string name="find_direction_no_compass">This phone has no compass, so only proximity can be shown.</string>
@@ -570,5 +570,17 @@ This uses the SmartThings Find website, which Samsung does not document: it can 
     <string name="find_to_the_left">To your left</string>
     <string name="find_to_the_right">To your right</string>
     <string name="find_behind">Behind you</string>
-    <string name="find_direction_progress">Keep turning slowly… %1$d%%</string>
+    <string name="find_direction_progress">Keep walking… locating %1$d%%</string>
+    <string name="find_distance_metres">%1$d m</string>
+    <string name="find_here">Here</string>
+    <string name="find_fast_signal">Connected · signal read 4× a second</string>
+    <string name="find_ring">Play sound</string>
+    <string name="find_ring_sent">Asking it to play a sound…</string>
+    <string name="find_ring_failed">Could not play a sound: %1$s</string>
+    <string name="find_samsung_searching">Looking for the SmartTag nearby…</string>
+    <string name="find_samsung_none">No SmartTag within Bluetooth range. Play its sound, or go to where it was last seen.</string>
+    <string name="find_samsung_choose">Which SmartTag?</string>
+    <string name="find_signal_strong">strong signal</string>
+    <string name="find_signal_medium">medium signal</string>
+    <string name="find_signal_weak">weak signal</string>
 </resources>

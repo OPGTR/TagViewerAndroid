@@ -28,9 +28,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
-import dev.wander.android.opentagviewer.FindNearbyActivity;
 import dev.wander.android.opentagviewer.R;
-import dev.wander.android.opentagviewer.ble.BearingEstimator;
+import dev.wander.android.opentagviewer.ble.TagLocator;
 import dev.wander.android.opentagviewer.ui.find.FindNearbyView;
 
 /**
@@ -202,7 +201,8 @@ public class FindMyLayoutTest {
                         View.MeasureSpec.makeMeasureSpec(SCREEN_HEIGHT_PX, View.MeasureSpec.EXACTLY));
                 screen.layout(0, 0, WIDTH_PX, SCREEN_HEIGHT_PX);
                 for (final int id : new int[] {R.id.find_back, R.id.find_title, R.id.find_level,
-                        R.id.find_trend, R.id.find_direction, R.id.find_direction_words, R.id.find_root}) {
+                        R.id.find_trend, R.id.find_direction, R.id.find_direction_words, R.id.find_root,
+                        R.id.find_fast_signal, R.id.find_ring}) {
                     assertNotNull(screen.findViewById(id));
                 }
                 final FindNearbyView nearby = screen.findViewById(R.id.find_nearby);
@@ -215,18 +215,6 @@ public class FindMyLayoutTest {
                 assertEquals("clamped", 1f, nearby.getTargetFraction(), 0f);
             });
         }
-    }
-
-    /** One full slow turn with the body's shadow facing {@code tagBearing}. */
-    private static BearingEstimator.Estimate turnedTowards(final double tagBearing) {
-        final BearingEstimator estimator = new BearingEstimator();
-        long t = 0;
-        for (int h = 0; h < 360; h += 20) {
-            final double r = -70 + 6 * Math.cos(Math.toRadians(h - tagBearing));
-            estimator.add(h, (int) Math.round(r), t);
-            t += 1_000;
-        }
-        return estimator.estimate(t);
     }
 
     private static boolean isWhiteAt(final Bitmap bitmap, final float cx, final float cy,
@@ -264,11 +252,9 @@ public class FindMyLayoutTest {
             final int size = 1000;
             final FindNearbyView view = this.drawnAt(size);
             view.setHeading(40);
-            assertFalse("no arrow before a turn", view.isShowingArrow());
+            assertFalse("no arrow before a direction", view.isShowingArrow());
 
-            final BearingEstimator.Estimate estimate = turnedTowards(100);
-            assertEquals(BearingEstimator.Quality.GOOD, estimate.quality);
-            view.setEstimate(estimate);
+            view.setDirection(TagLocator.Quality.GOOD, 100);
             assertTrue(view.isShowingArrow());
             assertFalse(view.isFacing());
             assertEquals(60, view.getRelativeBearing(), 8);
@@ -284,6 +270,8 @@ public class FindMyLayoutTest {
 
             view.setHeading(100);
             assertTrue("turned to face it", view.isFacing());
+            view.setHere(true);
+            assertFalse("within reach, the circle replaces the arrow", view.isShowingArrow());
             view.clear();
             assertFalse(view.isShowingArrow());
         });
@@ -313,30 +301,6 @@ public class FindMyLayoutTest {
     public void textOnTheFacingGreenIsReadable() {
         final double ratio = ColorUtils.calculateContrast(Color.WHITE, FindNearbyView.FACING_GREEN);
         assertTrue("contrast " + ratio, ratio >= 4.5);
-    }
-
-    @Test
-    public void theFindScreenTellsThePersonWhatToDoAtEachStage() {
-        final BearingEstimator nothing = new BearingEstimator();
-        assertEquals(R.string.find_direction_turn,
-                FindNearbyActivity.directionMessage(nothing.estimate(0)));
-
-        final BearingEstimator half = new BearingEstimator();
-        for (int h = 0; h < 120; h += 20) {
-            half.add(h, -70, 0);
-        }
-        assertEquals(R.string.find_direction_progress,
-                FindNearbyActivity.directionMessage(half.estimate(0)));
-
-        final BearingEstimator flat = new BearingEstimator();
-        for (int h = 0; h < 360; h += 15) {
-            flat.add(h, -70, 0);
-        }
-        assertEquals(R.string.find_direction_unclear,
-                FindNearbyActivity.directionMessage(flat.estimate(0)));
-
-        assertEquals(R.string.find_direction_good,
-                FindNearbyActivity.directionMessage(turnedTowards(200)));
     }
 
     @Test

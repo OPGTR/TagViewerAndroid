@@ -4,6 +4,10 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import java.util.List;
+import java.util.ArrayList;
+import android.webkit.WebChromeClient;
+import android.os.Message;
 import android.util.Log;
 import android.view.View;
 import android.webkit.CookieManager;
@@ -56,6 +60,7 @@ public class SamsungFindActivity extends AppCompatActivity {
     private View loginOverlay;
     private WebView webView;
     private boolean checking = false;
+    private final List<WebView> popups = new ArrayList<>();
 
     public static Intent toSignInAndImport(final Context context) {
         return new Intent(context, SamsungFindActivity.class).putExtra(EXTRA_IMPORT_AFTER_SIGN_IN, true);
@@ -94,7 +99,15 @@ public class SamsungFindActivity extends AppCompatActivity {
             @Override
             public void handleOnBackPressed() {
                 if (SamsungFindActivity.this.loginOverlay.getVisibility() == View.VISIBLE) {
-                    if (SamsungFindActivity.this.webView != null
+                    if (!SamsungFindActivity.this.popups.isEmpty()) {
+                        final WebView top = SamsungFindActivity.this.popups.get(
+                                SamsungFindActivity.this.popups.size() - 1);
+                        if (top.canGoBack()) {
+                            top.goBack();
+                        } else {
+                            SamsungFindActivity.this.closePopup(top);
+                        }
+                    } else if (SamsungFindActivity.this.webView != null
                             && SamsungFindActivity.this.webView.canGoBack()) {
                         SamsungFindActivity.this.webView.goBack();
                     } else {
@@ -116,6 +129,9 @@ public class SamsungFindActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         this.lifetime.dispose();
+        for (final WebView popup : this.popups) {
+            popup.destroy();
+        }
         if (this.webView != null) {
             this.webView.destroy();
         }
@@ -143,22 +159,80 @@ public class SamsungFindActivity extends AppCompatActivity {
                 new FrameLayout.LayoutParams(
                         FrameLayout.LayoutParams.MATCH_PARENT,
                         FrameLayout.LayoutParams.MATCH_PARENT));
-        this.webView.getSettings().setJavaScriptEnabled(true);
-        this.webView.getSettings().setDomStorageEnabled(true);
-        // "; wv" marks an app's WebView, and sign-in pages are known to turn those away. The
-        // rest of the user agent is the phone's real Chrome engine, so this is not pretending.
-        this.webView.getSettings().setUserAgentString(
-                this.webView.getSettings().getUserAgentString().replace("; wv", ""));
-        CookieManager.getInstance().setAcceptCookie(true);
-        CookieManager.getInstance().setAcceptThirdPartyCookies(this.webView, true);
-        this.webView.setWebViewClient(new WebViewClient() {
+        this.configure(this.webView);
+        // "Continue with Google" and Samsung's other sign-in partners open their page in a new
+        // window and report back to the page that opened it. A WebView ignores new windows unless
+        // told otherwise, and Samsung's page then waits for that report forever: the endless spinner
+        // on "finalising the sign-in". So windows are allowed, and each one gets a WebView of its own
+        // laid over the first, with the opener relationship WebView keeps between them.
+        this.webView.getSettings().setSupportMultipleWindows(true);
+        this.webView.getSettings().setJavaScriptCanOpenWindowsAutomatically(true);
+        this.webView.setWebChromeClient(new WebChromeClient() {
             @Override
-            public void onPageFinished(final WebView view, final String url) {
+            public boolean onCreateWindow(final WebView view, final boolean isDialog,
+                                          final boolean isUserGesture, final Message resultMsg) {
+                return SamsungFindActivity.this.openPopup(resultMsg);
+            }
+        });
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private void configure(final WebView view) {
+        view.getSettings().setJavaScriptEnabled(true);
+        view.getSettings().setDomStorageEnabled(true);
+        CookieManager.getInstance().setAcceptCookie(true);
+        CookieManager.getInstance().setAcceptThirdPartyCookies(view, true);
+        view.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(final WebView v, final String url) {
                 SamsungFindActivity.this.findViewById(R.id.samsung_find_login_progress)
                         .setVisibility(View.INVISIBLE);
                 SamsungFindActivity.this.checkForSession(url);
             }
         });
+    }
+
+    /** A sign-in partner's window, over the main page until it closes itself. */
+    private boolean openPopup(final Message resultMsg) {
+        final WebView popup = new WebView(this);
+        this.configure(popup);
+        popup.getSettings().setSupportMultipleWindows(true);
+        popup.getSettings().setJavaScriptCanOpenWindowsAutomatically(true);
+        popup.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onCreateWindow(final WebView view, final boolean isDialog,
+                                          final boolean isUserGesture, final Message msg) {
+                return SamsungFindActivity.this.openPopup(msg);
+            }
+
+            @Override
+            public void onCloseWindow(final WebView window) {
+                SamsungFindActivity.this.closePopup(window);
+            }
+        });
+        this.popups.add(popup);
+        ((FrameLayout) this.findViewById(R.id.samsung_find_webview_holder)).addView(popup,
+                new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT,
+                        FrameLayout.LayoutParams.MATCH_PARENT));
+        ((WebView.WebViewTransport) resultMsg.obj).setWebView(popup);
+        resultMsg.sendToTarget();
+        return true;
+    }
+
+    private void closePopup(final WebView popup) {
+        this.popups.remove(popup);
+        ((FrameLayout) this.findViewById(R.id.samsung_find_webview_holder)).removeView(popup);
+        popup.destroy();
+        // The main page usually goes on to SmartThings Find once the partner window reports back.
+        if (this.webView != null && this.webView.getUrl() != null) {
+            this.checkForSession(this.webView.getUrl());
+        }
+    }
+
+    private void closeAllPopups() {
+        for (final WebView popup : new ArrayList<>(this.popups)) {
+            this.closePopup(popup);
+        }
     }
 
     private void startLogin() {
@@ -169,6 +243,7 @@ public class SamsungFindActivity extends AppCompatActivity {
     }
 
     private void closeLogin() {
+        this.closeAllPopups();
         if (this.webView != null) {
             this.webView.stopLoading();
         }

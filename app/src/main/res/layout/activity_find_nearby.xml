@@ -4,7 +4,7 @@
     the top, the dots or the arrow in the middle, and what to do in large words at the bottom left.
     The whole screen turns green when the person faces the arrow - see FindNearbyActivity.
 
-    The arrow comes from turning on the spot, not from UWB - see BearingEstimator.
+    The arrow comes from walking and the signal heard along the way, not from UWB - see TagLocator.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -113,5 +113,34 @@
             android:textColor="#FFFFFF"
             android:textSize="15sp"
             tools:text="@string/find_direction_turn" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <!-- Says when the signal is being read over a connection, four times a second. -->
+            <TextView
+                android:id="@+id/find_fast_signal"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="@font/nunito_medium"
+                android:text="@string/find_fast_signal"
+                android:textColor="#FFFFFF"
+                android:textSize="13sp"
+                android:visibility="invisible" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/find_ring"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/find_ring"
+                app:icon="@drawable/volume_24" />
+        </LinearLayout>
     </LinearLayout>
 </LinearLayout>

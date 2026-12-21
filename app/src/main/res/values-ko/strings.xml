@@ -518,8 +518,8 @@ Apple이 요청을 거부한 것뿐이라면 잠시 기다렸다가 다시 시�
     <string name="findmy_location_unavailable">위치를 사용할 수 없음</string>
     <string name="findmy_manage_items">내 물품 관리</string>
     <string name="findmy_notification_settings">알림</string>
-    <string name="find_direction_turn">방향을 알아보려면 휴대전화를 가슴에 평평하게 대고 제자리에서 천천히 도세요. 한 바퀴에 약 30초가 적당합니다.</string>
-    <string name="find_direction_rough">대략적인 방향입니다. 계속 돌면 더 정확해집니다.</string>
+    <string name="find_direction_turn">휴대전화를 앞에 들고 천천히 걸으세요. 몇 미터 직진한 다음 다른 방향으로 가세요. 걸음마다 화살표가 정확해집니다.</string>
+    <string name="find_direction_rough">대략적인 방향입니다. 계속 걸으면 더 정확해집니다.</string>
     <string name="find_direction_good">화살표는 가장 강한 신호 쪽을 가리킵니다. 벽이나 반사 때문에 틀릴 수 있습니다.</string>
     <string name="find_direction_unclear">여기서는 방향이 뚜렷하지 않습니다. 더 트인 곳에서 다시 시도하세요.</string>
     <string name="find_direction_no_compass">이 휴대전화에는 나침반이 없어 근접도만 표시할 수 있습니다.</string>
@@ -570,5 +570,17 @@ Samsung이 공개하지 않은 SmartThings Find 웹사이트를 사용하므로 
     <string name="find_to_the_left">왼쪽</string>
     <string name="find_to_the_right">오른쪽</string>
     <string name="find_behind">뒤쪽</string>
-    <string name="find_direction_progress">천천히 계속 도세요… %1$d%%</string>
+    <string name="find_direction_progress">계속 걸으세요… 위치 파악 %1$d%%</string>
+    <string name="find_distance_metres">%1$dm</string>
+    <string name="find_here">여기</string>
+    <string name="find_fast_signal">연결됨 · 신호를 초당 4회 측정</string>
+    <string name="find_ring">소리 재생</string>
+    <string name="find_ring_sent">소리 재생을 요청하는 중…</string>
+    <string name="find_ring_failed">소리를 재생하지 못했습니다: %1$s</string>
+    <string name="find_samsung_searching">근처의 SmartTag를 찾는 중…</string>
+    <string name="find_samsung_none">Bluetooth 범위에 SmartTag가 없습니다. 소리를 재생하거나 마지막으로 확인된 곳으로 가세요.</string>
+    <string name="find_samsung_choose">어느 SmartTag인가요?</string>
+    <string name="find_signal_strong">강한 신호</string>
+    <string name="find_signal_medium">중간 신호</string>
+    <string name="find_signal_weak">약한 신호</string>
 </resources>

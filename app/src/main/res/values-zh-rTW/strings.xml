@@ -518,8 +518,8 @@
     <string name="findmy_location_unavailable">無法使用位置</string>
     <string name="findmy_manage_items">管理我的物品</string>
     <string name="findmy_notification_settings">通知</string>
-    <string name="find_direction_turn">要取得方向，請將手機平貼在胸前，原地慢慢轉身——轉一整圈約 30 秒。</string>
-    <string name="find_direction_rough">大致方向。繼續轉動可使其更準確。</string>
+    <string name="find_direction_turn">手持手機放在身前慢慢走：先直走幾公尺，再換個方向。每走一步，箭頭都會更準確。</string>
+    <string name="find_direction_rough">大致方向。繼續走可使其更準確。</string>
     <string name="find_direction_good">箭頭指向訊號最強的方向。牆壁和反射可能造成偏差。</string>
     <string name="find_direction_unclear">此處無法確定明確方向。請換到更開闊的地方再試。</string>
     <string name="find_direction_no_compass">此手機沒有指南針，因此只能顯示遠近。</string>
@@ -570,5 +570,17 @@ Home Assistant 收到的就是本 App 收到的內容：地圖開啟時取得的
     <string name="find_to_the_left">在左邊</string>
     <string name="find_to_the_right">在右邊</string>
     <string name="find_behind">在身後</string>
-    <string name="find_direction_progress">請繼續慢慢轉動… %1$d%%</string>
+    <string name="find_direction_progress">請繼續走… 定位 %1$d%%</string>
+    <string name="find_distance_metres">%1$d 公尺</string>
+    <string name="find_here">就在這裡</string>
+    <string name="find_fast_signal">已連線 · 每秒測量 4 次訊號</string>
+    <string name="find_ring">播放聲音</string>
+    <string name="find_ring_sent">正在要求播放聲音…</string>
+    <string name="find_ring_failed">無法播放聲音：%1$s</string>
+    <string name="find_samsung_searching">正在尋找附近的 SmartTag…</string>
+    <string name="find_samsung_none">藍牙範圍內沒有 SmartTag。請播放聲音，或前往最後出現的位置。</string>
+    <string name="find_samsung_choose">哪個 SmartTag？</string>
+    <string name="find_signal_strong">訊號強</string>
+    <string name="find_signal_medium">訊號中等</string>
+    <string name="find_signal_weak">訊號弱</string>
 </resources>

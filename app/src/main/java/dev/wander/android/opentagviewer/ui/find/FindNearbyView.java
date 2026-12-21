@@ -14,13 +14,13 @@ import android.view.View;
 
 import androidx.annotation.Nullable;
 
-import dev.wander.android.opentagviewer.ble.BearingEstimator;
+import dev.wander.android.opentagviewer.ble.TagLocator;
 
 /**
  * The middle of the Find screen, drawn the way Apple's Find Nearby is: a field of dots while
  * there is no direction, brighter and fuller the stronger the signal, and one large rounded arrow
- * once {@link BearingEstimator} has a direction. Very close and with no direction, a solid circle
- * says "it is here".
+ * once {@link TagLocator} has a direction. Within reach, a solid circle says "it is here", in
+ * place of an arrow that would swing about at that range.
  *
  * <p><b>The state it is given is the state it holds, at once.</b> The arrow eases round to its
  * new angle and the dots shimmer, but both are decoration: every getter answers the target, so
@@ -53,9 +53,10 @@ public class FindNearbyView extends View {
 
     private float fraction = 0f;
     private boolean signal = false;
-    private BearingEstimator.Quality quality = BearingEstimator.Quality.NONE;
+    private TagLocator.Quality quality = TagLocator.Quality.NONE;
     private double bearingDeg = Double.NaN;
     private double headingDeg = Double.NaN;
+    private boolean here = false;
 
     /** The angle the arrow is drawn at, easing towards {@link #getRelativeBearing()}. */
     private double shownAngle = Double.NaN;
@@ -84,9 +85,15 @@ public class FindNearbyView extends View {
         this.invalidate();
     }
 
-    public void setEstimate(final BearingEstimator.Estimate estimate) {
-        this.quality = estimate.quality;
-        this.bearingDeg = estimate.bearingDeg;
+    public void setDirection(final TagLocator.Quality quality, final double bearingDeg) {
+        this.quality = quality;
+        this.bearingDeg = bearingDeg;
+        this.invalidate();
+    }
+
+    /** Within reach: the circle replaces the arrow. */
+    public void setHere(final boolean here) {
+        this.here = here;
         this.invalidate();
     }
 
@@ -98,7 +105,8 @@ public class FindNearbyView extends View {
     public void clear() {
         this.fraction = 0f;
         this.signal = false;
-        this.quality = BearingEstimator.Quality.NONE;
+        this.here = false;
+        this.quality = TagLocator.Quality.NONE;
         this.bearingDeg = Double.NaN;
         this.shownAngle = Double.NaN;
         this.invalidate();
@@ -112,17 +120,17 @@ public class FindNearbyView extends View {
         return this.signal;
     }
 
-    public BearingEstimator.Quality getQuality() {
+    public TagLocator.Quality getQuality() {
         return this.quality;
     }
 
     /** Where the item is relative to where the person faces, in (-180, 180]; NaN when unknown. */
     public double getRelativeBearing() {
-        if (this.quality == BearingEstimator.Quality.NONE
+        if (this.here || this.quality == TagLocator.Quality.NONE
                 || Double.isNaN(this.bearingDeg) || Double.isNaN(this.headingDeg)) {
             return Double.NaN;
         }
-        return BearingEstimator.difference(this.headingDeg, this.bearingDeg);
+        return TagLocator.difference(this.headingDeg, this.bearingDeg);
     }
 
     public boolean isShowingArrow() {
@@ -134,9 +142,9 @@ public class FindNearbyView extends View {
         return !Double.isNaN(relative) && Math.abs(relative) <= FACING_DEG;
     }
 
-    /** Whether the "it is here" circle is drawn: very close, and no arrow to show instead. */
+    /** Whether the "it is here" circle is drawn: within reach, or a very strong signal and no arrow. */
     public boolean isShowingHere() {
-        return this.signal && !this.isShowingArrow() && this.fraction >= HERE_FRACTION;
+        return this.signal && (this.here || (!this.isShowingArrow() && this.fraction >= HERE_FRACTION));
     }
 
     // ---- drawing ----
@@ -171,9 +179,9 @@ public class FindNearbyView extends View {
             if (Double.isNaN(this.shownAngle) || !animate) {
                 this.shownAngle = target;
             } else {
-                final double diff = BearingEstimator.difference(this.shownAngle, target);
+                final double diff = TagLocator.difference(this.shownAngle, target);
                 if (Math.abs(diff) > 0.3) {
-                    this.shownAngle = BearingEstimator.normalise(this.shownAngle + diff * 0.22);
+                    this.shownAngle = TagLocator.normalise(this.shownAngle + diff * 0.22);
                     moving = true;
                 } else {
                     this.shownAngle = target;
@@ -231,7 +239,7 @@ public class FindNearbyView extends View {
             this.arrowBuiltFor = s;
         }
         // A rough direction is drawn fainter, so it reads as a hint rather than a fact.
-        this.arrowPaint.setAlpha(this.quality == BearingEstimator.Quality.GOOD ? 255 : 140);
+        this.arrowPaint.setAlpha(this.quality == TagLocator.Quality.GOOD ? 255 : 140);
         canvas.save();
         canvas.translate(cx, cy);
         canvas.rotate((float) this.shownAngle);

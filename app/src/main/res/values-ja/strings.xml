@@ -518,8 +518,8 @@ Appleが要求を拒否しただけなら、少し待ってからもう一度お
     <string name="findmy_location_unavailable">位置情報を利用できません</string>
     <string name="findmy_manage_items">持ち物を管理</string>
     <string name="findmy_notification_settings">通知</string>
-    <string name="find_direction_turn">方向を知るには、スマートフォンを胸に平らに当て、その場でゆっくり回ってください。1周を約30秒かけて回ります。</string>
-    <string name="find_direction_rough">おおよその方向です。回り続けると精度が上がります。</string>
+    <string name="find_direction_turn">スマートフォンを前に持ってゆっくり歩いてください。数メートルまっすぐ進み、次に別の方向へ。一歩ごとに矢印が正確になります。</string>
+    <string name="find_direction_rough">おおよその方向です。歩き続けると正確になります。</string>
     <string name="find_direction_good">矢印は最も強い信号の方向を示します。壁や反射で誤ることがあります。</string>
     <string name="find_direction_unclear">ここでははっきりした方向がわかりません。開けた場所でもう一度お試しください。</string>
     <string name="find_direction_no_compass">このスマートフォンにはコンパスがないため、近さのみ表示できます。</string>
@@ -570,5 +570,17 @@ Samsung が公開していない SmartThings Find のウェブサイトを使う
     <string name="find_to_the_left">左</string>
     <string name="find_to_the_right">右</string>
     <string name="find_behind">後ろ</string>
-    <string name="find_direction_progress">ゆっくり回り続けてください… %1$d%%</string>
+    <string name="find_direction_progress">歩き続けてください… 位置特定 %1$d%%</string>
+    <string name="find_distance_metres">%1$d m</string>
+    <string name="find_here">ここ</string>
+    <string name="find_fast_signal">接続済み · 信号を毎秒4回測定</string>
+    <string name="find_ring">サウンドを再生</string>
+    <string name="find_ring_sent">サウンドの再生を要求しています…</string>
+    <string name="find_ring_failed">サウンドを再生できませんでした: %1$s</string>
+    <string name="find_samsung_searching">近くの SmartTag を探しています…</string>
+    <string name="find_samsung_none">Bluetooth の範囲に SmartTag がありません。サウンドを再生するか、最後に確認された場所へ行ってください。</string>
+    <string name="find_samsung_choose">どの SmartTag ですか？</string>
+    <string name="find_signal_strong">強い信号</string>
+    <string name="find_signal_medium">中程度の信号</string>
+    <string name="find_signal_weak">弱い信号</string>
 </resources>

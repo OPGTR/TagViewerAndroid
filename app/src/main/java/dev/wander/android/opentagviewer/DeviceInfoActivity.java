@@ -695,10 +695,11 @@ public class DeviceInfoActivity extends AppCompatActivity
                     + (isChecked ? "on" : "off"));
         });
 
-        // The Find screen listens for Find My Bluetooth advertisements, which a Google or
-        // Samsung device does not send in a form this app can match
-        this.findViewById(R.id.device_find_nearby).setVisibility(
-                ExternalAccessory.hasNoAppleKeys(this.accessoryJson()) ? View.GONE : View.VISIBLE);
+        // The Find screen can hear a Find My tag and a Samsung SmartTag; a Google tracker, or a
+        // Samsung phone, watch or earbuds, it cannot pick out over Bluetooth
+        final String json = this.accessoryJson();
+        final boolean findable = !ExternalAccessory.hasNoAppleKeys(json) || ExternalAccessory.isSamsungTag(json);
+        this.findViewById(R.id.device_find_nearby).setVisibility(findable ? View.VISIBLE : View.GONE);
         this.findViewById(R.id.device_find_nearby).setOnClickListener(v ->
                 this.startActivity(FindNearbyActivity.forBeacon(this, this.beaconId)));
     }

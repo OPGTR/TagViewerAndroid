@@ -518,8 +518,8 @@ Als Apple het verzoek simpelweg weigerde, is even wachten en opnieuw proberen he
     <string name="findmy_location_unavailable">Locatie niet beschikbaar</string>
     <string name="findmy_manage_items">Mijn voorwerpen beheren</string>
     <string name="findmy_notification_settings">Meldingen</string>
-    <string name="find_direction_turn">Voor een richting: houd de telefoon plat tegen je borst en draai langzaam om je as - één volledige draai in ongeveer 30 seconden.</string>
-    <string name="find_direction_rough">Globale richting. Blijf draaien om hem te verfijnen.</string>
+    <string name="find_direction_turn">Loop langzaam met de telefoon voor je: een paar meter rechtdoor, dan een andere kant op. De pijl wordt bij elke stap nauwkeuriger.</string>
+    <string name="find_direction_rough">Globale richting. Blijf lopen om hem te verfijnen.</string>
     <string name="find_direction_good">De pijl wijst naar het sterkste signaal. Muren en reflecties kunnen hem misleiden.</string>
     <string name="find_direction_unclear">Hier geen duidelijke richting. Probeer het opnieuw op een opener plek.</string>
     <string name="find_direction_no_compass">Deze telefoon heeft geen kompas, dus alleen de nabijheid kan worden getoond.</string>
@@ -570,5 +570,17 @@ Dit gebruikt de SmartThings Find-website, die Samsung niet documenteert: het kan
     <string name="find_to_the_left">Naar links</string>
     <string name="find_to_the_right">Naar rechts</string>
     <string name="find_behind">Achter je</string>
-    <string name="find_direction_progress">Blijf langzaam draaien… %1$d%%</string>
+    <string name="find_direction_progress">Blijf lopen… lokaliseren %1$d%%</string>
+    <string name="find_distance_metres">%1$d m</string>
+    <string name="find_here">Hier</string>
+    <string name="find_fast_signal">Verbonden · signaal 4× per seconde gemeten</string>
+    <string name="find_ring">Geluid afspelen</string>
+    <string name="find_ring_sent">Geluid wordt aangevraagd…</string>
+    <string name="find_ring_failed">Kon geen geluid afspelen: %1$s</string>
+    <string name="find_samsung_searching">SmartTag in de buurt zoeken…</string>
+    <string name="find_samsung_none">Geen SmartTag binnen Bluetooth-bereik. Speel een geluid af of ga naar waar hij het laatst is gezien.</string>
+    <string name="find_samsung_choose">Welke SmartTag?</string>
+    <string name="find_signal_strong">sterk signaal</string>
+    <string name="find_signal_medium">gemiddeld signaal</string>
+    <string name="find_signal_weak">zwak signaal</string>
 </resources>
