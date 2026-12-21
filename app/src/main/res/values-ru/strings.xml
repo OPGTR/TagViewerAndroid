@@ -503,7 +503,6 @@
     <string name="find_level_4">Совсем рядом</string>
     <string name="find_trend_closer">Вы приближаетесь</string>
     <string name="find_trend_further">Вы удаляетесь</string>
-    <string name="find_hint">Двигайтесь медленно. Bluetooth показывает близость, а не точное расстояние.</string>
     <string name="find_no_signal">Сигнала пока нет. Отправьтесь туда, где вещь видели в последний раз.</string>
     <string name="find_needs_bluetooth">Включите Bluetooth и разрешите доступ к устройствам поблизости, чтобы найти эту вещь.</string>
     <string name="findmy_tab_devices">Устройства</string>
@@ -520,9 +519,56 @@
     <string name="findmy_manage_items">Управление вещами</string>
     <string name="findmy_notification_settings">Уведомления</string>
     <string name="find_direction_turn">Чтобы узнать направление, прижмите телефон плашмя к груди и медленно повернитесь на месте - полный оборот примерно за 30 секунд.</string>
-    <string name="find_direction_keep_turning">Продолжайте медленно поворачиваться, пока кольцо не заполнится.</string>
     <string name="find_direction_rough">Приблизительное направление. Продолжайте поворачиваться, чтобы уточнить его.</string>
     <string name="find_direction_good">Стрелка указывает на самый сильный сигнал. Стены и отражения могут её сбить.</string>
     <string name="find_direction_unclear">Здесь направление неясно. Попробуйте снова с более открытого места.</string>
     <string name="find_direction_no_compass">В этом телефоне нет компаса, поэтому можно показать только близость.</string>
+    <string name="home_assistant">Home Assistant</string>
+    <string name="settings_home_assistant_subtitle">Показывать все метки в Home Assistant</string>
+    <string name="home_assistant_explainer">Войдите в свой Home Assistant, и каждая метка появится там как устройство с отслеживанием местоположения - на карте, в зонах и в автоматизациях. В Home Assistant ничего устанавливать не нужно.
+
+Home Assistant получает то же, что и приложение: местоположения, полученные при открытой карте, и метки, мимо которых проходит телефон, когда включено фоновое прослушивание.</string>
+    <string name="home_assistant_url">Адрес Home Assistant</string>
+    <string name="home_assistant_url_helper">Например, http://homeassistant.local:8123 или ваш адрес Nabu Casa</string>
+    <string name="home_assistant_connect">Войти в Home Assistant</string>
+    <string name="home_assistant_reconnect">Войти снова</string>
+    <string name="home_assistant_send_automatically">Отправлять местоположения автоматически</string>
+    <string name="home_assistant_send_now">Отправить все местоположения сейчас</string>
+    <string name="home_assistant_disconnect">Отключить</string>
+    <string name="home_assistant_not_linked">Не подключено.</string>
+    <string name="home_assistant_linked_to">Подключено к %1$s · вещей в Home Assistant: %2$d</string>
+    <string name="home_assistant_last_sent">Последняя отправка %1$s</string>
+    <string name="home_assistant_last_error">Последняя ошибка: %1$s</string>
+    <string name="home_assistant_url_missing">Введите адрес вашего Home Assistant.</string>
+    <string name="home_assistant_login_failed">Home Assistant не завершил вход. Попробуйте снова.</string>
+    <string name="home_assistant_connecting">Подключение…</string>
+    <string name="home_assistant_error">Home Assistant: %1$s</string>
+    <string name="home_assistant_sent">Отправлено местоположений в Home Assistant: %1$d</string>
+    <string name="home_assistant_last_seen_sensor">Последний раз замечено</string>
+    <string name="samsung_find">Samsung SmartThings Find</string>
+    <string name="settings_samsung_find_subtitle">SmartTag и устройства Galaxy на одной карте</string>
+    <string name="samsung_find_explainer">Войдите в аккаунт Samsung на странице SmartThings Find прямо в приложении и добавьте на карту свои SmartTag, телефоны, часы и наушники. Пароль вводится на странице Samsung, а не в этом приложении.
+
+Используется сайт SmartThings Find, который Samsung не документирует: он может перестать работать без предупреждения. SmartThings Find хранит только последнее местоположение каждого устройства, поэтому история складывается из того, что получает приложение.</string>
+    <string name="samsung_find_connect">Войти через Samsung</string>
+    <string name="samsung_find_reconnect">Снова войти через Samsung</string>
+    <string name="samsung_find_import">Добавить мои устройства Samsung</string>
+    <string name="samsung_find_disconnect">Выйти</string>
+    <string name="samsung_find_not_signed_in">Вход не выполнен.</string>
+    <string name="samsung_find_signed_in">Вход в SmartThings Find выполнен.</string>
+    <string name="samsung_find_expired">Сеанс SmartThings Find завершён. Войдите снова, чтобы продолжать находить устройства Samsung.</string>
+    <string name="samsung_find_no_devices">В SmartThings Find нет устройств для этого аккаунта.</string>
+    <string name="samsung_find_choose">Устройства Samsung для добавления</string>
+    <string name="samsung_find_list_failed">Не удалось получить список устройств Samsung: %1$s</string>
+    <string name="samsung_find_device">Устройство Samsung SmartThings Find</string>
+    <string name="source_samsung">Samsung</string>
+    <string name="import_choice_samsung">Samsung SmartThings Find</string>
+    <string name="import_choice_samsung_subtitle">SmartTag, телефоны, часы и наушники Galaxy</string>
+    <string name="find_ahead">Впереди</string>
+    <string name="find_slightly_left">Немного левее</string>
+    <string name="find_slightly_right">Немного правее</string>
+    <string name="find_to_the_left">Слева</string>
+    <string name="find_to_the_right">Справа</string>
+    <string name="find_behind">Позади</string>
+    <string name="find_direction_progress">Продолжайте медленно поворачиваться… %1$d %%</string>
 </resources>

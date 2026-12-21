@@ -816,6 +816,9 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
             if (accessoryJson == null || accessoryJson.isEmpty()) continue;
             if (ExternalAccessory.isGoogle(accessoryJson)) {
                 googleIdByBeaconId.put(entry.getKey(), ExternalAccessory.googleId(accessoryJson));
+            } else if (ExternalAccessory.hasNoAppleKeys(accessoryJson)) {
+                // A Samsung device: nothing on Bluetooth this app can match it by
+                continue;
             } else {
                 accessoryJsonByBeaconId.put(entry.getKey(), accessoryJson);
             }
@@ -1154,6 +1157,11 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
                     @Override
                     public void googleFindHub() {
                         MapsActivity.this.externalImporter.importFromGoogle();
+                    }
+
+                    @Override
+                    public void samsungFind() {
+                        MapsActivity.this.externalImporter.importFromSamsung();
                     }
                 });
             } else if (itemId == R.id.settings) {
@@ -3087,6 +3095,8 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
                 // them would change the row for everyone who never set Google up
                 final String source = LocationReport.PROVENANCE_GOOGLE.equals(lastLocation.getProvenance())
                         ? this.getString(R.string.source_google)
+                        : LocationReport.PROVENANCE_SAMSUNG.equals(lastLocation.getProvenance())
+                        ? this.getString(R.string.source_samsung)
                         : null;
                 final String updated = this.getString(R.string.last_updated_x, timeAgo);
                 deviceLastUpdate.setText(source == null ? updated : updated + " · " + source);

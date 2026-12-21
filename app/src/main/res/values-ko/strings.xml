@@ -503,7 +503,6 @@ Apple이 요청을 거부한 것뿐이라면 잠시 기다렸다가 다시 시�
     <string name="find_level_4">바로 여기</string>
     <string name="find_trend_closer">가까워지고 있습니다</string>
     <string name="find_trend_further">멀어지고 있습니다</string>
-    <string name="find_hint">천천히 움직이세요. 블루투스는 정확한 거리가 아니라 가까운 정도를 알려 줍니다.</string>
     <string name="find_no_signal">아직 신호가 없습니다. 물품이 마지막으로 확인된 곳으로 가 보세요.</string>
     <string name="find_needs_bluetooth">이 물품을 찾으려면 블루투스를 켜고 근처 기기 접근을 허용하세요.</string>
     <string name="findmy_tab_devices">기기</string>
@@ -520,9 +519,56 @@ Apple이 요청을 거부한 것뿐이라면 잠시 기다렸다가 다시 시�
     <string name="findmy_manage_items">내 물품 관리</string>
     <string name="findmy_notification_settings">알림</string>
     <string name="find_direction_turn">방향을 알아보려면 휴대전화를 가슴에 평평하게 대고 제자리에서 천천히 도세요. 한 바퀴에 약 30초가 적당합니다.</string>
-    <string name="find_direction_keep_turning">링이 채워질 때까지 천천히 계속 도세요.</string>
     <string name="find_direction_rough">대략적인 방향입니다. 계속 돌면 더 정확해집니다.</string>
     <string name="find_direction_good">화살표는 가장 강한 신호 쪽을 가리킵니다. 벽이나 반사 때문에 틀릴 수 있습니다.</string>
     <string name="find_direction_unclear">여기서는 방향이 뚜렷하지 않습니다. 더 트인 곳에서 다시 시도하세요.</string>
     <string name="find_direction_no_compass">이 휴대전화에는 나침반이 없어 근접도만 표시할 수 있습니다.</string>
+    <string name="home_assistant">Home Assistant</string>
+    <string name="settings_home_assistant_subtitle">모든 태그를 Home Assistant에 표시</string>
+    <string name="home_assistant_explainer">Home Assistant에 로그인하면 모든 태그가 위치 추적기가 있는 기기로 표시됩니다. 지도, 구역, 자동화에서 사용할 수 있습니다. Home Assistant에는 아무것도 설치할 필요가 없습니다.
+
+Home Assistant는 이 앱이 받는 정보를 받습니다. 지도를 연 동안 가져온 위치와, 백그라운드 감지가 켜져 있을 때 휴대전화가 지나친 태그입니다.</string>
+    <string name="home_assistant_url">Home Assistant 주소</string>
+    <string name="home_assistant_url_helper">예: http://homeassistant.local:8123 또는 Nabu Casa 주소</string>
+    <string name="home_assistant_connect">Home Assistant에 로그인</string>
+    <string name="home_assistant_reconnect">다시 로그인</string>
+    <string name="home_assistant_send_automatically">위치 자동 전송</string>
+    <string name="home_assistant_send_now">지금 모든 위치 보내기</string>
+    <string name="home_assistant_disconnect">연결 해제</string>
+    <string name="home_assistant_not_linked">연결되지 않았습니다.</string>
+    <string name="home_assistant_linked_to">%1$s에 연결됨 · Home Assistant의 물품 %2$d개</string>
+    <string name="home_assistant_last_sent">마지막 전송 %1$s</string>
+    <string name="home_assistant_last_error">마지막 문제: %1$s</string>
+    <string name="home_assistant_url_missing">Home Assistant 주소를 입력하세요.</string>
+    <string name="home_assistant_login_failed">Home Assistant 로그인이 완료되지 않았습니다. 다시 시도하세요.</string>
+    <string name="home_assistant_connecting">연결 중…</string>
+    <string name="home_assistant_error">Home Assistant: %1$s</string>
+    <string name="home_assistant_sent">Home Assistant로 보낸 위치: %1$d</string>
+    <string name="home_assistant_last_seen_sensor">마지막 확인</string>
+    <string name="samsung_find">Samsung SmartThings Find</string>
+    <string name="settings_samsung_find_subtitle">SmartTag와 Galaxy 기기를 같은 지도에</string>
+    <string name="samsung_find_explainer">앱 안에서 Samsung의 SmartThings Find 페이지에 Samsung 계정으로 로그인하고 SmartTag, 휴대전화, 워치, 이어버드를 지도에 추가하세요. 비밀번호는 이 앱이 아니라 Samsung 페이지로 전송됩니다.
+
+Samsung이 공개하지 않은 SmartThings Find 웹사이트를 사용하므로 예고 없이 작동이 멈출 수 있습니다. SmartThings Find는 각 기기의 마지막 위치만 보관하므로, 기록은 이 앱이 가져온 위치로 쌓입니다.</string>
+    <string name="samsung_find_connect">Samsung으로 로그인</string>
+    <string name="samsung_find_reconnect">Samsung으로 다시 로그인</string>
+    <string name="samsung_find_import">내 Samsung 기기 추가</string>
+    <string name="samsung_find_disconnect">로그아웃</string>
+    <string name="samsung_find_not_signed_in">로그인되지 않았습니다.</string>
+    <string name="samsung_find_signed_in">SmartThings Find에 로그인되었습니다.</string>
+    <string name="samsung_find_expired">SmartThings Find 세션이 종료되었습니다. Samsung 기기 위치를 계속 확인하려면 다시 로그인하세요.</string>
+    <string name="samsung_find_no_devices">이 계정에는 SmartThings Find 기기가 없습니다.</string>
+    <string name="samsung_find_choose">추가할 Samsung 기기</string>
+    <string name="samsung_find_list_failed">Samsung 기기 목록을 가져오지 못했습니다: %1$s</string>
+    <string name="samsung_find_device">Samsung SmartThings Find 기기</string>
+    <string name="source_samsung">Samsung</string>
+    <string name="import_choice_samsung">Samsung SmartThings Find</string>
+    <string name="import_choice_samsung_subtitle">SmartTag, Galaxy 휴대전화·워치·이어버드</string>
+    <string name="find_ahead">앞쪽</string>
+    <string name="find_slightly_left">약간 왼쪽</string>
+    <string name="find_slightly_right">약간 오른쪽</string>
+    <string name="find_to_the_left">왼쪽</string>
+    <string name="find_to_the_right">오른쪽</string>
+    <string name="find_behind">뒤쪽</string>
+    <string name="find_direction_progress">천천히 계속 도세요… %1$d%%</string>
 </resources>

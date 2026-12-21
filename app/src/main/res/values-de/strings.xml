@@ -503,7 +503,6 @@ Wenn Apple die Anfrage lediglich abgelehnt hat, lohnt es sich, zu warten und es 
     <string name="find_level_4">Ganz nah</string>
     <string name="find_trend_closer">Du kommst näher</string>
     <string name="find_trend_further">Du entfernst dich</string>
-    <string name="find_hint">Bewege dich langsam. Bluetooth zeigt die Nähe an, keine genaue Entfernung.</string>
     <string name="find_no_signal">Noch kein Signal. Geh zu dem Ort, an dem das Objekt zuletzt gesehen wurde.</string>
     <string name="find_needs_bluetooth">Schalte Bluetooth ein und erlaube den Zugriff auf Geräte in der Nähe, um dieses Objekt zu finden.</string>
     <string name="findmy_tab_devices">Geräte</string>
@@ -520,9 +519,56 @@ Wenn Apple die Anfrage lediglich abgelehnt hat, lohnt es sich, zu warten und es 
     <string name="findmy_manage_items">Meine Objekte verwalten</string>
     <string name="findmy_notification_settings">Mitteilungen</string>
     <string name="find_direction_turn">Für eine Richtung halte das Handy flach an die Brust und dreh dich langsam auf der Stelle - eine ganze Drehung in etwa 30 Sekunden.</string>
-    <string name="find_direction_keep_turning">Dreh dich weiter langsam, bis der Ring voll ist.</string>
     <string name="find_direction_rough">Ungefähre Richtung. Dreh dich weiter, um sie zu verfeinern.</string>
     <string name="find_direction_good">Der Pfeil zeigt zum stärksten Signal. Wände und Reflexionen können ihn täuschen.</string>
     <string name="find_direction_unclear">Hier keine klare Richtung. Versuch es an einer offeneren Stelle erneut.</string>
     <string name="find_direction_no_compass">Dieses Handy hat keinen Kompass, daher kann nur die Nähe angezeigt werden.</string>
+    <string name="home_assistant">Home Assistant</string>
+    <string name="settings_home_assistant_subtitle">Alle Tags in Home Assistant anzeigen</string>
+    <string name="home_assistant_explainer">Melde dich bei deinem Home Assistant an, und jeder Tag erscheint dort als Gerät mit Standort-Tracker - auf der Karte, in Zonen und in Automationen. In Home Assistant muss nichts installiert werden.
+
+Home Assistant erhält, was diese App erhält: Standorte, die bei geöffneter Karte abgerufen werden, und Tags, an denen dein Handy vorbeikommt, wenn das Hören im Hintergrund an ist.</string>
+    <string name="home_assistant_url">Adresse von Home Assistant</string>
+    <string name="home_assistant_url_helper">Zum Beispiel http://homeassistant.local:8123 oder deine Nabu-Casa-Adresse</string>
+    <string name="home_assistant_connect">Bei Home Assistant anmelden</string>
+    <string name="home_assistant_reconnect">Erneut anmelden</string>
+    <string name="home_assistant_send_automatically">Standorte automatisch senden</string>
+    <string name="home_assistant_send_now">Alle Standorte jetzt senden</string>
+    <string name="home_assistant_disconnect">Trennen</string>
+    <string name="home_assistant_not_linked">Nicht verbunden.</string>
+    <string name="home_assistant_linked_to">Verbunden mit %1$s · %2$d Objekt(e) in Home Assistant</string>
+    <string name="home_assistant_last_sent">Zuletzt gesendet %1$s</string>
+    <string name="home_assistant_last_error">Letztes Problem: %1$s</string>
+    <string name="home_assistant_url_missing">Gib die Adresse deines Home Assistant ein.</string>
+    <string name="home_assistant_login_failed">Home Assistant hat die Anmeldung nicht abgeschlossen. Versuch es erneut.</string>
+    <string name="home_assistant_connecting">Verbinden…</string>
+    <string name="home_assistant_error">Home Assistant: %1$s</string>
+    <string name="home_assistant_sent">An Home Assistant gesendete Standorte: %1$d</string>
+    <string name="home_assistant_last_seen_sensor">Zuletzt gesehen</string>
+    <string name="samsung_find">Samsung SmartThings Find</string>
+    <string name="settings_samsung_find_subtitle">SmartTags und Galaxy-Geräte auf derselben Karte</string>
+    <string name="samsung_find_explainer">Melde dich hier in der App auf Samsungs SmartThings-Find-Seite mit deinem Samsung-Konto an und füge deine SmartTags, Handys, Uhren und Earbuds zur Karte hinzu. Dein Passwort geht an Samsungs Seite, nicht an diese App.
+
+Das nutzt die SmartThings-Find-Website, die Samsung nicht dokumentiert: Es kann ohne Vorwarnung aufhören zu funktionieren. SmartThings Find speichert nur den letzten Standort jedes Geräts, daher entsteht der Verlauf aus dem, was diese App abruft.</string>
+    <string name="samsung_find_connect">Mit Samsung anmelden</string>
+    <string name="samsung_find_reconnect">Erneut mit Samsung anmelden</string>
+    <string name="samsung_find_import">Meine Samsung-Geräte hinzufügen</string>
+    <string name="samsung_find_disconnect">Abmelden</string>
+    <string name="samsung_find_not_signed_in">Nicht angemeldet.</string>
+    <string name="samsung_find_signed_in">Bei SmartThings Find angemeldet.</string>
+    <string name="samsung_find_expired">Die SmartThings-Find-Sitzung ist abgelaufen. Melde dich erneut an, um deine Samsung-Geräte weiter zu orten.</string>
+    <string name="samsung_find_no_devices">SmartThings Find listet für dieses Konto keine Geräte.</string>
+    <string name="samsung_find_choose">Hinzuzufügende Samsung-Geräte</string>
+    <string name="samsung_find_list_failed">Deine Samsung-Geräte konnten nicht aufgelistet werden: %1$s</string>
+    <string name="samsung_find_device">Samsung-SmartThings-Find-Gerät</string>
+    <string name="source_samsung">Samsung</string>
+    <string name="import_choice_samsung">Samsung SmartThings Find</string>
+    <string name="import_choice_samsung_subtitle">SmartTags, Galaxy-Handys, -Uhren und -Earbuds</string>
+    <string name="find_ahead">Vor dir</string>
+    <string name="find_slightly_left">Leicht links</string>
+    <string name="find_slightly_right">Leicht rechts</string>
+    <string name="find_to_the_left">Links</string>
+    <string name="find_to_the_right">Rechts</string>
+    <string name="find_behind">Hinter dir</string>
+    <string name="find_direction_progress">Dreh dich weiter langsam… %1$d %%</string>
 </resources>

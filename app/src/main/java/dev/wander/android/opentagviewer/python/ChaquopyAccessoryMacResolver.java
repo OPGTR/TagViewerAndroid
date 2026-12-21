@@ -33,7 +33,7 @@ public class ChaquopyAccessoryMacResolver implements AccessoryMacResolver {
 
     @Override
     public Map<String, Integer> currentMacAddresses(final String accessoryJson) {
-        if (accessoryJson == null || accessoryJson.isEmpty() || ExternalAccessory.isGoogle(accessoryJson)) {
+        if (accessoryJson == null || accessoryJson.isEmpty() || ExternalAccessory.hasNoAppleKeys(accessoryJson)) {
             // Not yet backfilled from the legacy plist - see OwnedBeacon.accessoryJson. A real
             // state, not a failure, so this reports it the same way Python does: nothing found.
             return Collections.emptyMap();
@@ -66,7 +66,7 @@ public class ChaquopyAccessoryMacResolver implements AccessoryMacResolver {
     @Override
     @Nullable
     public IndexRange candidateWindow(final String accessoryJson) {
-        if (accessoryJson == null || accessoryJson.isEmpty() || ExternalAccessory.isGoogle(accessoryJson)) {
+        if (accessoryJson == null || accessoryJson.isEmpty() || ExternalAccessory.hasNoAppleKeys(accessoryJson)) {
             return null;
         }
 
@@ -92,7 +92,7 @@ public class ChaquopyAccessoryMacResolver implements AccessoryMacResolver {
     public Map<String, Integer> addressesBetween(
             final String accessoryJson, final int lo, final int hi) {
         if (accessoryJson == null || accessoryJson.isEmpty() || hi < lo
-                || ExternalAccessory.isGoogle(accessoryJson)) {
+                || ExternalAccessory.hasNoAppleKeys(accessoryJson)) {
             return Collections.emptyMap();
         }
 
@@ -127,7 +127,7 @@ public class ChaquopyAccessoryMacResolver implements AccessoryMacResolver {
             final String accessoryJson, final String mac, final long seenAtUnixMs,
             final Integer hintIndex) {
         if (accessoryJson == null || accessoryJson.isEmpty() || mac == null
-                || ExternalAccessory.isGoogle(accessoryJson)) {
+                || ExternalAccessory.hasNoAppleKeys(accessoryJson)) {
             return null;
         }
 

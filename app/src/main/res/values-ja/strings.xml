@@ -503,7 +503,6 @@ Appleが要求を拒否しただけなら、少し待ってからもう一度お
     <string name="find_level_4">すぐ近く</string>
     <string name="find_trend_closer">近づいています</string>
     <string name="find_trend_further">離れています</string>
-    <string name="find_hint">ゆっくり移動してください。Bluetoothでわかるのは近さで、正確な距離ではありません。</string>
     <string name="find_no_signal">まだ信号がありません。最後に確認された場所へ移動してください。</string>
     <string name="find_needs_bluetooth">この持ち物を探すには、Bluetoothをオンにして付近のデバイスへのアクセスを許可してください。</string>
     <string name="findmy_tab_devices">デバイス</string>
@@ -520,9 +519,56 @@ Appleが要求を拒否しただけなら、少し待ってからもう一度お
     <string name="findmy_manage_items">持ち物を管理</string>
     <string name="findmy_notification_settings">通知</string>
     <string name="find_direction_turn">方向を知るには、スマートフォンを胸に平らに当て、その場でゆっくり回ってください。1周を約30秒かけて回ります。</string>
-    <string name="find_direction_keep_turning">リングが埋まるまで、ゆっくり回り続けてください。</string>
     <string name="find_direction_rough">おおよその方向です。回り続けると精度が上がります。</string>
     <string name="find_direction_good">矢印は最も強い信号の方向を示します。壁や反射で誤ることがあります。</string>
     <string name="find_direction_unclear">ここでははっきりした方向がわかりません。開けた場所でもう一度お試しください。</string>
     <string name="find_direction_no_compass">このスマートフォンにはコンパスがないため、近さのみ表示できます。</string>
+    <string name="home_assistant">Home Assistant</string>
+    <string name="settings_home_assistant_subtitle">すべてのタグを Home Assistant に表示</string>
+    <string name="home_assistant_explainer">Home Assistant にサインインすると、すべてのタグが位置トラッカー付きのデバイスとして表示されます。地図、ゾーン、オートメーションで使えます。Home Assistant 側に何もインストールする必要はありません。
+
+Home Assistant が受け取るのはこのアプリが受け取った情報です。地図を開いている間に取得した位置と、バックグラウンドでの検出がオンのときにスマートフォンが近くを通ったタグです。</string>
+    <string name="home_assistant_url">Home Assistant のアドレス</string>
+    <string name="home_assistant_url_helper">例：http://homeassistant.local:8123 または Nabu Casa のアドレス</string>
+    <string name="home_assistant_connect">Home Assistant にサインイン</string>
+    <string name="home_assistant_reconnect">もう一度サインイン</string>
+    <string name="home_assistant_send_automatically">位置を自動で送信</string>
+    <string name="home_assistant_send_now">すべての位置を今すぐ送信</string>
+    <string name="home_assistant_disconnect">接続を解除</string>
+    <string name="home_assistant_not_linked">未接続です。</string>
+    <string name="home_assistant_linked_to">%1$s に接続済み · Home Assistant の持ち物 %2$d 件</string>
+    <string name="home_assistant_last_sent">最終送信 %1$s</string>
+    <string name="home_assistant_last_error">前回の問題: %1$s</string>
+    <string name="home_assistant_url_missing">Home Assistant のアドレスを入力してください。</string>
+    <string name="home_assistant_login_failed">Home Assistant のサインインが完了しませんでした。もう一度お試しください。</string>
+    <string name="home_assistant_connecting">接続しています…</string>
+    <string name="home_assistant_error">Home Assistant: %1$s</string>
+    <string name="home_assistant_sent">Home Assistant に送信した位置: %1$d</string>
+    <string name="home_assistant_last_seen_sensor">最終確認</string>
+    <string name="samsung_find">Samsung SmartThings Find</string>
+    <string name="settings_samsung_find_subtitle">SmartTag と Galaxy デバイスを同じ地図に</string>
+    <string name="samsung_find_explainer">アプリ内の Samsung の SmartThings Find ページで Samsung アカウントにサインインし、SmartTag、スマートフォン、ウォッチ、イヤホンを地図に追加します。パスワードは Samsung のページに送られ、このアプリには渡りません。
+
+Samsung が公開していない SmartThings Find のウェブサイトを使うため、予告なく使えなくなる場合があります。SmartThings Find は各デバイスの最新の位置だけを保持するため、履歴はこのアプリが取得した位置から作られます。</string>
+    <string name="samsung_find_connect">Samsung でサインイン</string>
+    <string name="samsung_find_reconnect">もう一度 Samsung でサインイン</string>
+    <string name="samsung_find_import">Samsung デバイスを追加</string>
+    <string name="samsung_find_disconnect">サインアウト</string>
+    <string name="samsung_find_not_signed_in">サインインしていません。</string>
+    <string name="samsung_find_signed_in">SmartThings Find にサインイン済みです。</string>
+    <string name="samsung_find_expired">SmartThings Find のセッションが終了しました。Samsung デバイスの位置確認を続けるには、もう一度サインインしてください。</string>
+    <string name="samsung_find_no_devices">このアカウントには SmartThings Find のデバイスがありません。</string>
+    <string name="samsung_find_choose">追加する Samsung デバイス</string>
+    <string name="samsung_find_list_failed">Samsung デバイスを一覧表示できませんでした: %1$s</string>
+    <string name="samsung_find_device">Samsung SmartThings Find デバイス</string>
+    <string name="source_samsung">Samsung</string>
+    <string name="import_choice_samsung">Samsung SmartThings Find</string>
+    <string name="import_choice_samsung_subtitle">SmartTag、Galaxy のスマートフォン・ウォッチ・イヤホン</string>
+    <string name="find_ahead">前方</string>
+    <string name="find_slightly_left">やや左</string>
+    <string name="find_slightly_right">やや右</string>
+    <string name="find_to_the_left">左</string>
+    <string name="find_to_the_right">右</string>
+    <string name="find_behind">後ろ</string>
+    <string name="find_direction_progress">ゆっくり回り続けてください… %1$d%%</string>
 </resources>

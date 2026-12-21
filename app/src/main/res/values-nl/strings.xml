@@ -503,7 +503,6 @@ Als Apple het verzoek simpelweg weigerde, is even wachten en opnieuw proberen he
     <string name="find_level_4">Vlakbij</string>
     <string name="find_trend_closer">Je komt dichterbij</string>
     <string name="find_trend_further">Je gaat verder weg</string>
-    <string name="find_hint">Beweeg langzaam. Bluetooth geeft een indicatie van nabijheid, geen exacte afstand.</string>
     <string name="find_no_signal">Nog geen signaal. Ga naar de plek waar het voorwerp het laatst is gezien.</string>
     <string name="find_needs_bluetooth">Zet Bluetooth aan en sta toegang tot apparaten in de buurt toe om dit voorwerp te vinden.</string>
     <string name="findmy_tab_devices">Apparaten</string>
@@ -520,9 +519,56 @@ Als Apple het verzoek simpelweg weigerde, is even wachten en opnieuw proberen he
     <string name="findmy_manage_items">Mijn voorwerpen beheren</string>
     <string name="findmy_notification_settings">Meldingen</string>
     <string name="find_direction_turn">Voor een richting: houd de telefoon plat tegen je borst en draai langzaam om je as - één volledige draai in ongeveer 30 seconden.</string>
-    <string name="find_direction_keep_turning">Blijf langzaam draaien tot de ring vol is.</string>
     <string name="find_direction_rough">Globale richting. Blijf draaien om hem te verfijnen.</string>
     <string name="find_direction_good">De pijl wijst naar het sterkste signaal. Muren en reflecties kunnen hem misleiden.</string>
     <string name="find_direction_unclear">Hier geen duidelijke richting. Probeer het opnieuw op een opener plek.</string>
     <string name="find_direction_no_compass">Deze telefoon heeft geen kompas, dus alleen de nabijheid kan worden getoond.</string>
+    <string name="home_assistant">Home Assistant</string>
+    <string name="settings_home_assistant_subtitle">Toon elke tag in Home Assistant</string>
+    <string name="home_assistant_explainer">Meld je aan bij je Home Assistant en elke tag verschijnt daar als apparaat met een locatietracker - op de kaart, in zones en in automatiseringen. In Home Assistant hoeft niets geïnstalleerd te worden.
+
+Home Assistant krijgt wat deze app krijgt: locaties die worden opgehaald terwijl de kaart open is, en tags waar je telefoon langs komt als luisteren op de achtergrond aan staat.</string>
+    <string name="home_assistant_url">Adres van Home Assistant</string>
+    <string name="home_assistant_url_helper">Bijvoorbeeld http://homeassistant.local:8123, of je Nabu Casa-adres</string>
+    <string name="home_assistant_connect">Aanmelden bij Home Assistant</string>
+    <string name="home_assistant_reconnect">Opnieuw aanmelden</string>
+    <string name="home_assistant_send_automatically">Locaties automatisch versturen</string>
+    <string name="home_assistant_send_now">Alle locaties nu versturen</string>
+    <string name="home_assistant_disconnect">Ontkoppelen</string>
+    <string name="home_assistant_not_linked">Niet verbonden.</string>
+    <string name="home_assistant_linked_to">Verbonden met %1$s · %2$d voorwerp(en) in Home Assistant</string>
+    <string name="home_assistant_last_sent">Laatst verstuurd %1$s</string>
+    <string name="home_assistant_last_error">Laatste probleem: %1$s</string>
+    <string name="home_assistant_url_missing">Voer het adres van je Home Assistant in.</string>
+    <string name="home_assistant_login_failed">Home Assistant heeft het aanmelden niet afgerond. Probeer het opnieuw.</string>
+    <string name="home_assistant_connecting">Verbinden…</string>
+    <string name="home_assistant_error">Home Assistant: %1$s</string>
+    <string name="home_assistant_sent">Naar Home Assistant verstuurde locaties: %1$d</string>
+    <string name="home_assistant_last_seen_sensor">Laatst gezien</string>
+    <string name="samsung_find">Samsung SmartThings Find</string>
+    <string name="settings_samsung_find_subtitle">SmartTags en Galaxy-apparaten op dezelfde kaart</string>
+    <string name="samsung_find_explainer">Meld je hier in de app aan met je Samsung-account op Samsungs SmartThings Find-pagina en voeg je SmartTags, telefoons, horloges en oordopjes toe aan de kaart. Je wachtwoord gaat naar de pagina van Samsung, niet naar deze app.
+
+Dit gebruikt de SmartThings Find-website, die Samsung niet documenteert: het kan zonder waarschuwing stoppen met werken. SmartThings Find bewaart alleen de laatste locatie van elk apparaat, dus de geschiedenis wordt opgebouwd uit wat deze app ophaalt.</string>
+    <string name="samsung_find_connect">Aanmelden met Samsung</string>
+    <string name="samsung_find_reconnect">Opnieuw aanmelden met Samsung</string>
+    <string name="samsung_find_import">Mijn Samsung-apparaten toevoegen</string>
+    <string name="samsung_find_disconnect">Afmelden</string>
+    <string name="samsung_find_not_signed_in">Niet aangemeld.</string>
+    <string name="samsung_find_signed_in">Aangemeld bij SmartThings Find.</string>
+    <string name="samsung_find_expired">De SmartThings Find-sessie is verlopen. Meld je opnieuw aan om je Samsung-apparaten te blijven lokaliseren.</string>
+    <string name="samsung_find_no_devices">SmartThings Find toont geen apparaten voor dit account.</string>
+    <string name="samsung_find_choose">Toe te voegen Samsung-apparaten</string>
+    <string name="samsung_find_list_failed">Je Samsung-apparaten konden niet worden opgehaald: %1$s</string>
+    <string name="samsung_find_device">Samsung SmartThings Find-apparaat</string>
+    <string name="source_samsung">Samsung</string>
+    <string name="import_choice_samsung">Samsung SmartThings Find</string>
+    <string name="import_choice_samsung_subtitle">SmartTags, Galaxy-telefoons, -horloges en -oordopjes</string>
+    <string name="find_ahead">Voor je</string>
+    <string name="find_slightly_left">Iets naar links</string>
+    <string name="find_slightly_right">Iets naar rechts</string>
+    <string name="find_to_the_left">Naar links</string>
+    <string name="find_to_the_right">Naar rechts</string>
+    <string name="find_behind">Achter je</string>
+    <string name="find_direction_progress">Blijf langzaam draaien… %1$d%%</string>
 </resources>

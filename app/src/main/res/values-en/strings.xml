@@ -503,7 +503,6 @@ If Apple simply refused the request, waiting and trying again is worth doing fir
     <string name="find_level_4">Right here</string>
     <string name="find_trend_closer">Getting closer</string>
     <string name="find_trend_further">Moving away</string>
-    <string name="find_hint">Move slowly. Bluetooth gives a sense of proximity, not an exact distance.</string>
     <string name="find_no_signal">No signal yet. Go to where the item was last seen.</string>
     <string name="find_needs_bluetooth">Turn on Bluetooth and allow access to nearby devices to find this item.</string>
     <string name="findmy_tab_devices">Devices</string>
@@ -520,9 +519,56 @@ If Apple simply refused the request, waiting and trying again is worth doing fir
     <string name="findmy_manage_items">Manage my items</string>
     <string name="findmy_notification_settings">Notifications</string>
     <string name="find_direction_turn">For a direction, hold the phone flat against your chest and turn slowly on the spot - one full turn in about 30 seconds.</string>
-    <string name="find_direction_keep_turning">Keep turning slowly until the ring fills.</string>
     <string name="find_direction_rough">Rough direction. Keep turning to refine it.</string>
     <string name="find_direction_good">The arrow points to the strongest signal. Walls and reflections can mislead it.</string>
     <string name="find_direction_unclear">No clear direction here. Try again from a more open spot.</string>
     <string name="find_direction_no_compass">This phone has no compass, so only proximity can be shown.</string>
+    <string name="home_assistant">Home Assistant</string>
+    <string name="settings_home_assistant_subtitle">Show every tag in Home Assistant</string>
+    <string name="home_assistant_explainer">Sign in to your Home Assistant and every tag appears there as a device with a location tracker - on its map, in zones and in automations. Nothing needs installing in Home Assistant.
+
+Home Assistant receives what this app receives: locations fetched while the map is open, and tags your phone passes when background listening is on.</string>
+    <string name="home_assistant_url">Home Assistant address</string>
+    <string name="home_assistant_url_helper">For example http://homeassistant.local:8123, or your Nabu Casa address</string>
+    <string name="home_assistant_connect">Sign in to Home Assistant</string>
+    <string name="home_assistant_reconnect">Sign in again</string>
+    <string name="home_assistant_send_automatically">Send locations automatically</string>
+    <string name="home_assistant_send_now">Send all locations now</string>
+    <string name="home_assistant_disconnect">Disconnect</string>
+    <string name="home_assistant_not_linked">Not connected.</string>
+    <string name="home_assistant_linked_to">Connected to %1$s · %2$d item(s) in Home Assistant</string>
+    <string name="home_assistant_last_sent">Last sent %1$s</string>
+    <string name="home_assistant_last_error">Last problem: %1$s</string>
+    <string name="home_assistant_url_missing">Enter the address of your Home Assistant.</string>
+    <string name="home_assistant_login_failed">Home Assistant did not complete the sign-in. Try again.</string>
+    <string name="home_assistant_connecting">Connecting…</string>
+    <string name="home_assistant_error">Home Assistant: %1$s</string>
+    <string name="home_assistant_sent">Locations sent to Home Assistant: %1$d</string>
+    <string name="home_assistant_last_seen_sensor">Last seen</string>
+    <string name="samsung_find">Samsung SmartThings Find</string>
+    <string name="settings_samsung_find_subtitle">SmartTags and Galaxy devices on the same map</string>
+    <string name="samsung_find_explainer">Sign in with your Samsung account on Samsung\'s SmartThings Find page, here in the app, and add your SmartTags, phones, watches and earbuds to the map. Your password goes to Samsung\'s page, not to this app.
+
+This uses the SmartThings Find website, which Samsung does not document: it can stop working without notice. SmartThings Find keeps only each device\'s last location, so their history builds up from what this app fetches.</string>
+    <string name="samsung_find_connect">Sign in with Samsung</string>
+    <string name="samsung_find_reconnect">Sign in with Samsung again</string>
+    <string name="samsung_find_import">Add my Samsung devices</string>
+    <string name="samsung_find_disconnect">Sign out</string>
+    <string name="samsung_find_not_signed_in">Not signed in.</string>
+    <string name="samsung_find_signed_in">Signed in to SmartThings Find.</string>
+    <string name="samsung_find_expired">The SmartThings Find session has ended. Sign in again to keep locating your Samsung devices.</string>
+    <string name="samsung_find_no_devices">SmartThings Find lists no devices for this account.</string>
+    <string name="samsung_find_choose">Samsung devices to add</string>
+    <string name="samsung_find_list_failed">Could not list your Samsung devices: %1$s</string>
+    <string name="samsung_find_device">Samsung SmartThings Find device</string>
+    <string name="source_samsung">Samsung</string>
+    <string name="import_choice_samsung">Samsung SmartThings Find</string>
+    <string name="import_choice_samsung_subtitle">SmartTags, Galaxy phones, watches and earbuds</string>
+    <string name="find_ahead">Ahead</string>
+    <string name="find_slightly_left">Slightly to your left</string>
+    <string name="find_slightly_right">Slightly to your right</string>
+    <string name="find_to_the_left">To your left</string>
+    <string name="find_to_the_right">To your right</string>
+    <string name="find_behind">Behind you</string>
+    <string name="find_direction_progress">Keep turning slowly… %1$d%%</string>
 </resources>

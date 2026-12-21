@@ -1,5 +1,9 @@
 package dev.wander.android.opentagviewer.db.repo;
 
+import dev.wander.android.opentagviewer.homeassistant.HomeAssistantSettings;
+import dev.wander.android.opentagviewer.samsung.SamsungSession;
+import dev.wander.android.opentagviewer.source.ExtraSourcesSettings;
+
 import android.content.Context;
 
 import java.util.Set;
@@ -68,6 +72,10 @@ public final class ThisPhonesTagData implements LocalDataEraser {
                     // if it has Bluetooth permission, and it may not be running at all.
                     new DerivedAddressStore(app.getFilesDir()).forgetAllExcept(Set.of());
                     NearbyScanService.restartIfRunning(app);
+                    // The links that send tags elsewhere or read them from elsewhere: erasing
+                    // the tags and carrying on sending their positions would be no erase at all.
+                    new HomeAssistantSettings(app).unlink();
+                    SamsungSession.signOut(new ExtraSourcesSettings(app));
                 });
     }
 

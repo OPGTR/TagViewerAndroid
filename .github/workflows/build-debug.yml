@@ -290,6 +290,23 @@ jobs:
       - name: Build Debug APK - ${{ env.main_project_module }} module
         run: ./gradlew testDebugUnitTest assembleDebug
 
+      # **Say which key signed the APK, where it can be read without downloading anything.**
+      #
+      # Whether a debug APK installs over the last one depends only on this certificate, and the
+      # only other evidence is a phone refusing with "App not installed" and no reason. A notice
+      # is on the run's summary page and in the checks API; a warning when the key is AGP's
+      # per-run one, because that APK will not update anything.
+      - name: Report the signing certificate
+        run: |
+          apk=$(ls ${{ env.main_project_module }}/build/outputs/apk/debug/*.apk | head -1)
+          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
+          sha1=$("$apksigner" verify --print-certs "$apk" | grep -m1 'SHA-1 digest' | awk '{print $NF}')
+          if [ -f app/debug-keystore.jks ]; then
+            echo "::notice title=Debug APK signing key::SHA-1 $sha1 (the shared debug keystore)"
+          else
+            echo "::warning title=Debug APK signing key::SHA-1 $sha1 - generated for this run only; this APK will not install over another"
+          fi
+
       # Upload Artifact Build
       # Noted For Output [main_project_module]/build/outputs/apk/debug/
       - name: Upload APK Debug

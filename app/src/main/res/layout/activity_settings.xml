@@ -8,6 +8,8 @@
         <variable name="handleClickBack" type="Runnable" />
         <variable name="onClickICloudLink" type="Runnable" />
         <variable name="onClickExtraSources" type="Runnable" />
+        <variable name="onClickSamsungFind" type="Runnable" />
+        <variable name="onClickHomeAssistant" type="Runnable" />
         <variable name="iCloudLinkSubtitle" type="String" />
         <variable name="onClickAppUpdates" type="Runnable" />
         <variable name="appUpdatesSubtitle" type="String" />
@@ -124,6 +126,24 @@
                 app:onClick="@{onClickExtraSources}"
                 app:sectionSubtitle="@{@string/settings_google_find_hub_subtitle}"
                 app:title="@{@string/settings_google_find_hub}" />
+
+            <!-- Samsung SmartThings Find: SmartTags and Galaxy devices on the same map -->
+            <include
+                android:id="@+id/settings_samsung_find"
+                layout="@layout/settings_item_clickable"
+                app:icon="@{@drawable/devices_24px}"
+                app:onClick="@{onClickSamsungFind}"
+                app:sectionSubtitle="@{@string/settings_samsung_find_subtitle}"
+                app:title="@{@string/samsung_find}" />
+
+            <!-- Home Assistant: every tag as a device tracker there -->
+            <include
+                android:id="@+id/settings_home_assistant"
+                layout="@layout/settings_item_clickable"
+                app:icon="@{@drawable/host_24px}"
+                app:onClick="@{onClickHomeAssistant}"
+                app:sectionSubtitle="@{@string/settings_home_assistant_subtitle}"
+                app:title="@{@string/home_assistant}" />
 
             <com.google.android.material.divider.MaterialDivider
                 android:id="@+id/settings_accounts_divider"

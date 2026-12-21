@@ -695,6 +695,10 @@ public class DeviceInfoActivity extends AppCompatActivity
                     + (isChecked ? "on" : "off"));
         });
 
+        // The Find screen listens for Find My Bluetooth advertisements, which a Google or
+        // Samsung device does not send in a form this app can match
+        this.findViewById(R.id.device_find_nearby).setVisibility(
+                ExternalAccessory.hasNoAppleKeys(this.accessoryJson()) ? View.GONE : View.VISIBLE);
         this.findViewById(R.id.device_find_nearby).setOnClickListener(v ->
                 this.startActivity(FindNearbyActivity.forBeacon(this, this.beaconId)));
     }
@@ -1145,6 +1149,9 @@ public class DeviceInfoActivity extends AppCompatActivity
         if (ExternalAccessory.isGoogle(this.accessoryJson())) {
             return this.getString(R.string.google_find_hub_tracker);
         }
+        if (ExternalAccessory.isSamsung(this.accessoryJson())) {
+            return this.getString(R.string.samsung_find_device);
+        }
         if (this.beaconInformation.isCustomAccessory()) {
             return this.getString(R.string.custom_tag);
         }
@@ -1271,7 +1278,7 @@ public class DeviceInfoActivity extends AppCompatActivity
 
         // A Google tracker rings through FMDN (see RoutingSoundTrigger) and has nothing to link
         popupMenu.getMenu().findItem(R.id.device_link_google)
-                .setVisible(!ExternalAccessory.isGoogle(this.accessoryJson()));
+                .setVisible(!ExternalAccessory.hasNoAppleKeys(this.accessoryJson()));
 
         popupMenu.setOnMenuItemClickListener(menuItem -> {
             Log.d(TAG, "Device menu option " + menuItem.getTitle() + " was selected");

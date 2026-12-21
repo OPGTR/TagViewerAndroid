@@ -32,14 +32,23 @@ public final class NewReportFeed {
         public final double latitude;
         public final double longitude;
         public final boolean local;
+        /** Horizontal accuracy in metres, 0 when unknown. */
+        public final long accuracyM;
 
         public Report(final String beaconId, final long timestampMs,
                       final double latitude, final double longitude, final boolean local) {
+            this(beaconId, timestampMs, latitude, longitude, local, 0L);
+        }
+
+        public Report(final String beaconId, final long timestampMs,
+                      final double latitude, final double longitude, final boolean local,
+                      final long accuracyM) {
             this.beaconId = beaconId;
             this.timestampMs = timestampMs;
             this.latitude = latitude;
             this.longitude = longitude;
             this.local = local;
+            this.accuracyM = accuracyM;
         }
     }
 

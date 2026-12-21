@@ -503,7 +503,6 @@ Si Apple a simplement refusé la requête, il vaut mieux attendre et réessayer.
     <string name="find_level_4">Tout près</string>
     <string name="find_trend_closer">Vous vous rapprochez</string>
     <string name="find_trend_further">Vous vous éloignez</string>
-    <string name="find_hint">Déplacez-vous lentement. Le Bluetooth indique une proximité, pas une distance exacte.</string>
     <string name="find_no_signal">Aucun signal pour l’instant. Rendez-vous là où l’objet a été vu en dernier.</string>
     <string name="find_needs_bluetooth">Activez le Bluetooth et autorisez l’accès aux appareils à proximité pour trouver cet objet.</string>
     <string name="findmy_tab_devices">Appareils</string>
@@ -520,9 +519,56 @@ Si Apple a simplement refusé la requête, il vaut mieux attendre et réessayer.
     <string name="findmy_manage_items">Gérer mes objets</string>
     <string name="findmy_notification_settings">Notifications</string>
     <string name="find_direction_turn">Pour obtenir une direction, tenez le téléphone à plat contre votre poitrine et tournez lentement sur vous-même - un tour complet en 30 secondes environ.</string>
-    <string name="find_direction_keep_turning">Continuez à tourner lentement jusqu’à ce que l’anneau soit complet.</string>
     <string name="find_direction_rough">Direction approximative. Continuez à tourner pour l’affiner.</string>
     <string name="find_direction_good">La flèche indique le signal le plus fort. Les murs et les reflets peuvent la tromper.</string>
     <string name="find_direction_unclear">Aucune direction nette ici. Réessayez depuis un endroit plus dégagé.</string>
     <string name="find_direction_no_compass">Ce téléphone n’a pas de boussole : seule la proximité peut être affichée.</string>
+    <string name="home_assistant">Home Assistant</string>
+    <string name="settings_home_assistant_subtitle">Afficher chaque objet dans Home Assistant</string>
+    <string name="home_assistant_explainer">Connectez-vous à votre Home Assistant et chaque objet y apparaît comme un appareil avec un suivi de position - sur la carte, dans les zones et dans les automatisations. Rien à installer dans Home Assistant.
+
+Home Assistant reçoit ce que l’app reçoit : les positions récupérées quand la carte est ouverte, et les objets près desquels passe votre téléphone quand l’écoute en arrière-plan est activée.</string>
+    <string name="home_assistant_url">Adresse de Home Assistant</string>
+    <string name="home_assistant_url_helper">Par exemple http://homeassistant.local:8123, ou votre adresse Nabu Casa</string>
+    <string name="home_assistant_connect">Se connecter à Home Assistant</string>
+    <string name="home_assistant_reconnect">Se reconnecter</string>
+    <string name="home_assistant_send_automatically">Envoyer les positions automatiquement</string>
+    <string name="home_assistant_send_now">Envoyer toutes les positions maintenant</string>
+    <string name="home_assistant_disconnect">Se déconnecter</string>
+    <string name="home_assistant_not_linked">Non connecté.</string>
+    <string name="home_assistant_linked_to">Connecté à %1$s · %2$d objet(s) dans Home Assistant</string>
+    <string name="home_assistant_last_sent">Dernier envoi %1$s</string>
+    <string name="home_assistant_last_error">Dernier problème : %1$s</string>
+    <string name="home_assistant_url_missing">Saisissez l’adresse de votre Home Assistant.</string>
+    <string name="home_assistant_login_failed">Home Assistant n’a pas terminé la connexion. Réessayez.</string>
+    <string name="home_assistant_connecting">Connexion…</string>
+    <string name="home_assistant_error">Home Assistant : %1$s</string>
+    <string name="home_assistant_sent">Positions envoyées à Home Assistant : %1$d</string>
+    <string name="home_assistant_last_seen_sensor">Vu pour la dernière fois</string>
+    <string name="samsung_find">Samsung SmartThings Find</string>
+    <string name="settings_samsung_find_subtitle">SmartTag et appareils Galaxy sur la même carte</string>
+    <string name="samsung_find_explainer">Connectez-vous avec votre compte Samsung sur la page SmartThings Find de Samsung, ici dans l’app, puis ajoutez vos SmartTag, téléphones, montres et écouteurs à la carte. Votre mot de passe va à la page de Samsung, pas à cette app.
+
+Cela passe par le site SmartThings Find, que Samsung ne documente pas : cela peut cesser de fonctionner sans prévenir. SmartThings Find ne garde que la dernière position de chaque appareil, l’historique se construit donc à partir de ce que l’app récupère.</string>
+    <string name="samsung_find_connect">Se connecter avec Samsung</string>
+    <string name="samsung_find_reconnect">Se reconnecter avec Samsung</string>
+    <string name="samsung_find_import">Ajouter mes appareils Samsung</string>
+    <string name="samsung_find_disconnect">Se déconnecter</string>
+    <string name="samsung_find_not_signed_in">Non connecté.</string>
+    <string name="samsung_find_signed_in">Connecté à SmartThings Find.</string>
+    <string name="samsung_find_expired">La session SmartThings Find a expiré. Reconnectez-vous pour continuer à localiser vos appareils Samsung.</string>
+    <string name="samsung_find_no_devices">SmartThings Find n’indique aucun appareil pour ce compte.</string>
+    <string name="samsung_find_choose">Appareils Samsung à ajouter</string>
+    <string name="samsung_find_list_failed">Impossible de lister vos appareils Samsung : %1$s</string>
+    <string name="samsung_find_device">Appareil Samsung SmartThings Find</string>
+    <string name="source_samsung">Samsung</string>
+    <string name="import_choice_samsung">Samsung SmartThings Find</string>
+    <string name="import_choice_samsung_subtitle">SmartTag, téléphones, montres et écouteurs Galaxy</string>
+    <string name="find_ahead">Devant vous</string>
+    <string name="find_slightly_left">Légèrement à gauche</string>
+    <string name="find_slightly_right">Légèrement à droite</string>
+    <string name="find_to_the_left">À gauche</string>
+    <string name="find_to_the_right">À droite</string>
+    <string name="find_behind">Derrière vous</string>
+    <string name="find_direction_progress">Continuez à tourner lentement… %1$d %%</string>
 </resources>

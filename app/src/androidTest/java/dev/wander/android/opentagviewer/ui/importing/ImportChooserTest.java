@@ -53,6 +53,11 @@ public class ImportChooserTest {
         public void googleFindHub() {
             chosen.add("google");
         }
+
+        @Override
+        public void samsungFind() {
+            chosen.add("samsung");
+        }
     };
 
     @Before
@@ -97,6 +102,11 @@ public class ImportChooserTest {
     @Test
     public void googleFindHubStartsTheGoogleImport() {
         this.pick(R.string.import_choice_google, "google");
+    }
+
+    @Test
+    public void samsungStartsTheSamsungImport() {
+        this.pick(R.string.import_choice_samsung, "samsung");
     }
 
     @Test

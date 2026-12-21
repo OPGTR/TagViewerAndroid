@@ -737,7 +737,8 @@ public class BeaconRepository {
             // can put this on it without rebuilding the same report from the same inputs and
             // risking a second, subtly different definition of what a local report looks like.
             NewReportFeed.publish(new NewReportFeed.Report(beaconId, report.getTimestamp(),
-                    report.getLatitude(), report.getLongitude(), true));
+                    report.getLatitude(), report.getLongitude(), true,
+                    report.getHorizontalAccuracy()));
 
             return Optional.of(report);
         }).subscribeOn(Schedulers.io());
@@ -996,7 +997,8 @@ public class BeaconRepository {
                         .ifPresent(newest -> NewReportFeed.publish(new NewReportFeed.Report(
                                 entry.getKey(), newest.getTimestamp(), newest.getLatitude(),
                                 newest.getLongitude(),
-                                LocationReport.PROVENANCE_LOCAL.equals(newest.getProvenance()))));
+                                LocationReport.PROVENANCE_LOCAL.equals(newest.getProvenance()),
+                                newest.getHorizontalAccuracy())));
             }
 
             return reportsForBeaconId;

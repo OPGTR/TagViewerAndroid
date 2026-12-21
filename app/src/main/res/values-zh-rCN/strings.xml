@@ -503,7 +503,6 @@
     <string name="find_level_4">就在这里</string>
     <string name="find_trend_closer">正在靠近</string>
     <string name="find_trend_further">正在远离</string>
-    <string name="find_hint">请慢慢移动。蓝牙只能反映远近，无法给出准确距离。</string>
     <string name="find_no_signal">暂无信号。请前往物品最后出现的位置。</string>
     <string name="find_needs_bluetooth">请打开蓝牙并允许访问附近设备以查找此物品。</string>
     <string name="findmy_tab_devices">设备</string>
@@ -520,9 +519,56 @@
     <string name="findmy_manage_items">管理我的物品</string>
     <string name="findmy_notification_settings">通知</string>
     <string name="find_direction_turn">要获得方向，请将手机平贴在胸前，原地慢慢转身——转一整圈约 30 秒。</string>
-    <string name="find_direction_keep_turning">请继续慢慢转动，直到圆环填满。</string>
     <string name="find_direction_rough">大致方向。继续转动可使其更准确。</string>
     <string name="find_direction_good">箭头指向信号最强的方向。墙壁和反射可能导致偏差。</string>
     <string name="find_direction_unclear">此处无法确定明确方向。请换到更开阔的地方再试。</string>
     <string name="find_direction_no_compass">此手机没有指南针，因此只能显示远近。</string>
+    <string name="home_assistant">Home Assistant</string>
+    <string name="settings_home_assistant_subtitle">在 Home Assistant 中显示所有标签</string>
+    <string name="home_assistant_explainer">登录你的 Home Assistant 后，每个标签都会作为带位置追踪器的设备出现在那里——可用于地图、区域和自动化。无需在 Home Assistant 中安装任何东西。
+
+Home Assistant 收到的就是本应用收到的内容：地图打开时获取的位置，以及开启后台监听时手机经过的标签。</string>
+    <string name="home_assistant_url">Home Assistant 地址</string>
+    <string name="home_assistant_url_helper">例如 http://homeassistant.local:8123，或你的 Nabu Casa 地址</string>
+    <string name="home_assistant_connect">登录 Home Assistant</string>
+    <string name="home_assistant_reconnect">重新登录</string>
+    <string name="home_assistant_send_automatically">自动发送位置</string>
+    <string name="home_assistant_send_now">立即发送所有位置</string>
+    <string name="home_assistant_disconnect">断开连接</string>
+    <string name="home_assistant_not_linked">未连接。</string>
+    <string name="home_assistant_linked_to">已连接到 %1$s · Home Assistant 中有 %2$d 个物品</string>
+    <string name="home_assistant_last_sent">上次发送 %1$s</string>
+    <string name="home_assistant_last_error">上次问题：%1$s</string>
+    <string name="home_assistant_url_missing">请输入你的 Home Assistant 地址。</string>
+    <string name="home_assistant_login_failed">Home Assistant 未完成登录。请重试。</string>
+    <string name="home_assistant_connecting">正在连接…</string>
+    <string name="home_assistant_error">Home Assistant：%1$s</string>
+    <string name="home_assistant_sent">已发送到 Home Assistant 的位置：%1$d</string>
+    <string name="home_assistant_last_seen_sensor">最后出现</string>
+    <string name="samsung_find">Samsung SmartThings Find</string>
+    <string name="settings_samsung_find_subtitle">在同一地图上显示 SmartTag 和 Galaxy 设备</string>
+    <string name="samsung_find_explainer">在应用内的 Samsung SmartThings Find 页面登录你的 Samsung 账户，然后将 SmartTag、手机、手表和耳机添加到地图。你的密码发送给 Samsung 的页面，而不是本应用。
+
+这使用的是 Samsung 未公开说明的 SmartThings Find 网站，可能会在没有通知的情况下失效。SmartThings Find 只保留每台设备的最后位置，因此历史记录来自本应用获取的位置。</string>
+    <string name="samsung_find_connect">使用 Samsung 登录</string>
+    <string name="samsung_find_reconnect">再次使用 Samsung 登录</string>
+    <string name="samsung_find_import">添加我的 Samsung 设备</string>
+    <string name="samsung_find_disconnect">退出登录</string>
+    <string name="samsung_find_not_signed_in">未登录。</string>
+    <string name="samsung_find_signed_in">已登录 SmartThings Find。</string>
+    <string name="samsung_find_expired">SmartThings Find 会话已结束。请重新登录以继续定位你的 Samsung 设备。</string>
+    <string name="samsung_find_no_devices">SmartThings Find 中此账户没有设备。</string>
+    <string name="samsung_find_choose">要添加的 Samsung 设备</string>
+    <string name="samsung_find_list_failed">无法列出你的 Samsung 设备：%1$s</string>
+    <string name="samsung_find_device">Samsung SmartThings Find 设备</string>
+    <string name="source_samsung">Samsung</string>
+    <string name="import_choice_samsung">Samsung SmartThings Find</string>
+    <string name="import_choice_samsung_subtitle">SmartTag、Galaxy 手机、手表和耳机</string>
+    <string name="find_ahead">在前方</string>
+    <string name="find_slightly_left">稍微偏左</string>
+    <string name="find_slightly_right">稍微偏右</string>
+    <string name="find_to_the_left">在左边</string>
+    <string name="find_to_the_right">在右边</string>
+    <string name="find_behind">在身后</string>
+    <string name="find_direction_progress">请继续慢慢转动… %1$d%%</string>
 </resources>

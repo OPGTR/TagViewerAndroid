@@ -238,6 +238,10 @@ public class SettingsActivity extends AppCompatActivity {
         this.binding.setOnClickICloudLink(this::onClickICloudLink);
         this.binding.setOnClickExtraSources(() ->
                 startActivity(new Intent(this, ExtraSourcesSettingsActivity.class)));
+        this.binding.setOnClickSamsungFind(() ->
+                startActivity(new Intent(this, SamsungFindActivity.class)));
+        this.binding.setOnClickHomeAssistant(() ->
+                startActivity(new Intent(this, HomeAssistantActivity.class)));
 
         this.sayWhetherTheAccountIsLinked();
 

@@ -37,10 +37,10 @@ public final class BearingEstimator {
     public static final long WINDOW_MS = 45_000L;
 
     /** Sectors needed before any direction is given: 7 of 12, i.e. 210 degrees turned. */
-    static final int MIN_BINS = 7;
+    public static final int MIN_BINS = 7;
 
     /** Sectors needed for a direction called reliable: 10 of 12. */
-    static final int GOOD_BINS = 10;
+    public static final int GOOD_BINS = 10;
 
     /** Below this much difference between facing the tag and turning away, in dB, the body showed
      *  no shadow worth trusting - the signal is as strong everywhere, or noise dominates. */

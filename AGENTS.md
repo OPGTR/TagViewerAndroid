@@ -894,6 +894,22 @@ notification that does not arrive - nothing fails, nothing logs, and the switch 
 So add any new report source as a call to one of those two methods, or publish to the feed beside
 the insert. The feed is hot and process-wide; `OpenAirTagApplication` starts the one subscriber.
 
+
+### 26. A device with no Apple keys must never reach the Apple or Bluetooth Find My paths
+
+Three kinds of device carry no Apple keys: Google Find Hub trackers (`google_find_hub`), Samsung
+SmartThings Find devices (`samsung_find`), and whatever comes next. FindMy.py raises on an accessory
+type it does not know, so one of them handed to a fetch fails the fetch; handed to the Bluetooth
+matching, it fails quietly. Ask `ExternalAccessory.hasNoAppleKeys`, not `isGoogle`, wherever the
+question is "can Apple's paths take this?" - `isGoogle` was the only check before Samsung, and every
+site that used it had to be found by hand. Report routing lives in `ReportSources`, sounds in
+`RoutingSoundTrigger`.
+
+Home Assistant registers each tag **once**, through `mobile_app` (`HomeAssistantClient`), and keeps
+the webhook in `HomeAssistantSettings`. A registration per report would add a device to Home
+Assistant every time. Locations reach it through `NewReportFeed` (rule 25), so a new report source
+needs nothing extra to appear there.
+
 ---
 
 ## Building and testing

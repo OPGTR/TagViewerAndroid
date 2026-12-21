@@ -17,6 +17,7 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.core.graphics.ColorUtils;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import org.junit.Before;
@@ -30,8 +31,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import dev.wander.android.opentagviewer.FindNearbyActivity;
 import dev.wander.android.opentagviewer.R;
 import dev.wander.android.opentagviewer.ble.BearingEstimator;
-import dev.wander.android.opentagviewer.ui.find.DirectionView;
-import dev.wander.android.opentagviewer.ui.find.ProximityCircleView;
+import dev.wander.android.opentagviewer.ui.find.FindNearbyView;
 
 /**
  * Inflates and measures the new Find My-style layouts and the Find screen, light and dark, and
@@ -190,29 +190,29 @@ public class FindMyLayoutTest {
     }
 
     @Test
-    public void theFindScreenInflatesAndItsCircleKeepsItsTarget() {
+    public void theFindScreenInflatesWithEveryPartItLooksUp() {
         for (final Context context : List.of(this.light, this.dark)) {
             getInstrumentation().runOnMainSync(() -> {
                 final View screen = LayoutInflater.from(context)
                         .inflate(R.layout.activity_find_nearby, null);
-                // A real screen's height, not UNSPECIFIED: the circle takes the space left over
+                // A real screen's height, not UNSPECIFIED: the middle takes the space left over
                 // (height 0dp, weight 1), so with no height to share out it gets none.
                 screen.measure(
                         View.MeasureSpec.makeMeasureSpec(WIDTH_PX, View.MeasureSpec.EXACTLY),
                         View.MeasureSpec.makeMeasureSpec(SCREEN_HEIGHT_PX, View.MeasureSpec.EXACTLY));
                 screen.layout(0, 0, WIDTH_PX, SCREEN_HEIGHT_PX);
-                assertNotNull(screen.findViewById(R.id.find_back));
-                assertNotNull(screen.findViewById(R.id.find_title));
-                assertNotNull(screen.findViewById(R.id.find_level));
-                assertNotNull(screen.findViewById(R.id.find_trend));
-                final ProximityCircleView circle = screen.findViewById(R.id.find_circle);
-                assertTrue("the circle must have room to draw, got "
-                        + circle.getMeasuredHeight() + "px", circle.getMeasuredHeight() > 600);
+                for (final int id : new int[] {R.id.find_back, R.id.find_title, R.id.find_level,
+                        R.id.find_trend, R.id.find_direction, R.id.find_direction_words, R.id.find_root}) {
+                    assertNotNull(screen.findViewById(id));
+                }
+                final FindNearbyView nearby = screen.findViewById(R.id.find_nearby);
+                assertTrue("the dots and arrow must have room to draw, got "
+                        + nearby.getMeasuredHeight() + "px", nearby.getMeasuredHeight() > 600);
 
-                circle.setFraction(0.8f);
-                assertEquals(0.8f, circle.getTargetFraction(), 0f);
-                circle.setFraction(3f);
-                assertEquals("clamped", 1f, circle.getTargetFraction(), 0f);
+                nearby.setProximity(0.8f, true);
+                assertEquals(0.8f, nearby.getTargetFraction(), 0f);
+                nearby.setProximity(3f, true);
+                assertEquals("clamped", 1f, nearby.getTargetFraction(), 0f);
             });
         }
     }
@@ -229,8 +229,8 @@ public class FindMyLayoutTest {
         return estimator.estimate(t);
     }
 
-    private static boolean isArrow(final Bitmap bitmap, final float cx, final float cy,
-                                   final double screenDeg, final float distance) {
+    private static boolean isWhiteAt(final Bitmap bitmap, final float cx, final float cy,
+                                     final double screenDeg, final float distance) {
         final double rad = Math.toRadians(screenDeg);
         // Screen angle 0 is straight up; clockwise positive, as Canvas.rotate draws it.
         final int x = Math.round(cx + (float) Math.sin(rad) * distance);
@@ -239,61 +239,80 @@ public class FindMyLayoutTest {
         return Color.alpha(pixel) > 200 && Color.red(pixel) > 200 && Color.green(pixel) > 200;
     }
 
-    @Test
-    public void theFindScreenHasItsDirectionControls() {
-        for (final Context context : List.of(this.light, this.dark)) {
-            getInstrumentation().runOnMainSync(() -> {
-                final View screen = LayoutInflater.from(context)
-                        .inflate(R.layout.activity_find_nearby, null);
-                screen.measure(
-                        View.MeasureSpec.makeMeasureSpec(WIDTH_PX, View.MeasureSpec.EXACTLY),
-                        View.MeasureSpec.makeMeasureSpec(SCREEN_HEIGHT_PX, View.MeasureSpec.EXACTLY));
-                screen.layout(0, 0, WIDTH_PX, SCREEN_HEIGHT_PX);
-                final DirectionView arrow = screen.findViewById(R.id.find_direction_arrow);
-                assertTrue("the arrow must have room to draw, got " + arrow.getMeasuredHeight()
-                        + "px", arrow.getMeasuredHeight() > 600);
-                final TextView text = screen.findViewById(R.id.find_direction);
-                assertNotNull(text);
-                assertTrue(text.getMinHeight() > 0);
-            });
-        }
+    private FindNearbyView drawnAt(final int size) {
+        final FindNearbyView view = new FindNearbyView(this.light);
+        view.measure(View.MeasureSpec.makeMeasureSpec(size, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(size, View.MeasureSpec.EXACTLY));
+        view.layout(0, 0, size, size);
+        return view;
+    }
+
+    private static Bitmap render(final View view) {
+        final Bitmap bitmap = Bitmap.createBitmap(view.getWidth(), view.getHeight(), Bitmap.Config.ARGB_8888);
+        view.draw(new Canvas(bitmap));
+        return bitmap;
     }
 
     /**
-     * The arrow is drawn where the tag lies relative to where the person faces: tag at 100 degrees,
-     * person facing 40, so 60 degrees to the right on screen - and nothing at the opposite side.
+     * The arrow is drawn where the item lies relative to where the person faces: item at 100
+     * degrees, person facing 40, so 60 degrees to the right on screen - and not opposite, and not
+     * straight up as if the bearing were ignored.
      */
     @Test
-    public void theArrowPointsWhereTheTagIsRelativeToTheHeading() {
+    public void theArrowPointsWhereTheItemIsRelativeToTheHeading() {
         getInstrumentation().runOnMainSync(() -> {
-            final DirectionView arrow = new DirectionView(this.light);
             final int size = 1000;
-            arrow.measure(View.MeasureSpec.makeMeasureSpec(size, View.MeasureSpec.EXACTLY),
-                    View.MeasureSpec.makeMeasureSpec(size, View.MeasureSpec.EXACTLY));
-            arrow.layout(0, 0, size, size);
-
-            arrow.setHeading(40);
-            assertFalse("no arrow before a turn", arrow.isShowingArrow());
+            final FindNearbyView view = this.drawnAt(size);
+            view.setHeading(40);
+            assertFalse("no arrow before a turn", view.isShowingArrow());
 
             final BearingEstimator.Estimate estimate = turnedTowards(100);
             assertEquals(BearingEstimator.Quality.GOOD, estimate.quality);
-            arrow.setEstimate(estimate);
-            assertTrue(arrow.isShowingArrow());
-            assertEquals(60, arrow.getRelativeBearing(), 8);
+            view.setEstimate(estimate);
+            assertTrue(view.isShowingArrow());
+            assertFalse(view.isFacing());
+            assertEquals(60, view.getRelativeBearing(), 8);
 
-            final Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
-            arrow.draw(new Canvas(bitmap));
+            final Bitmap bitmap = render(view);
             final float c = size / 2f;
-            final float radius = c * 0.8f;
-            final double drawn = arrow.getRelativeBearing();
-            assertTrue("arrow head missing", isArrow(bitmap, c, c, drawn, radius * 0.45f));
-            assertFalse("arrow drawn backwards", isArrow(bitmap, c, c, drawn + 180, radius * 0.7f));
+            final float radius = c * 0.92f;
+            final double drawn = view.getRelativeBearing();
+            assertTrue("arrow head missing", isWhiteAt(bitmap, c, c, drawn, radius * 0.4f));
+            assertFalse("arrow drawn backwards", isWhiteAt(bitmap, c, c, drawn + 180, radius * 0.8f));
             assertFalse("arrow drawn at the heading, ignoring the bearing",
-                    isArrow(bitmap, c, c, 0, radius * 0.45f));
+                    isWhiteAt(bitmap, c, c, 0, radius * 0.45f));
 
-            arrow.clear();
-            assertFalse(arrow.isShowingArrow());
+            view.setHeading(100);
+            assertTrue("turned to face it", view.isFacing());
+            view.clear();
+            assertFalse(view.isShowingArrow());
         });
+    }
+
+    /** Very close and no direction: the solid "it is here" circle, as Apple draws it. */
+    @Test
+    public void veryCloseWithNoDirectionShowsTheHereCircle() {
+        getInstrumentation().runOnMainSync(() -> {
+            final FindNearbyView view = this.drawnAt(600);
+            view.setProximity(0.95f, true);
+            assertTrue(view.isShowingHere());
+            final Bitmap bitmap = render(view);
+            final int centre = bitmap.getPixel(300, 300);
+            assertEquals(255, Color.red(centre));
+            assertEquals(255, Color.alpha(centre));
+
+            view.setProximity(0.95f, false);
+            assertFalse("no signal, nothing is here", view.isShowingHere());
+            view.setProximity(0.3f, true);
+            assertFalse(view.isShowingHere());
+        });
+    }
+
+    /** White text on the facing green has to stay readable at the size the instructions use. */
+    @Test
+    public void textOnTheFacingGreenIsReadable() {
+        final double ratio = ColorUtils.calculateContrast(Color.WHITE, FindNearbyView.FACING_GREEN);
+        assertTrue("contrast " + ratio, ratio >= 4.5);
     }
 
     @Test
@@ -306,7 +325,7 @@ public class FindMyLayoutTest {
         for (int h = 0; h < 120; h += 20) {
             half.add(h, -70, 0);
         }
-        assertEquals(R.string.find_direction_keep_turning,
+        assertEquals(R.string.find_direction_progress,
                 FindNearbyActivity.directionMessage(half.estimate(0)));
 
         final BearingEstimator flat = new BearingEstimator();
