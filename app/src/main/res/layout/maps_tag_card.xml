@@ -71,9 +71,12 @@
                     android:layout_weight="1"
                     android:orientation="vertical">
 
+                    <!-- Not baseline aligned: lining the name up with the pill's text makes the row
+                         a pixel taller than one without a pill. -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:baselineAligned="false"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
