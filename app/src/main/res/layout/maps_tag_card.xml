@@ -183,12 +183,15 @@
                             android:visibility="gone"
                             tools:visibility="visible" />
 
+                        <!-- The signal dots come from another font, a pixel taller; without
+                             fallbackLineSpacing off, the card grew each time a tag came near. -->
                         <TextView
                             android:id="@+id/device_last_update"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:ellipsize="end"
+                            android:fallbackLineSpacing="false"
                             android:fontFamily="@font/nunito_medium"
                             android:maxLines="1"
                             android:textColor="?attr/colorOnSurfaceVariant"
