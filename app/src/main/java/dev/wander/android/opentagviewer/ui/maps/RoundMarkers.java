@@ -84,6 +84,8 @@ public final class RoundMarkers {
             paint.setColor(fill);
             canvas.drawCircle(middle, middle, radius - 2.6f * dp, paint);
         } else {
+            // Opaque first: a paint's own alpha, here the shadow's, fades its shader as well
+            paint.setColor(0xFFFFFFFF);
             paint.setShader(new LinearGradient(0, 0, size, size,
                     ContextCompat.getColor(context, R.color.glass_solid_top),
                     ContextCompat.getColor(context, R.color.glass_solid_bottom), Shader.TileMode.CLAMP));

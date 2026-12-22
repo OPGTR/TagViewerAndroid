@@ -269,11 +269,15 @@ public class OnboardingStepsTest {
                 // Halfway between the top of the scroll area and the icon: nothing drawn there.
                 final int x = 10;
                 final int y = (stepAt[1] + iconAt[1]) / 2 - rootAt[1];
-                final int heading = a.findViewById(R.id.onboarding_heading).getTop() - 4;
 
-                assertEquals("the empty middle is a different colour from the top of the screen:"
-                                + " a focus highlight is drawn over it",
-                        Integer.toHexString(drawn.getPixel(x, Math.max(1, heading))),
+                // Against the background alone, at the same height: it is a gradient, so two
+                // places on it differ without anything being drawn over either.
+                final Bitmap bare = Bitmap.createBitmap(
+                        root.getWidth(), root.getHeight(), Bitmap.Config.ARGB_8888);
+                a.getWindow().getDecorView().getBackground().draw(new Canvas(bare));
+                assertEquals("the empty middle is not the plain background: a focus highlight is"
+                                + " drawn over it",
+                        Integer.toHexString(bare.getPixel(x, y)),
                         Integer.toHexString(drawn.getPixel(x, y)));
             });
         } finally {

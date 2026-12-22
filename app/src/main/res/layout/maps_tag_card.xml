@@ -117,7 +117,7 @@
                             android:layout_marginStart="8dp"
                             android:background="@drawable/battery_pill"
                             android:gravity="center_vertical"
-                            android:minHeight="28dp"
+                            android:minHeight="26dp"
                             android:orientation="horizontal"
                             android:paddingStart="8dp"
                             android:paddingEnd="10dp"
@@ -326,7 +326,7 @@
                         android:visibility="gone"
                         app:hideAnimationBehavior="inward"
                         app:showAnimationBehavior="inward"
-                        app:trackColor="@android:color/transparent"
+                        app:trackColor="@color/glass_tile_stroke"
                         app:trackCornerRadius="2dp" />
 
                     <ImageView
@@ -360,7 +360,7 @@
                         android:visibility="gone"
                         app:hideAnimationBehavior="inward"
                         app:showAnimationBehavior="inward"
-                        app:trackColor="@android:color/transparent"
+                        app:trackColor="@color/glass_tile_stroke"
                         app:trackCornerRadius="2dp" />
 
                     <ImageView
@@ -394,7 +394,7 @@
                         android:visibility="gone"
                         app:hideAnimationBehavior="inward"
                         app:showAnimationBehavior="inward"
-                        app:trackColor="@android:color/transparent"
+                        app:trackColor="@color/glass_tile_stroke"
                         app:trackCornerRadius="2dp" />
 
                     <ImageView
@@ -428,7 +428,7 @@
                         android:visibility="gone"
                         app:hideAnimationBehavior="inward"
                         app:showAnimationBehavior="inward"
-                        app:trackColor="@android:color/transparent"
+                        app:trackColor="@color/glass_tile_stroke"
                         app:trackCornerRadius="2dp" />
 
                     <ImageView
