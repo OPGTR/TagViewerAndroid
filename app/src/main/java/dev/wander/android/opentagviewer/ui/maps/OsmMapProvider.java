@@ -1,6 +1,12 @@
 package dev.wander.android.opentagviewer.ui.maps;
 
+import static android.content.res.Configuration.UI_MODE_NIGHT_MASK;
+import static android.content.res.Configuration.UI_MODE_NIGHT_YES;
+
 import android.app.Activity;
+import org.osmdroid.views.overlay.Polygon;
+import android.graphics.Paint;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.DashPathEffect;
 import android.graphics.drawable.BitmapDrawable;
@@ -44,13 +50,10 @@ import org.osmdroid.views.CustomZoomButtonsController;
  * China's GCJ02 offset grid; OSM's are not offset at all, so a point handed to this class is a
  * point drawn on the map, unchanged.
  *
- * <p><b>Always Mapnik, light, regardless of theme.</b> CartoDB's Dark Matter basemap was tried
- * here first as a real dark style, but it now demands an API key on the free tier it was chosen
- * to avoid needing in the first place - defeating the reason to reach for OSM at all. A
- * ColorMatrix filter over Mapnik is the usual workaround for a dark OSM map and was considered,
- * but was dropped in favour of staying with the plain tiles rather than shipping an
- * approximation of a dark map. {@link #setMapStyle} therefore accepts every {@link MapStyle}
- * value but always shows the same tiles.
+ * <p><b>Always Mapnik's tiles, recoloured here for the dark map.</b> CartoDB's Dark Matter basemap
+ * was tried first as a real dark style, but it now demands an API key, which is what this provider
+ * exists to avoid. A ColorMatrix filter is the usual workaround and draws roads darker than the
+ * land; {@link DarkOsmTiles} recolours each tile through a curve instead.
  */
 public class OsmMapProvider implements IMapProvider {
     private static final String TAG = OsmMapProvider.class.getSimpleName();
@@ -138,15 +141,72 @@ public class OsmMapProvider implements IMapProvider {
 
     @Override
     public void setMapStyle(MapStyle mapStyle) {
-        // Every value is accepted - see the class doc for why this never switches tile source.
         this.currentMapStyle = mapStyle == null ? MapStyle.FOLLOW_SYSTEM : mapStyle;
         if (this.mapView == null) return;
 
-        this.mapView.setTileSource(TileSourceFactory.MAPNIK);
+        final boolean dark = this.shouldBeDark();
+        // Only on a change: setting a source empties the tile cache, and this runs on every resume
+        if (this.shownDark == null || this.shownDark != dark) {
+            this.shownDark = dark;
+            this.mapView.setTileSource(dark ? new DarkOsmTiles() : TileSourceFactory.MAPNIK);
+            // What shows while a tile loads
+            this.mapView.getOverlayManager().getTilesOverlay().setLoadingBackgroundColor(
+                    dark ? LOADING_DARK : LOADING_LIGHT);
+            this.mapView.getOverlayManager().getTilesOverlay().setLoadingLineColor(
+                    dark ? LOADING_DARK : LOADING_LIGHT);
+        }
         if (this.copyrightOverlay != null) {
             this.copyrightOverlay.setCopyrightNotice("© OpenStreetMap contributors");
+            this.copyrightOverlay.setTextColor(dark ? 0x99FFFFFF : 0x99000000);
+            this.copyrightOverlay.setAlignRight(false);
         }
         this.mapView.invalidate();
+    }
+
+    private static final int LOADING_DARK = 0xFF15161B;
+    private static final int LOADING_LIGHT = 0xFFF2EFE9;
+
+    /** Which tiles are up, or null before the first. */
+    private Boolean shownDark;
+
+    private boolean shouldBeDark() {
+        if (this.currentMapStyle != MapStyle.FOLLOW_SYSTEM) {
+            return this.currentMapStyle == MapStyle.DARK;
+        }
+        return (this.activity.getResources().getConfiguration().uiMode
+                & UI_MODE_NIGHT_MASK) == UI_MODE_NIGHT_YES;
+    }
+
+    private Polygon accuracyCircle;
+
+    @Override
+    public void showAccuracyCircle(final double latitude, final double longitude,
+                                   final double radiusMetres, final int fill, final int stroke) {
+        if (this.mapView == null) return;
+        if (this.accuracyCircle != null) {
+            this.mapView.getOverlays().remove(this.accuracyCircle);
+            this.accuracyCircle = null;
+        }
+        if (radiusMetres > 0) {
+            final Polygon circle = new Polygon();
+            circle.setPoints(Polygon.pointsAsCircle(new GeoPoint(latitude, longitude), radiusMetres));
+            circle.getFillPaint().setColor(fill);
+            circle.getOutlinePaint().setColor(stroke);
+            circle.getOutlinePaint().setStrokeWidth(
+                    this.activity.getResources().getDisplayMetrics().density);
+            circle.setInfoWindow(null);
+            // Not a button: a tap on it belongs to the map underneath
+            circle.setOnClickListener((polygon, view, position) -> false);
+            this.accuracyCircle = circle;
+            // Under everything but the tap catcher, which was put at the bottom
+            this.mapView.getOverlays().add(1, circle);
+        }
+        this.mapView.invalidate();
+    }
+
+    @Override
+    public View getBackdropView() {
+        return this.mapView;
     }
 
     @Override
@@ -158,7 +218,7 @@ public class OsmMapProvider implements IMapProvider {
 
         Marker osmMarker = new Marker(this.mapView);
         osmMarker.setPosition(new GeoPoint(marker.getLatitude(), marker.getLongitude()));
-        osmMarker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
+        osmMarker.setAnchor(Marker.ANCHOR_CENTER, marker.getAnchorY());
         if (marker.getTitle() != null) {
             osmMarker.setTitle(marker.getTitle());
         }
@@ -258,6 +318,8 @@ public class OsmMapProvider implements IMapProvider {
         if (polyline.isDotted()) {
             float[] pattern = polyline.getPattern() != null ? polyline.getPattern() : new float[]{10f, 10f};
             osmPolyline.getOutlinePaint().setPathEffect(new DashPathEffect(pattern, 0));
+            // With a dash of nearly nothing, a round cap is what makes a dot of it
+            osmPolyline.getOutlinePaint().setStrokeCap(Paint.Cap.ROUND);
         }
         // Not implemented: `geodesic` draws a great-circle path rather than a straight one
         // between points. osmdroid's Polyline does not do this itself, and the segments this
@@ -265,7 +327,10 @@ public class OsmMapProvider implements IMapProvider {
         // are visually identical - so this is a documented gap rather than a silent one.
 
         this.polylines.put(polyline.getId(), osmPolyline);
+        osmPolyline.setInfoWindow(null);
         this.mapView.getOverlays().add(osmPolyline);
+        // Pins stay above the lines that lead to them
+        this.reorderMarkersByZIndex();
         this.mapView.invalidate();
 
         return polyline.getId();
@@ -379,6 +444,12 @@ public class OsmMapProvider implements IMapProvider {
             if (this.myLocationOverlay == null) {
                 this.myLocationOverlay = new MyLocationNewOverlay(
                         new GpsMyLocationProvider(this.activity), this.mapView);
+                // A dot rather than osmdroid's walking figure, and the same dot while moving
+                final Bitmap dot = RoundMarkers.myLocation(this.activity.getResources());
+                this.myLocationOverlay.setPersonIcon(dot);
+                this.myLocationOverlay.setPersonAnchor(.5f, .5f);
+                this.myLocationOverlay.setDirectionIcon(dot);
+                this.myLocationOverlay.setDirectionAnchor(.5f, .5f);
             }
             this.myLocationOverlay.enableMyLocation();
             if (!this.mapView.getOverlays().contains(this.myLocationOverlay)) {

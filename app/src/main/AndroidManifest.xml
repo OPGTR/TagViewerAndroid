@@ -82,6 +82,9 @@
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="geo" />
         </intent>
+        <!-- The two the card's "Open with" names, so it can tell whether they are installed. -->
+        <package android:name="com.google.android.apps.maps" />
+        <package android:name="com.waze" />
     </queries>
 
     <application

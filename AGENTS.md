@@ -977,6 +977,27 @@ shown as "5 %" that claimed a precision nobody measured. `BatteryReading.ofSamsu
 and drops the number unless Samsung sent digits. A reading with the same time replaces the stored
 one, so a corrected reading is not refused for being "no newer".
 
+### 30. The glass look has four ways to break without anything failing
+
+- **A translucent drawable cannot be tinted.** `layout_rounded` and `glass_tile` are a few percent
+  opaque; `backgroundTint` keeps that alpha, so a tinted card is an invisible one. Cards on a screen
+  use `layout_rounded` untinted, anything in a window of its own or over the map uses `panel_solid`
+  (menus, the emoji picker, the fetch banner), errors use `panel_error`, loading uses `skeleton`.
+- **No elevation on a glass panel.** Android draws the shadow behind the view, and it shows through.
+- **Theme items go in `values/themes.xml` and `values-night/themes.xml`.** The night theme redeclares
+  everything; an item in one file only is the platform default in the other.
+- **An inverted map is not a dark map.** On OpenStreetMap's tiles roads are white and land is nearly
+  white, so inversion draws roads darker than land. `DarkTileColours` bends the curve instead, and
+  `DarkTileColoursTest` holds it to carto's real colours.
+
+`GlassBackdrop` can only read a map that draws into a view's canvas, which is OpenStreetMap's. Google's
+and AMap's draw on a surface of their own, so `getBackdropView` returns null there and the panels are
+nearly opaque: that is the design, not a fault. Wallpaper colours are off by default now and were
+turned off once on upgrade (`setupSystemColors`), because they replace the palette all of this uses.
+
+Card text is tight at 360-400dp, and a Galaxy S25 Ultra is 384dp wide out of the box. `card_button` in
+`values/dimens.xml` is smaller below 400dp for that; check any change to that row at 384dp in French.
+
 ---
 
 ## Building and testing

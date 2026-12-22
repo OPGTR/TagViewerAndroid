@@ -2,9 +2,11 @@ package dev.wander.android.opentagviewer.ui.findmy;
 
 import androidx.annotation.Nullable;
 
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 import dev.wander.android.opentagviewer.ble.FindMyAdvertisement;
 import lombok.AccessLevel;
@@ -98,6 +100,31 @@ public final class FindMyList {
                     .build());
         }
         return Collections.unmodifiableList(rows);
+    }
+
+    /**
+     * The rows whose name or address contains every word typed, ignoring case and accents: "cle"
+     * finds "Clé". All of them when nothing is typed.
+     */
+    public static List<Row> matching(final List<Row> rows, @Nullable final String typed) {
+        final String[] words = plain(typed).trim().split("\\s+");
+        final List<Row> found = new ArrayList<>();
+        for (final Row row : rows) {
+            final String text = plain(row.getName()) + " " + plain(row.getAddress());
+            boolean all = true;
+            for (final String word : words) {
+                all &= text.contains(word);
+            }
+            if (all) {
+                found.add(row);
+            }
+        }
+        return found;
+    }
+
+    private static String plain(@Nullable final String text) {
+        return text == null ? "" : Normalizer.normalize(text, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}+", "").toLowerCase(Locale.ROOT);
     }
 
     /** Great-circle distance, haversine. Accurate to well under a metre at the scales shown. */

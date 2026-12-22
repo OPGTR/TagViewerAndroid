@@ -189,6 +189,21 @@ public class FindMyLayoutTest {
                 ((TextView) devices.findViewById(R.id.findmy_sheet_empty)).getText().toString());
     }
 
+    /** The search field belongs to the search sheet alone, and an empty result says it found none. */
+    @Test
+    public void onlyTheSearchSheetHasASearchField() {
+        for (final FindMyListSheet.Kind kind : new FindMyListSheet.Kind[]{
+                FindMyListSheet.Kind.ITEMS, FindMyListSheet.Kind.DEVICES, FindMyListSheet.Kind.SEARCH}) {
+            final View sheet = this.inflateSheet(this.dark, List.of(), kind, new ArrayList<>());
+            assertEquals(kind.toString(), kind == FindMyListSheet.Kind.SEARCH ? View.VISIBLE : View.GONE,
+                    sheet.findViewById(R.id.findmy_sheet_search_field).getVisibility());
+        }
+        final View search = this.inflateSheet(this.dark, List.of(),
+                FindMyListSheet.Kind.SEARCH, new ArrayList<>());
+        assertEquals(this.dark.getString(R.string.map_search_nothing),
+                ((TextView) search.findViewById(R.id.findmy_sheet_empty)).getText().toString());
+    }
+
     @Test
     public void theMePanelsButtonsDoWhatTheySay() {
         final List<String> done = new ArrayList<>();

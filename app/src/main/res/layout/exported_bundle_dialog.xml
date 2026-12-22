@@ -38,7 +38,6 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:background="@drawable/layout_rounded"
-        android:backgroundTint="?attr/colorSurfaceContainerHigh"
         android:contentDescription="@string/exported_tags_title"
         android:cursorVisible="false"
         android:focusable="true"

@@ -5,28 +5,31 @@
     android:id="@+id/findmy_row"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?attr/selectableItemBackground"
+    android:layout_marginStart="16dp"
+    android:layout_marginEnd="16dp"
+    android:layout_marginBottom="8dp"
+    android:background="@drawable/glass_tile_clickable"
     android:clickable="true"
     android:focusable="true"
     android:gravity="center_vertical"
     android:minHeight="72dp"
     android:orientation="horizontal"
-    android:paddingStart="20dp"
+    android:paddingStart="13dp"
     android:paddingTop="10dp"
-    android:paddingEnd="20dp"
+    android:paddingEnd="15dp"
     android:paddingBottom="10dp">
 
     <FrameLayout
         android:layout_width="48dp"
         android:layout_height="48dp"
-        android:background="@drawable/findmy_row_icon_background">
+        android:background="@drawable/tag_icon_ring">
 
         <TextView
             android:id="@+id/findmy_row_emoji"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:gravity="center"
-            android:textSize="24sp"
+            android:textSize="22sp"
             android:visibility="gone"
             tools:text="🎒"
             tools:visibility="visible" />
@@ -62,7 +65,7 @@
                 android:fontFamily="@font/nunito_bold"
                 android:maxLines="1"
                 android:textColor="?attr/colorOnSurface"
-                android:textSize="17sp"
+                android:textSize="16sp"
                 tools:text="Sac à dos de Thibaut" />
 
         </LinearLayout>
@@ -75,7 +78,7 @@
             android:fontFamily="@font/nunito_medium"
             android:maxLines="2"
             android:textColor="?attr/colorOnSurfaceVariant"
-            android:textSize="14sp"
+            android:textSize="13sp"
             tools:text="Rue du Galz · Il y a 5 minutes" />
     </LinearLayout>
 

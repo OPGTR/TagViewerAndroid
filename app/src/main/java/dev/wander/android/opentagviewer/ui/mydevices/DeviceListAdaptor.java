@@ -6,7 +6,6 @@ import static android.view.View.VISIBLE;
 import android.content.Context;
 import android.content.res.Resources;
 import android.text.format.DateUtils;
-import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
@@ -48,15 +47,6 @@ public class DeviceListAdaptor extends RecyclerView.Adapter<DeviceListAdaptor.Vi
 
     /** Told how many rows are selected, so the contextual bar can say so. */
     private final Consumer<Integer> onSelectionChangedCallback;
-
-    /**
-     * The theme's own row background, resolved once.
-     *
-     * <p>Looked up rather than hard-coded because {@code ?attr/selectableItemBackground} cannot
-     * be passed to {@code setBackgroundResource}, and re-resolving it per bind would mean a
-     * theme lookup for every row on every scroll.
-     */
-    private final int selectableItemBackground;
 
     /**
      * Which rows are selected, by beacon id.
@@ -127,11 +117,6 @@ public class DeviceListAdaptor extends RecyclerView.Adapter<DeviceListAdaptor.Vi
         this.onDeviceClickCallback = onDeviceClickCallback;
         this.onDeviceLongClickCallback = onDeviceLongClickCallback;
         this.onSelectionChangedCallback = onSelectionChangedCallback;
-
-        TypedValue background = new TypedValue();
-        context.getTheme().resolveAttribute(
-                android.R.attr.selectableItemBackground, background, true);
-        this.selectableItemBackground = background.resourceId;
     }
 
     // Create new views (invoked by the layout manager)
@@ -209,12 +194,11 @@ public class DeviceListAdaptor extends RecyclerView.Adapter<DeviceListAdaptor.Vi
                 this.selectionMode && isSelected ? VISIBLE : GONE);
 
         // Tinted only while selected. Setting a colour unconditionally would replace the
-        // ripple that ?attr/selectableItemBackground provides, so the row would stop
-        // responding to touch the way every other row in the app does.
+        // ripple in glass_tile_clickable, so the row would stop responding to touch.
         viewHolder.getContainer().setBackgroundResource(
                 this.selectionMode && isSelected
                         ? R.drawable.device_list_item_selected
-                        : this.selectableItemBackground);
+                        : R.drawable.glass_tile_clickable);
 
         viewHolder.getContainer().setOnClickListener(v -> {
             if (this.selectionMode) {

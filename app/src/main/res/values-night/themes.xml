@@ -3,14 +3,14 @@
     <style name="Theme.OpenTagViewer" parent="Theme.Material3.DynamicColors.DayNight.NoActionBar">
         <!-- Primary brand color. -->
 <!--        <item name="colorPrimary">@color/blue_200</item>-->
-        <item name="colorPrimaryVariant">@color/blue_700</item>
+        <item name="colorPrimaryVariant">@color/md_theme_primary</item>
 <!--        <item name="colorOnPrimary">@color/black</item>-->
         <!-- Secondary brand color. -->
-<!--        <item name="colorSecondary">@color/light_blue_200</item>-->
-        <item name="colorSecondaryVariant">@color/light_blue_200</item>
+<!--        <item name="colorSecondary">@color/md_theme_secondary</item>-->
+        <item name="colorSecondaryVariant">@color/md_theme_secondary</item>
 <!--        <item name="colorOnSecondary">@color/black</item>-->
         <!-- Status bar color. -->
-        <item name="android:statusBarColor">?attr/colorPrimary</item>
+        <item name="android:statusBarColor">@color/screen_top</item>
         <!-- Customize your theme here. -->
 
         <!--
@@ -26,6 +26,12 @@
         <item name="android:buttonStyle">@style/Theme.OpenTagViewer.Button</item>
 
 
+
+        <!-- In both files, for the reason popupMenuStyle above gives. -->
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.OpenTagViewer.BottomSheetDialog</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.OpenTagViewer.AlertDialog</item>
+        <item name="android:windowBackground">@drawable/screen_background</item>
+        <item name="materialButtonStyle">@style/FilledButton</item>
 
         <item name="colorPrimary">@color/md_theme_primary</item>
         <item name="colorOnPrimary">@color/md_theme_onPrimary</item>
@@ -79,6 +85,6 @@
         <item name="android:windowTranslucentStatus">true</item>
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
-        <item name="android:navigationBarColor">@color/md_theme_background</item>
+        <item name="android:navigationBarColor">@color/screen_bottom</item>
     </style>
 </resources>

@@ -133,6 +133,11 @@ public final class BeaconIcon {
         view.setImageTintList(tintFor(view.getContext(), icon));
     }
 
+    /** Whether this icon is one flat shape that takes the colour of where it is drawn. */
+    public static boolean isFlat(@DrawableRes final int icon) {
+        return icon != R.drawable.findmy_accessory;
+    }
+
     /** The same, for the one surface that shows this on a button rather than an image. */
     public static void applyTo(final MaterialButton button, final BeaconInformation beacon) {
         final int icon = forBeacon(beacon);

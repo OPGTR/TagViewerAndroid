@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The main button of a screen. The "fixed" roles are the same orange in light and dark, and follow
+     the wallpaper when somebody has chosen system colours. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:alpha="0.12" android:color="?attr/colorOnSurface" android:state_enabled="false" />
+    <item android:color="?attr/colorPrimaryFixedDim" />
+</selector>

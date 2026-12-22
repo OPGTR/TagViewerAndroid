@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What stands in for text that is still loading. See ui/widget/SkeletonView. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="?attr/colorOutlineVariant" />
+    <corners android:radius="20dp" />
+</shape>

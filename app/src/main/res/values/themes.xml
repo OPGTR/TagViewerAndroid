@@ -3,14 +3,14 @@
     <style name="Theme.OpenTagViewer" parent="Theme.Material3.DynamicColors.DayNight.NoActionBar">
         <!-- Primary brand color. -->
 <!--        <item name="colorPrimary">@color/blue_200</item>-->
-        <item name="colorPrimaryVariant">@color/blue_500</item>
+        <item name="colorPrimaryVariant">@color/md_theme_primary</item>
 <!--        <item name="colorOnPrimary">@color/off_white</item>-->
         <!-- Secondary brand color. -->
-<!--        <item name="colorSecondary">@color/light_blue_200</item>-->
-        <item name="colorSecondaryVariant">@color/light_blue_700</item>
+<!--        <item name="colorSecondary">@color/md_theme_secondary</item>-->
+        <item name="colorSecondaryVariant">@color/md_theme_secondary</item>
 <!--        <item name="colorOnSecondary">@color/black</item>-->
         <!-- Status bar color. -->
-        <item name="android:statusBarColor">?attr/colorPrimary</item>
+        <item name="android:statusBarColor">@color/screen_top</item>
         <!-- Customize your theme here. -->
 
         <item name="android:popupMenuStyle">@style/PopupMenu</item>
@@ -23,6 +23,11 @@
 
 
         <!-- Testing -->
+
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.OpenTagViewer.BottomSheetDialog</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.OpenTagViewer.AlertDialog</item>
+        <item name="android:windowBackground">@drawable/screen_background</item>
+        <item name="materialButtonStyle">@style/FilledButton</item>
 
         <item name="colorPrimary">@color/md_theme_primary</item>
         <item name="colorOnPrimary">@color/md_theme_onPrimary</item>
@@ -72,8 +77,30 @@
         <item name="colorSurfaceContainerHighest">@color/md_theme_surfaceContainerHighest</item>
     </style>
 
+    <!-- Sheets and dialogs in the same glass as the panels over the map. -->
+    <style name="ThemeOverlay.OpenTagViewer.BottomSheetDialog" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/OpenTagViewer.BottomSheet</item>
+        <item name="android:fontFamily">@font/nunito_regular</item>
+    </style>
+
+    <style name="OpenTagViewer.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="android:background">@drawable/glass_sheet</item>
+        <item name="backgroundTint">@null</item>
+        <item name="shapeAppearance">@null</item>
+        <item name="android:elevation">0dp</item>
+    </style>
+
+    <style name="ThemeOverlay.OpenTagViewer.AlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="alertDialogStyle">@style/OpenTagViewer.AlertDialog</item>
+        <item name="colorSurfaceContainerHigh">?attr/colorSurfaceContainer</item>
+    </style>
+
+    <style name="OpenTagViewer.AlertDialog" parent="MaterialAlertDialog.Material3">
+        <item name="shapeAppearance">@style/ShapeAppearance.Material3.Corner.ExtraLarge</item>
+    </style>
+
     <style name="PopupMenu" parent="@android:style/Widget.PopupMenu">
-        <item name="android:popupBackground">@drawable/layout_rounded</item>
+        <item name="android:popupBackground">@drawable/panel_solid</item>
         <item name="android:popupElevation">16dp</item>
     </style>
 
@@ -98,11 +125,11 @@
         <item name="android:windowTranslucentStatus">true</item>
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
-        <item name="android:navigationBarColor">@color/md_theme_background</item>
+        <item name="android:navigationBarColor">@color/screen_bottom</item>
     </style>
 
     <style name="Theme.OpenTagViewer.Button">
-        <item name="android:background">@color/blue_500</item>
+        <item name="android:background">@color/md_theme_primary</item>
         <item name="android:elevation">0dp</item>
     </style>
 
@@ -122,48 +149,144 @@
     </style>
 
     <!--
-        A section heading in Settings. Starts at 72dp, where the rows' titles start (22dp padding,
-        a 28dp icon, 22dp gap), so it reads as naming the rows under it. Theme attributes only,
-        so it follows dark mode and wallpaper colours with no night variant.
+        A section heading in Settings. Starts at 38dp, where the icons of the rows in the card
+        under it start (16dp margin, 22dp padding), so it reads as naming that card. Theme
+        attributes only, so it follows dark mode and wallpaper colours with no night variant.
     -->
     <style name="SettingsSectionHeading">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginStart">72dp</item>
+        <item name="android:layout_marginStart">38dp</item>
         <item name="android:layout_marginEnd">22dp</item>
-        <item name="android:paddingTop">8dp</item>
-        <item name="android:paddingBottom">4dp</item>
+        <item name="android:paddingTop">18dp</item>
+        <item name="android:paddingBottom">8dp</item>
         <item name="android:fontFamily">@font/nunito_semi_bold</item>
         <item name="android:textSize">14sp</item>
         <item name="android:textColor">?attr/colorPrimary</item>
         <item name="android:accessibilityHeading">true</item>
     </style>
+
+    <!-- Rows that belong together, in one card. Clipped to it, so a pressed row keeps its corners. -->
+    <style name="RowGroup">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">16dp</item>
+        <item name="android:layout_marginEnd">16dp</item>
+        <item name="android:background">@drawable/layout_rounded</item>
+        <item name="android:clipToOutline">true</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingTop">4dp</item>
+        <item name="android:paddingBottom">4dp</item>
+    </style>
+
+    <!-- The filled button: orange in both modes, as on the tag card. -->
+    <style name="FilledButton" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/button_fill</item>
+        <item name="android:textColor">@color/button_text</item>
+        <item name="iconTint">@color/button_text</item>
+        <item name="android:fontFamily">@font/nunito_bold</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <!-- A row of a RowGroup that is a button: icon, then what it opens. -->
+    <style name="RowButton" parent="Widget.Material3.Button.TextButton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:paddingEnd">20dp</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:fontFamily">@font/nunito_semi_bold</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="iconGravity">start</item>
+        <item name="iconPadding">18dp</item>
+        <item name="iconSize">22dp</item>
+        <item name="iconTint">?attr/colorPrimary</item>
+        <item name="cornerRadius">0dp</item>
+    </style>
+
     <!-- The Find My-style tab bar - see layout/findmy_tab_bar.xml. -->
     <style name="FindMyTab">
         <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_height">match_parent</item>
         <item name="android:layout_weight">1</item>
         <item name="android:orientation">vertical</item>
-        <item name="android:gravity">center_horizontal</item>
-        <item name="android:paddingTop">6dp</item>
-        <item name="android:paddingBottom">6dp</item>
+        <item name="android:gravity">center</item>
         <item name="android:clickable">true</item>
         <item name="android:focusable">true</item>
         <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
     </style>
 
     <style name="FindMyTabIcon">
-        <item name="android:layout_width">26dp</item>
-        <item name="android:layout_height">26dp</item>
-        <item name="android:tint">?attr/colorPrimary</item>
+        <item name="android:layout_width">23dp</item>
+        <item name="android:layout_height">23dp</item>
+        <item name="android:tint">?attr/colorOnSurface</item>
     </style>
 
     <style name="FindMyTabLabel">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">2dp</item>
-        <item name="android:fontFamily">@font/nunito_bold</item>
-        <item name="android:textSize">12sp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:fontFamily">@font/nunito_semi_bold</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <!-- The tag card - see layout/maps_tag_card.xml. -->
+    <style name="CardTile">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:background">@drawable/glass_tile</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingTop">9dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:paddingBottom">9dp</item>
+    </style>
+
+    <style name="CardTileLabel">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:fontFamily">@font/nunito_semi_bold</item>
+        <item name="android:letterSpacing">0.1</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+        <item name="android:textSize">10sp</item>
+    </style>
+
+    <style name="CardTileValue">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">1dp</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:fontFamily">@font/nunito_medium</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:text">–</item>
         <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="android:textSize">19sp</item>
+    </style>
+
+    <style name="CardSegment">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">36dp</item>
+        <item name="android:minWidth">64dp</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:background">@drawable/segment</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:fontFamily">@font/nunito_semi_bold</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="android:textSize">13sp</item>
     </style>
 </resources>

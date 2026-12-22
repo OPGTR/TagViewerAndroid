@@ -91,4 +91,18 @@ public class FindMyListTest {
         assertEquals(42.0, FindMyList.DistanceText.of(41_700).getKm(), 0);
         assertEquals(0, FindMyList.DistanceText.of(41_700).getKmDecimals());
     }
+
+    @Test
+    public void searchingIgnoresCaseAndAccentsAndLooksAtTheAddress() {
+        final List<FindMyList.Row> rows = List.of(
+                FindMyList.Row.builder().beaconId("a").name("Clé").address("Rue du Galz").build(),
+                FindMyList.Row.builder().beaconId("b").name("Portefeuille").build());
+
+        assertEquals(rows, FindMyList.matching(rows, null));
+        assertEquals(rows, FindMyList.matching(rows, "  "));
+        assertEquals(rows.subList(0, 1), FindMyList.matching(rows, "cle"));
+        assertEquals("every word, in any order", rows.subList(0, 1), FindMyList.matching(rows, "GALZ clé"));
+        assertEquals(rows.subList(1, 2), FindMyList.matching(rows, "feuil"));
+        assertEquals(List.of(), FindMyList.matching(rows, "clé feuil"));
+    }
 }

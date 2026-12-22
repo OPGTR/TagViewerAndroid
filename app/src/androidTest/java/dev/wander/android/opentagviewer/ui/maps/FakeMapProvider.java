@@ -214,6 +214,22 @@ public class FakeMapProvider implements IMapProvider {
         this.redraw();
     }
 
+    /** The circle around the selected tag: latitude, longitude, radius in metres, fill. */
+    private double[] accuracyCircle;
+
+    @Override
+    public void showAccuracyCircle(final double latitude, final double longitude,
+                                   final double radiusMetres, final int fill, final int stroke) {
+        this.accuracyCircle = radiusMetres > 0
+                ? new double[]{latitude, longitude, radiusMetres, fill} : null;
+        this.redraw();
+    }
+
+    /** What was last asked for, or null when none is shown. */
+    public double[] accuracyCircle() {
+        return this.accuracyCircle == null ? null : this.accuracyCircle.clone();
+    }
+
     @Override
     public void clearPolylines() {
         this.polylines.clear();
@@ -310,6 +326,12 @@ public class FakeMapProvider implements IMapProvider {
 
     @Override
     public View getMapView() {
+        return this.mapView;
+    }
+
+    /** Readable, as OpenStreetMap's is, so the glass panels are exercised with a map behind them. */
+    @Override
+    public View getBackdropView() {
         return this.mapView;
     }
 

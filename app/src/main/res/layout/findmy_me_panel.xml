@@ -1,17 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The Me tab: where the phone is, and shortcuts to what Apple puts on its Me tab. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/findmy_me_panel"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:paddingStart="20dp"
-    android:paddingEnd="20dp">
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp">
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
         android:fontFamily="@font/nunito_bold"
         android:text="@string/findmy_my_location"
         android:textColor="?attr/colorOnSurface"
@@ -21,6 +23,7 @@
         android:id="@+id/findmy_me_address"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
         android:layout_marginBottom="16dp"
         android:fontFamily="@font/nunito_medium"
         android:text="@string/findmy_location_unavailable"
@@ -28,27 +31,27 @@
         android:textSize="15sp"
         tools:text="5 Rue du Galz, 68920 Wintzenheim" />
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/findmy_me_manage"
-        style="@style/Widget.Material3.Button.TonalButton"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:fontFamily="@font/nunito_bold"
-        android:text="@string/findmy_manage_items" />
+    <LinearLayout
+        style="@style/RowGroup"
+        android:layout_marginStart="0dp"
+        android:layout_marginEnd="0dp">
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/findmy_me_notifications"
-        style="@style/Widget.Material3.Button.TonalButton"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:fontFamily="@font/nunito_bold"
-        android:text="@string/findmy_notification_settings" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/findmy_me_manage"
+            style="@style/RowButton"
+            android:text="@string/findmy_manage_items"
+            app:icon="@drawable/line_items" />
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/findmy_me_settings"
-        style="@style/Widget.Material3.Button.TonalButton"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:fontFamily="@font/nunito_bold"
-        android:text="@string/settings" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/findmy_me_notifications"
+            style="@style/RowButton"
+            android:text="@string/findmy_notification_settings"
+            app:icon="@drawable/line_bell" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/findmy_me_settings"
+            style="@style/RowButton"
+            android:text="@string/settings"
+            app:icon="@drawable/line_settings" />
+    </LinearLayout>
 </LinearLayout>

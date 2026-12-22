@@ -41,6 +41,9 @@ public class MapMarker {
     // the map happened to draw last.
     private final float zIndex;
 
+    // Where on the icon the position is: 1 for the point of a pin, 0.5 for a round marker
+    private final float anchorY;
+
     private MapMarker(Builder builder) {
         this.latitude = builder.latitude;
         this.longitude = builder.longitude;
@@ -55,6 +58,7 @@ public class MapMarker {
         this.visible = builder.visible;
         this.alpha = builder.alpha;
         this.zIndex = builder.zIndex;
+        this.anchorY = builder.anchorY;
     }
     
     public double getLatitude() {
@@ -112,6 +116,11 @@ public class MapMarker {
         return zIndex;
     }
 
+    /** How far down the icon the position sits, 0 to 1. Always the middle across. */
+    public float getAnchorY() {
+        return anchorY;
+    }
+
     public static Builder builder() {
         return new Builder();
     }
@@ -132,6 +141,7 @@ public class MapMarker {
         private boolean visible = true;
         private float alpha = 1.0f;
         private float zIndex = 0.0f;
+        private float anchorY = 1.0f;
 
         public Builder latitude(double latitude) {
             this.latitude = latitude;
@@ -203,6 +213,11 @@ public class MapMarker {
         
         public Builder zIndex(float zIndex) {
             this.zIndex = zIndex;
+            return this;
+        }
+
+        public Builder anchorY(float anchorY) {
+            this.anchorY = anchorY;
             return this;
         }
 

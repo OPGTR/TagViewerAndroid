@@ -7,12 +7,11 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/findmy_tab_bar"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:background="@drawable/findmy_tab_bar_background"
-    android:elevation="12dp"
+    android:layout_height="62dp"
+    android:background="@drawable/glass_pill"
     android:orientation="horizontal"
-    android:paddingTop="6dp"
-    android:paddingBottom="6dp">
+    android:paddingStart="10dp"
+    android:paddingEnd="10dp">
 
     <LinearLayout
         android:id="@+id/findmy_tab_devices"
@@ -21,7 +20,7 @@
         <ImageView
             style="@style/FindMyTabIcon"
             android:importantForAccessibility="no"
-            android:src="@drawable/devices_24px" />
+            android:src="@drawable/line_devices" />
 
         <TextView
             style="@style/FindMyTabLabel"
@@ -35,7 +34,7 @@
         <ImageView
             style="@style/FindMyTabIcon"
             android:importantForAccessibility="no"
-            android:src="@drawable/findmy_items_24" />
+            android:src="@drawable/line_items" />
 
         <TextView
             style="@style/FindMyTabLabel"
@@ -49,7 +48,7 @@
         <ImageView
             style="@style/FindMyTabIcon"
             android:importantForAccessibility="no"
-            android:src="@drawable/findmy_me_24" />
+            android:src="@drawable/line_me" />
 
         <TextView
             style="@style/FindMyTabLabel"

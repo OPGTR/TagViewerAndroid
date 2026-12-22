@@ -133,8 +133,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:layout_marginBottom="8dp"
-                    android:background="@drawable/layout_rounded_less"
-                    android:backgroundTint="?attr/colorErrorContainer"
+                    android:background="@drawable/panel_error"
                     android:visibility="gone"
                     tools:visibility="visible">
 
@@ -258,7 +257,7 @@
 
                         <Button
                             android:id="@+id/login_button_main"
-                            style="@style/Widget.Material3.Button"
+                            style="@style/FilledButton"
                             android:layout_width="wrap_content"
                             android:layout_height="match_parent"
                             android:enabled="@{allowAccountLogin}"
@@ -373,8 +372,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:layout_margin="8dp"
-                    android:background="@drawable/layout_rounded_less"
-                    android:backgroundTint="?attr/colorErrorContainer"
+                    android:background="@drawable/panel_error"
                     android:visibility="invisible"
                     tools:visibility="visible">
 

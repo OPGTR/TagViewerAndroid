@@ -11,6 +11,9 @@ import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.platform.app.InstrumentationRegistry.getInstrumentation;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertNotSame;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
@@ -46,7 +49,7 @@ import com.google.android.material.color.MaterialColors;
 
 /**
  * The account rows under the card in Settings: one per account source, lined up with the rows
- * below the divider, and each going to its own page.
+ * below them, and each going to its own page.
  *
  * <p>The rows used to sit 8dp to the right of Theme and the rest, because the card's padding was
  * on their whole section. {@link #theAccountRowsLineUpWithTheRowsBelow} fails against that.
@@ -90,6 +93,14 @@ public class SettingsAccountRowsTest {
         return x[0];
     }
 
+    /** The icon's left edge on screen, inside one settings_item_clickable row. */
+    private int iconXOf(final int rowId) {
+        final int[] at = new int[2];
+        this.scenario.onActivity(a ->
+                a.findViewById(rowId).findViewById(R.id.imageView2).getLocationOnScreen(at));
+        return at[0];
+    }
+
     private void openSettings() {
         this.scenario = ActivityScenario.launch(SettingsActivity.class);
         Eventually.check(() -> onView(withId(R.id.settings_icloud_link))
@@ -113,13 +124,13 @@ public class SettingsAccountRowsTest {
     }
 
     /**
-     * Each heading starts where the rows' titles start, and sits above the first row it names.
-     * Fails if a heading is indented to the icon, or if a row is moved out from under it.
+     * Each heading starts where the rows' icons start, and sits above the first row it names.
+     * Fails if a heading drifts off that edge, or if a row is moved out from under it.
      */
     @Test
     public void theSectionHeadingsLineUpAndNameTheRowsBelowThem() {
         this.openSettings();
-        final int titles = this.titleXOf(R.id.setting_app_theme);
+        final int icons = this.iconXOf(R.id.setting_app_theme);
 
         final int[][] headingAndFirstRow = {
                 {R.id.settings_section_appearance, R.id.setting_app_theme},
@@ -129,10 +140,10 @@ public class SettingsAccountRowsTest {
         int previousY = Integer.MIN_VALUE;
         for (final int[] pair : headingAndFirstRow) {
             final int[] heading = this.at(pair[0]);
-            // Within a pixel: the rows reach their titles through 22dp + 28dp + 22dp, each
-            // rounded to pixels on its own, and the heading through one 72dp margin.
-            assertTrue("heading lines up with the row titles: " + heading[0] + " vs " + titles,
-                    Math.abs(titles - heading[0]) <= 1);
+            // Within a pixel: the rows reach their icons through 16dp + 22dp, each rounded to
+            // pixels on its own, and the heading through one 38dp margin.
+            assertTrue("heading lines up with the row icons: " + heading[0] + " vs " + icons,
+                    Math.abs(icons - heading[0]) <= 1);
             assertTrue("heading above its first row", heading[1] < this.at(pair[1])[1]);
             assertTrue("headings in order", heading[1] > previousY);
             previousY = heading[1];
@@ -148,21 +159,21 @@ public class SettingsAccountRowsTest {
         this.shot("settings_sections_bottom_light");
     }
 
+    /** The accounts are in a card of their own, above the card Theme is in. */
     @Test
-    public void aDividerSeparatesTheAccountsFromTheRest() {
+    public void theAccountsHaveACardOfTheirOwn() {
         this.openSettings();
 
-        onView(withId(R.id.settings_accounts_divider)).check(matches(isDisplayed()));
-        final int[] dividerY = {0};
-        final int[] themeY = {0};
         this.scenario.onActivity(a -> {
-            final int[] at = new int[2];
-            a.findViewById(R.id.settings_accounts_divider).getLocationOnScreen(at);
-            dividerY[0] = at[1];
-            a.findViewById(R.id.setting_app_theme).getLocationOnScreen(at);
-            themeY[0] = at[1];
+            final View accounts = (View) a.findViewById(R.id.settings_home_assistant).getParent();
+            final View appearance = (View) a.findViewById(R.id.setting_app_theme).getParent();
+            assertSame("all the account rows share one card", accounts,
+                    a.findViewById(R.id.settings_icloud_link).getParent());
+            assertNotSame("Theme is in the accounts' card", accounts, appearance);
+            assertNotNull("the card is not drawn", accounts.getBackground());
         });
-        assertTrue("the divider sits above Theme", dividerY[0] < themeY[0]);
+        assertTrue("the accounts sit above Theme",
+                this.at(R.id.settings_home_assistant)[1] < this.at(R.id.setting_app_theme)[1]);
     }
 
     @Test

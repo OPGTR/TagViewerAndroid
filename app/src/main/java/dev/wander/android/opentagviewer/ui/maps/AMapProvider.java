@@ -178,6 +178,9 @@ public class AMapProvider implements IMapProvider {
             
             Method positionMethod = markerOptionsClass.getMethod("position", latLngClass);
             positionMethod.invoke(markerOptions, latLng);
+
+            markerOptionsClass.getMethod("anchor", float.class, float.class)
+                    .invoke(markerOptions, 0.5f, marker.getAnchorY());
             
             // 设置标题和片段
             if (marker.getTitle() != null) {

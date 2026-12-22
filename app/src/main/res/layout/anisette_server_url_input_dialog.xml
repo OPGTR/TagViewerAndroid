@@ -55,8 +55,7 @@
             android:id="@+id/anisetteChangeWarningContainer"
             android:layout_height="match_parent"
             android:layout_marginTop="10dp"
-            android:background="@drawable/layout_rounded_less"
-            android:backgroundTint="?attr/colorErrorContainer"
+            android:background="@drawable/panel_error"
             android:padding="10dp"
             android:visibility="gone">
 

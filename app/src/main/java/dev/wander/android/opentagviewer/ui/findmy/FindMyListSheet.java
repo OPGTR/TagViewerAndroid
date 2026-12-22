@@ -4,9 +4,13 @@ import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
 
 import android.content.Context;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.text.format.DateUtils;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.WindowManager;
+import android.widget.EditText;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -14,6 +18,7 @@ import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 
 import java.text.NumberFormat;
@@ -37,8 +42,8 @@ import dev.wander.android.opentagviewer.ui.maps.NearbyBatteryIcon;
  */
 public final class FindMyListSheet {
 
-    /** What a tab shows. */
-    public enum Kind { ITEMS, DEVICES, ME }
+    /** What a sheet shows. SEARCH is everything, with a field to narrow it. */
+    public enum Kind { ITEMS, DEVICES, SEARCH, ME }
 
     /** The Me panel's buttons. */
     public interface MeActions {
@@ -57,11 +62,39 @@ public final class FindMyListSheet {
                                              final Consumer<String> onPick) {
         final BottomSheetDialog dialog = new BottomSheetDialog(context);
         final View sheet = LayoutInflater.from(context).inflate(R.layout.findmy_sheet, null);
-        bind(sheet, kind, rows, icons, beaconId -> {
+        final Consumer<String> pick = beaconId -> {
             dialog.dismiss();
             onPick.accept(beaconId);
-        });
+        };
+        bind(sheet, kind, rows, icons, pick);
         dialog.setContentView(sheet);
+        if (kind == Kind.SEARCH) {
+            final EditText search = sheet.findViewById(R.id.findmy_sheet_search);
+            search.addTextChangedListener(new TextWatcher() {
+                @Override
+                public void beforeTextChanged(final CharSequence s, final int a, final int b, final int c) {
+                }
+
+                @Override
+                public void onTextChanged(final CharSequence s, final int a, final int b, final int c) {
+                }
+
+                @Override
+                public void afterTextChanged(final Editable typed) {
+                    bind(sheet, kind, FindMyList.matching(rows, typed.toString()), icons, pick);
+                }
+            });
+            // Tall from the start: a sheet that shrank with the matches would jump about while
+            // somebody types, and sit under the keyboard.
+            sheet.setMinimumHeight(context.getResources().getDisplayMetrics().heightPixels);
+            dialog.getBehavior().setSkipCollapsed(true);
+            dialog.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
+            if (dialog.getWindow() != null) {
+                dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE
+                        | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+            }
+            search.requestFocus();
+        }
         dialog.show();
         return dialog;
     }
@@ -82,7 +115,10 @@ public final class FindMyListSheet {
                             final IconSource icons, final Consumer<String> onPick) {
         final Context context = sheet.getContext();
         ((TextView) sheet.findViewById(R.id.findmy_sheet_title)).setText(
-                kind == Kind.DEVICES ? R.string.findmy_tab_devices : R.string.findmy_tab_items);
+                kind == Kind.DEVICES ? R.string.findmy_tab_devices
+                        : kind == Kind.SEARCH ? R.string.map_search_title : R.string.findmy_tab_items);
+        sheet.findViewById(R.id.findmy_sheet_search_field)
+                .setVisibility(kind == Kind.SEARCH ? VISIBLE : GONE);
 
         final LinearLayout list = sheet.findViewById(R.id.findmy_sheet_rows);
         list.removeAllViews();
@@ -125,6 +161,7 @@ public final class FindMyListSheet {
         if (rows.isEmpty()) {
             empty.setText(kind == Kind.DEVICES
                     ? R.string.findmy_empty_devices
+                    : kind == Kind.SEARCH ? R.string.map_search_nothing
                     : R.string.findmy_empty_items);
             empty.setVisibility(VISIBLE);
         } else {

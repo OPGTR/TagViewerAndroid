@@ -1,6 +1,7 @@
 package dev.wander.android.opentagviewer.ui.maps;
 
 import android.app.Activity;
+import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.util.Log;
 import android.view.View;
@@ -14,8 +15,13 @@ import com.google.android.gms.maps.OnMapReadyCallback;
 import com.google.android.gms.maps.SupportMapFragment;
 import com.google.android.gms.maps.model.BitmapDescriptor;
 import com.google.android.gms.maps.model.BitmapDescriptorFactory;
+import com.google.android.gms.maps.model.Circle;
+import com.google.android.gms.maps.model.CircleOptions;
+import com.google.android.gms.maps.model.Dot;
+import com.google.android.gms.maps.model.Gap;
 import com.google.android.gms.maps.model.LatLng;
 import com.google.android.gms.maps.model.LatLngBounds;
+import com.google.android.gms.maps.model.MapStyleOptions;
 import com.google.android.gms.maps.model.Marker;
 import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.android.gms.maps.model.Polyline;
@@ -128,6 +134,18 @@ public class GoogleMapProvider implements IMapProvider, OnMapReadyCallback {
     private void applyMapStyle() {
         if (googleMap == null) return;
 
+        // The app's own dark colours; null puts Google's back.
+        final boolean dark = this.currentMapStyle == MapStyle.DARK
+                || (this.currentMapStyle != MapStyle.LIGHT && this.activity != null
+                && (this.activity.getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES);
+        try {
+            googleMap.setMapStyle(dark && this.activity != null
+                    ? MapStyleOptions.loadRawResourceStyle(this.activity, R.raw.map_dark_style) : null);
+        } catch (final RuntimeException e) {
+            Log.w(TAG, "Could not apply the dark map style", e);
+        }
+
         try {
             Class<?> mapColorSchemeClass = Class.forName("com.google.android.gms.maps.model.MapColorScheme");
             int colorScheme;
@@ -160,6 +178,7 @@ public class GoogleMapProvider implements IMapProvider, OnMapReadyCallback {
                 .draggable(marker.isDraggable())
                 .visible(marker.isVisible())
                 .alpha(marker.getAlpha())
+                .anchor(0.5f, marker.getAnchorY())
                 .zIndex(marker.getZIndex());
         
         // 设置图标
@@ -233,6 +252,9 @@ public class GoogleMapProvider implements IMapProvider, OnMapReadyCallback {
         int alpha = (int) (polyline.getAlpha() * 255);
         int colorWithAlpha = (alpha << 24) | (polyline.getColor() & 0x00FFFFFF);
         options.color(colorWithAlpha);
+        if (polyline.isDotted()) {
+            options.pattern(List.of(new Dot(), new Gap(polyline.getWidth() * 1.6f)));
+        }
         
         Polyline googlePolyline = googleMap.addPolyline(options);
         polylines.put(polyline.getId(), googlePolyline);
@@ -240,6 +262,24 @@ public class GoogleMapProvider implements IMapProvider, OnMapReadyCallback {
         return polyline.getId();
     }
     
+    private Circle accuracyCircle;
+
+    @Override
+    public void showAccuracyCircle(final double latitude, final double longitude,
+                                   final double radiusMetres, final int fill, final int stroke) {
+        if (this.accuracyCircle != null) {
+            this.accuracyCircle.remove();
+            this.accuracyCircle = null;
+        }
+        if (googleMap == null || radiusMetres <= 0) return;
+        this.accuracyCircle = googleMap.addCircle(new CircleOptions()
+                .center(new LatLng(latitude, longitude))
+                .radius(radiusMetres)
+                .fillColor(fill)
+                .strokeColor(stroke)
+                .strokeWidth(2f));
+    }
+
     @Override
     public void removePolyline(String polylineId) {
         Polyline polyline = polylines.remove(polylineId);

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="?attr/colorControlHighlight">
+    <item>
+<layer-list>
+    <!-- The rim: brighter at the top, where light would catch it. -->
+    <item>
+        <shape android:shape="oval">
+            <gradient android:angle="270" android:startColor="@color/glass_stroke_top" android:endColor="@color/glass_stroke_bottom" />
+            
+        </shape>
+    </item>
+    <item android:bottom="1dp" android:left="1dp" android:right="1dp" android:top="1dp">
+        <shape android:shape="oval">
+            <gradient android:angle="315" android:centerColor="@color/glass_solid_mid" android:endColor="@color/glass_solid_bottom" android:startColor="@color/glass_solid_top" />
+            
+        </shape>
+    </item>
+</layer-list>
+    </item>
+</ripple>

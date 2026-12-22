@@ -31,6 +31,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.text.format.DateUtils;
 import android.util.Log;
 import android.view.MenuItem;
@@ -66,8 +67,17 @@ import dev.wander.android.opentagviewer.ui.maps.MapProviderFactory;
 import dev.wander.android.opentagviewer.ui.maps.GoogleMapProvider;
 import dev.wander.android.opentagviewer.ui.maps.MapMarker;
 import dev.wander.android.opentagviewer.ui.maps.MapPolyline;
-import dev.wander.android.opentagviewer.ui.maps.MarkerPalette;
-import dev.wander.android.opentagviewer.ui.maps.NearbyBatteryIcon;
+import dev.wander.android.opentagviewer.ui.maps.BatteryPill;
+import dev.wander.android.opentagviewer.ui.maps.CardFigures;
+import dev.wander.android.opentagviewer.ui.maps.DirectionsApp;
+import dev.wander.android.opentagviewer.ui.maps.MapLook;
+import dev.wander.android.opentagviewer.ui.maps.PointerCurve;
+import dev.wander.android.opentagviewer.ui.maps.RoundMarkers;
+import dev.wander.android.opentagviewer.ui.maps.ShortAddress;
+import dev.wander.android.opentagviewer.ui.maps.TagDistance;
+import dev.wander.android.opentagviewer.ui.maps.TagKind;
+import dev.wander.android.opentagviewer.ui.glass.GlassBackdrop;
+import dev.wander.android.opentagviewer.ui.glass.GlassDrawable;
 import dev.wander.android.opentagviewer.ui.maps.ReportedBy;
 import com.google.android.libraries.places.api.Places;
 import com.google.android.material.color.MaterialColors;
@@ -141,7 +151,6 @@ import dev.wander.android.opentagviewer.python.icloud.AccountRefresher;
 import dev.wander.android.opentagviewer.util.android.AddressLookup;
 import dev.wander.android.opentagviewer.util.android.AppCryptographyUtil;
 import dev.wander.android.opentagviewer.util.android.PermissionUtil;
-import dev.wander.android.opentagviewer.ui.maps.VectorImageGeneratorUtil;
 import dev.wander.android.opentagviewer.util.parse.AppleZipImporterUtil;
 import dev.wander.android.opentagviewer.util.parse.BeaconDataParser;
 import dev.wander.android.opentagviewer.util.parse.ZipImporterException;
@@ -617,8 +626,7 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
 
         // The map draws under the status bar, so the controls along the top take its real
         // height rather than a fixed guess at it (#286).
-        WindowPaddingUtil.insertUITopMargin(this.findViewById(R.id.more_dropdown_top_right));
-        WindowPaddingUtil.insertUITopMargin(this.findViewById(R.id.long_fetch_banner));
+        WindowPaddingUtil.insertUITopMargin(this.findViewById(R.id.map_top_bar));
 
         var async = this.getLastCameraPosition()
             .subscribe(pos -> {
@@ -678,12 +686,40 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
         mapProvider.setMapToolbarEnabled(false); // we have a custom button for this
 
         mapProvider.setMapStyle(this.getPreferredMapStyle());
+        this.setUpGlass();
 
         this.enableMyLocation(false);
         this.applyOpeningCameraIfReady();
 
         // 地图准备好后，刷新一次当前显示的信标位置
         this.showLastDeviceLocations();
+    }
+
+    /** The blurred map the panels show through, or null where the provider's map cannot be read. */
+    @Nullable
+    private GlassBackdrop backdrop;
+
+    /** Frosted glass behind everything that floats over the map. See GlassDrawable. */
+    private void setUpGlass() {
+        if (this.backdrop != null) {
+            this.backdrop.stop();
+        }
+        final View map = this.mapProvider.getBackdropView();
+        this.backdrop = map == null ? null : new GlassBackdrop(map);
+        for (final int id : new int[] {R.id.button_more_settings, R.id.map_search,
+                R.id.button_map_look, R.id.button_my_location, R.id.findmy_tab_bar}) {
+            GlassDrawable.on(this.findViewById(id), this.backdrop, 100);
+        }
+        for (final FrameLayout card : this.dynamicCardsForTag.values()) {
+            GlassDrawable.on(card.findViewById(R.id.tag_item_container), this.backdrop, 28);
+        }
+        // A scrolled card is moved, not redrawn, so what shows through it has to be told
+        this.findViewById(R.id.tags_scrollable_area).setOnScrollChangeListener(
+                (v, x, y, oldX, oldY) -> {
+                    if (this.backdrop != null) {
+                        this.backdrop.panelsMoved();
+                    }
+                });
     }
 
     @Override
@@ -977,12 +1013,13 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
         final TextView line = card.findViewById(R.id.device_last_update);
         line.setText(this.getString(R.string.nearby_now_with_signal,
                 NearbyTagLabel.signalStrengthBars(sighting.getRssi())));
-        // An icon rather than "· Battery medium": the row also carries the name's line, the
-        // signal dots and the pulse. Hidden for Google trackers, whose battery flags are
+        // In the pill beside the name. Hidden for Google trackers, whose battery flags are
         // encrypted, so their sightings carry none.
-        NearbyBatteryIcon.show(card.findViewById(R.id.device_nearby_battery),
-                sighting.getBatteryLevel() != null ? sighting.getBatteryLevel()
-                        : this.knownBatteryOf(sighting.getBeaconId()));
+        if (sighting.getBatteryLevel() != null) {
+            BatteryPill.show(card, sighting.getBatteryLevel(), null);
+        } else {
+            this.showKnownBatteryOn(card, sighting.getBeaconId());
+        }
         // Heard right now, by this phone: the line above says so already
         card.findViewById(R.id.device_reported_by).setVisibility(GONE);
 
@@ -1012,6 +1049,9 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
         // IMapProvider with a default no-op, so a provider that needs it overrides and one that
         // does not says nothing. See rule 7 - this was three instanceof chains, and every new
         // provider grew a fourth arm on each of them.
+        if (this.backdrop != null) {
+            this.backdrop.stop();
+        }
         if (this.mapProvider != null) {
             this.mapProvider.onDestroy();
         }
@@ -1353,31 +1393,80 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
             return;
         }
         final BeaconLocationReport lastLocation = maybeLast.get();
-        Uri uri = Uri.parse(String.format(Locale.ROOT, "geo:%.7f,%.7f?q=%.7f,%.7f", lastLocation.getLatitude(), lastLocation.getLongitude(), lastLocation.getLatitude(), lastLocation.getLongitude()));
+        final double lat = lastLocation.getLatitude();
+        final double lon = lastLocation.getLongitude();
 
-        // **Whatever the user's maps application is, not Google's.** This used to name
-        // com.google.android.apps.maps, which is the wrong shape of answer twice over. geo: is
-        // a standard scheme that Organic Maps, OsmAnd, Magic Earth and the rest all register
-        // for, and naming one package means the system chooser - which already remembers what
-        // this user picked last time - never gets to offer any of them. This app exists for
-        // people who have opted out of one walled garden; sending them into another is the
-        // wrong default.
-        //
-        // It also could not work. From Android 11 the app cannot see a package it has not
-        // declared in <queries>, so resolveActivity returned null on every current device with
-        // or without Google Maps, and the button silently did nothing. The manifest now
-        // declares the geo: intent; without that entry this check fails again exactly as
-        // before, so the two changes belong together.
-        Intent mapIntent = new Intent(Intent.ACTION_VIEW, uri);
-        if (mapIntent.resolveActivity(getPackageManager()) != null) {
-            startActivity(mapIntent);
-        } else {
-            // Said out loud, because the alternative is a button that does nothing. A phone
-            // with no maps application at all is unusual but entirely possible on a stripped
-            // build, and "nothing happened" is the one outcome the user cannot act on.
-            Log.e(TAG, "No installed application can open a geo: link for the visible tag");
-            Toast.makeText(this, R.string.no_app_to_open_a_map_with, LENGTH_SHORT).show();
+        // **The application picked on the card, and any maps application by default** - see
+        // DirectionsApp. A named package is only ever used after checking it is installed: this
+        // once named Google Maps outright, and from Android 11 a package that is missing from
+        // <queries> is invisible, so the button silently did nothing on every current device.
+        if (this.tryToOpen(DirectionsApp.chosen(this).directionsTo(lat, lon))
+                || this.tryToOpen(DirectionsApp.OTHER.directionsTo(lat, lon))) {
+            return;
         }
+        // Said out loud, because the alternative is a button that does nothing. A phone
+        // with no maps application at all is unusual but entirely possible on a stripped
+        // build, and "nothing happened" is the one outcome the user cannot act on.
+        Log.e(TAG, "No installed application can open directions to the visible tag");
+        Toast.makeText(this, R.string.no_app_to_open_a_map_with, LENGTH_SHORT).show();
+    }
+
+    private boolean tryToOpen(final Intent intent) {
+        if (intent.resolveActivity(this.getPackageManager()) == null) {
+            return false;
+        }
+        this.startActivity(intent);
+        return true;
+    }
+
+    /** A segment of a card's "Open with": which application its directions open in, for every card. */
+    private void onClickOpenWith(final DirectionsApp app) {
+        if (!app.isInstalled(this)) {
+            Toast.makeText(this, R.string.card_open_with_not_installed, LENGTH_SHORT).show();
+            return;
+        }
+        app.choose(this);
+        this.showDirectionsApp();
+    }
+
+    private void showDirectionsApp() {
+        final DirectionsApp chosen = DirectionsApp.chosen(this);
+        for (final FrameLayout card : this.dynamicCardsForTag.values()) {
+            for (final DirectionsApp app : DirectionsApp.values()) {
+                card.findViewById(app.viewId).setSelected(app == chosen);
+            }
+        }
+    }
+
+    /** The search field over the map: every tag and device in one list, narrowed by typing. */
+    public void onClickSearch(final View view) {
+        this.showFindMyList(FindMyListSheet.Kind.SEARCH);
+    }
+
+    /** Light or dark for the map alone, and the way to its other backgrounds. */
+    public void onClickMapLook(final View view) {
+        final PopupMenu menu = new PopupMenu(this, view);
+        final IMapProvider.MapStyle own = MapLook.own(this);
+        final int[] labels = {R.string.map_look_as_app, R.string.map_look_dark, R.string.map_look_light};
+        final IMapProvider.MapStyle[] styles = {IMapProvider.MapStyle.FOLLOW_SYSTEM,
+                IMapProvider.MapStyle.DARK, IMapProvider.MapStyle.LIGHT};
+        for (int i = 0; i < styles.length; i++) {
+            menu.getMenu().add(1, i, i, labels[i]).setCheckable(true).setChecked(styles[i] == own);
+        }
+        menu.getMenu().setGroupCheckable(1, true, true);
+        menu.getMenu().add(2, styles.length, styles.length, R.string.map_look_more);
+        menu.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == styles.length) {
+                this.showSettingsPage();
+                return true;
+            }
+            MapLook.choose(this, styles[item.getItemId()]);
+            if (this.mapProvider != null) {
+                this.mapProvider.setMapStyle(this.getPreferredMapStyle());
+            }
+            return true;
+        });
+        menu.show();
     }
 
     public void askForLocationWithRationale() {
@@ -2606,6 +2695,12 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
         });
     }
 
+    private void showKnownBatteryOn(final View card, final String beaconId) {
+        final BatteryReading reading = this.knownBattery.get(beaconId);
+        BatteryPill.show(card, reading == null ? null : reading.level,
+                reading == null ? null : reading.percent);
+    }
+
     /** The last battery level known for a device, from any source, or null. */
     @Nullable
     private FindMyAdvertisement.BatteryLevel knownBatteryOf(final String beaconId) {
@@ -2700,6 +2795,8 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
             this.showBeaconOnMap(beacon, maybeLast.get());
         }
         this.updateBeaconCards();
+        this.showWhereTheSelectedTagIs();
+        this.readMyLocationIfDue();
     }
 
     private synchronized void showBeaconOnMap(final BeaconInformation beacon, final BeaconLocationReport lastLocation) {
@@ -2717,26 +2814,11 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
         }
         Log.d(TAG, "Going to add new marker for beaconId=" + beaconId);
 
-        // 创建自定义标记图标
-        Bitmap iconBitmap;
-        // **Resolved from the theme, not read from the colour resource.** The two agree in every
-        // built-in theme, including at night - and stop agreeing the moment system colours are
-        // on, because DynamicColors rewrites the theme attribute and cannot rewrite a fixed
-        // value in colors.xml. The cards took the wallpaper's tint and the pins did not. See
-        // MarkerPalette.
-        if (beacon.isEmojiFilled()) {
-            iconBitmap = VectorImageGeneratorUtil.makeMarker(
-                    getResources(),
-                    beacon.getEmoji(),
-                    MarkerPalette.fill(this));
-        } else {
-            iconBitmap = VectorImageGeneratorUtil.makeMarker(
-                    getResources(),
-                    R.drawable.apple,
-                    MarkerPalette.fill(this),
-                    MarkerPalette.icon(this)
-            );
-        }
+        // From the theme and not from fixed colours, so wallpaper colours reach the markers too.
+        final int icon = BeaconIcon.forBeacon(beacon);
+        final Bitmap iconBitmap = RoundMarkers.forTag(this,
+                beacon.isEmojiFilled() ? beacon.getEmoji() : null, icon, BeaconIcon.isFlat(icon),
+                beaconId.equals(this.markerFocus.focusedBeaconId()));
 
         // 使用抽象接口添加标记
         MapMarker marker = MapMarker.builder()
@@ -2744,6 +2826,7 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
                 .latitude(lastLocation.getLatitude())
                 .longitude(lastLocation.getLongitude())
                 .icon(iconBitmap)
+                .anchorY(0.5f)
                 // Every refresh removes and re-adds the markers, so the selected one has to be
                 // built raised. Setting it only on selection would let the next refresh drop
                 // it back underneath the pile without the user touching anything.
@@ -2766,14 +2849,17 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
      */
     private void setupFindMyTabs() {
         final View tabBar = this.findViewById(R.id.findmy_tab_bar);
-        // Its own padding plus the navigation bar, rather than WindowPaddingUtil's bottom inset,
-        // which replaces the view's padding and would sit the labels on the gesture handle.
-        final int ownBottom = tabBar.getPaddingBottom();
+        // It floats, so the navigation bar goes under it rather than into its padding.
+        final int ownBottom = ((ViewGroup.MarginLayoutParams) tabBar.getLayoutParams()).bottomMargin;
         ViewCompat.setOnApplyWindowInsetsListener(tabBar, (v, insets) -> {
             final Insets bars = insets.getInsets(
                     WindowInsetsCompat.Type.systemBars());
-            v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(),
-                    ownBottom + bars.bottom);
+            final ViewGroup.MarginLayoutParams params =
+                    (ViewGroup.MarginLayoutParams) v.getLayoutParams();
+            if (params.bottomMargin != ownBottom + bars.bottom) {
+                params.bottomMargin = ownBottom + bars.bottom;
+                v.setLayoutParams(params);
+            }
             return insets;
         });
 
@@ -2839,12 +2925,16 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
             if (this.isFinishing() || this.isDestroyed()) {
                 return;
             }
-            final List<FindMyList.Row> rows = FindMyList.rowsFor(
-                    kind == FindMyListSheet.Kind.DEVICES
-                            ? FindMyList.Tab.DEVICES : FindMyList.Tab.ITEMS,
-                    this.findMyInputs(),
-                    me == null ? null : me.getLatitude(),
-                    me == null ? null : me.getLongitude());
+            final Double myLat = me == null ? null : me.getLatitude();
+            final Double myLon = me == null ? null : me.getLongitude();
+            final List<FindMyList.Input> inputs = this.findMyInputs();
+            final List<FindMyList.Row> rows = new ArrayList<>();
+            if (kind != FindMyListSheet.Kind.DEVICES) {
+                rows.addAll(FindMyList.rowsFor(FindMyList.Tab.ITEMS, inputs, myLat, myLon));
+            }
+            if (kind != FindMyListSheet.Kind.ITEMS) {
+                rows.addAll(FindMyList.rowsFor(FindMyList.Tab.DEVICES, inputs, myLat, myLon));
+            }
             FindMyListSheet.showList(this, kind, rows, (view, beaconId) -> {
                 final BeaconData data = this.beacons.get(beaconId);
                 if (data != null) {
@@ -2989,7 +3079,14 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
 
             Log.d(TAG, "Animating camera to position of marker for beaconId=" + beaconId + " after it was selected in the bottom tag list...");
 
+            final String before = this.markerFocus.focusedBeaconId();
             this.markerFocus.focus(beaconId);
+            if (!beaconId.equals(before)) {
+                // The marker of the card in front is drawn differently, so both change
+                this.redrawMarker(before);
+                this.redrawMarker(beaconId);
+            }
+            this.showWhereTheSelectedTagIs();
 
             if (zoom != null) {
                 this.mapProvider.animateCamera(lat, lon, zoom, null);
@@ -3002,6 +3099,109 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
         } catch (Exception e) {
             Log.e(TAG, "Failure when trying to navigate to marker on map on lock into card for beaconId=" + beaconId, e);
         }
+    }
+
+    private void redrawMarker(@Nullable final String beaconId) {
+        final BeaconData data = beaconId == null ? null : this.beacons.get(beaconId);
+        final Optional<BeaconLocationReport> last = beaconId == null
+                ? Optional.empty() : this.beaconLocations.lastLocationOf(beaconId);
+        if (data != null && last.isPresent() && this.currentMarkers.containsKey(beaconId)) {
+            this.showBeaconOnMap(data.getInfo(), last.get());
+        }
+    }
+
+    private static final String LINE_TO_THE_TAG = "line-to-the-selected-tag";
+    /** The drawn line's id as the provider gave it, or null. */
+    @Nullable
+    private String lineToTheTag;
+
+    /** Under this the line would be hidden by the two markers it joins. */
+    private static final double NO_LINE_WITHIN_M = 25;
+
+    /**
+     * Around the selected tag, a circle as wide as its position is uncertain; and from the phone
+     * to it, a dotted curve. The curve is a pointer and not a route, which is why it bends the
+     * same way whatever is in between.
+     */
+    private void showWhereTheSelectedTagIs() {
+        if (this.mapProvider == null) {
+            return;
+        }
+        if (this.lineToTheTag != null) {
+            this.mapProvider.removePolyline(this.lineToTheTag);
+            this.lineToTheTag = null;
+        }
+        final String beaconId = this.markerFocus.focusedBeaconId();
+        final Optional<BeaconLocationReport> last = beaconId == null
+                ? Optional.empty() : this.beaconLocations.lastLocationOf(beaconId);
+        if (last.isEmpty()) {
+            this.mapProvider.showAccuracyCircle(0, 0, 0, 0, 0);
+            return;
+        }
+        final double lat = last.get().getLatitude();
+        final double lon = last.get().getLongitude();
+        this.mapProvider.showAccuracyCircle(lat, lon,
+                TagDistance.accuracyMetres(last.get().getHorizontalAccuracy()),
+                this.getColor(R.color.accuracy_fill), this.getColor(R.color.accuracy_stroke));
+
+        final Location me = this.myLastLocation;
+        if (me == null || FindMyList.metresBetween(me.getLatitude(), me.getLongitude(), lat, lon)
+                < NO_LINE_WITHIN_M) {
+            return;
+        }
+        final float dp = this.getResources().getDisplayMetrics().density;
+        this.lineToTheTag = this.mapProvider.addPolyline(MapPolyline.builder()
+                .id(LINE_TO_THE_TAG)
+                .points(PointerCurve.between(me.getLatitude(), me.getLongitude(), lat, lon))
+                .color(MaterialColors.getColor(this,
+                        com.google.android.material.R.attr.colorPrimary, 0xFFF2AA63))
+                .width(4 * dp)
+                .dotted(true)
+                .pattern(new float[] {0.1f, 9 * dp})
+                .build());
+    }
+
+    /** Where this phone last was, for distances. Null until known, or without permission. */
+    @Nullable
+    private Location myLastLocation;
+    private long myLastLocationAskedAt;
+    private static final long MY_LOCATION_EVERY_MS = 20_000;
+
+    /** Refresh {@link #myLastLocation} if it is due, and redraw what depends on it. */
+    private void readMyLocationIfDue() {
+        final long now = SystemClock.elapsedRealtime();
+        if (this.myLastLocationAskedAt != 0 && now - this.myLastLocationAskedAt < MY_LOCATION_EVERY_MS) {
+            return;
+        }
+        this.myLastLocationAskedAt = now;
+        this.withMyLastLocation(me -> {
+            if (me == null || this.isDestroyed()) {
+                return;
+            }
+            this.myLastLocation = me;
+            for (final Map.Entry<String, FrameLayout> card : this.dynamicCardsForTag.entrySet()) {
+                this.beaconLocations.lastLocationOf(card.getKey())
+                        .ifPresent(last -> this.showFigures(card.getValue(), last));
+            }
+            this.showWhereTheSelectedTagIs();
+        });
+    }
+
+    /** The card's three tiles: how far, how long on foot, how certain. A dash where unknown. */
+    private void showFigures(final View card, final BeaconLocationReport last) {
+        final Location me = this.myLastLocation;
+        String distance = null;
+        String onFoot = null;
+        if (me != null) {
+            final double metres = FindMyList.metresBetween(me.getLatitude(), me.getLongitude(),
+                    last.getLatitude(), last.getLongitude());
+            distance = CardFigures.distance(this, metres);
+            onFoot = CardFigures.onFoot(this, metres);
+        }
+        CardFigures.show(card, R.id.card_distance, distance);
+        CardFigures.show(card, R.id.card_on_foot, onFoot);
+        CardFigures.show(card, R.id.card_accuracy,
+                CardFigures.accuracy(this, last.getHorizontalAccuracy()));
     }
 
     private synchronized void updateBeaconCards() {
@@ -3062,6 +3262,13 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
                 v = (FrameLayout) this.getLayoutInflater().inflate(R.layout.maps_tag_card, null);
                 CardSlots.placeAt(cardsContainer, v, index);
                 this.dynamicCardsForTag.put(beaconId, v);
+                if (this.mapProvider != null) {
+                    GlassDrawable.on(v.findViewById(R.id.tag_item_container), this.backdrop, 28);
+                }
+                for (final DirectionsApp app : DirectionsApp.values()) {
+                    v.findViewById(app.viewId).setOnClickListener(segment -> this.onClickOpenWith(app));
+                }
+                TagCardHelper.nameTheButtons(v);
             } else {
                 // UPDATE EXISTING CARD
                 v = this.dynamicCardsForTag.get(beaconId);
@@ -3092,6 +3299,7 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
             // the title
             TextView deviceNameView = v.findViewById(R.id.device_name);
             deviceNameView.setText(beacon.getName());
+            ((TextView) v.findViewById(R.id.device_kind)).setText(TagKind.of(beacon));
 
             // icon
             TextView emojiContainer = v.findViewById(R.id.device_icon_emoji);
@@ -3104,6 +3312,10 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
             } else {
                 // Was always Apple's logo, for a Chipolo and an OpenHaystack tag alike.
                 BeaconIcon.applyTo(iconContainer, beacon);
+                if (BeaconIcon.isFlat(BeaconIcon.forBeacon(beacon))) {
+                    iconContainer.setImageTintList(ColorStateList.valueOf(MaterialColors.getColor(
+                            iconContainer, com.google.android.material.R.attr.colorPrimary)));
+                }
                 iconContainer.setVisibility(VISIBLE);
                 emojiContainer.setVisibility(GONE);
             }
@@ -3116,8 +3328,9 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
                         Locale.ROOT, "%.6f, %.6f", lastLocation.getLatitude(), lastLocation.getLongitude()));
             } else {
                 var geoLocation = locationInfo.get(0);
-                deviceLocation.setText(geoLocation.getAddressLine(0));
+                deviceLocation.setText(ShortAddress.of(geoLocation));
             }
+            this.showFigures(v, lastLocation);
 
             // the last updated time - unless the tag is audible right now, which is both newer
             // and more useful than when Apple's network last reported it. See
@@ -3140,8 +3353,7 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
                 // Nothing live to pulse for once the sighting has aged out. The battery is the
                 // last level any source gave - a level an hour old is still roughly the level.
                 ((ImageView) v.findViewById(R.id.device_nearby_pulse)).setVisibility(GONE);
-                NearbyBatteryIcon.show(v.findViewById(R.id.device_nearby_battery),
-                        this.knownBatteryOf(beaconId));
+                this.showKnownBatteryOn(v, beaconId);
             }
 
             // **Put an existing card where it now belongs.** Cards are created once and reused,
@@ -3157,7 +3369,7 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
         }
 
 
-        ImageButton navigationButton = this.findViewById(R.id.button_navigate_to);
+        this.showDirectionsApp();
         if (this.dynamicCardsForTag.isEmpty()) {
             // INVISIBLE, not GONE. buttons_bottom_right is positioned with layout_above
             // against this view, and RelativeLayout ignores layout_above when the anchor is
@@ -3165,10 +3377,8 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
             // under the status bar. Left INVISIBLE it still occupies its (zero, since it has
             // no cards) height at the bottom, so the anchor keeps resolving.
             scrollContainer.setVisibility(INVISIBLE);
-            navigationButton.setVisibility(GONE);
         } else {
             scrollContainer.setVisibility(VISIBLE); // UNHIDE PARENT CONTAINER
-            navigationButton.setVisibility(VISIBLE);
         }
 
         this.focusPendingTagIfReady();
@@ -3190,12 +3400,12 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
     }
 
     private IMapProvider.MapStyle getPreferredMapStyle() {
-        if (this.userSettings == null || this.userSettings.getUseDarkTheme() == null) {
-            return IMapProvider.MapStyle.FOLLOW_SYSTEM;
-        }
-        return this.userSettings.getUseDarkTheme()
-                ? IMapProvider.MapStyle.DARK
-                : IMapProvider.MapStyle.LIGHT;
+        final IMapProvider.MapStyle asTheApp =
+                this.userSettings == null || this.userSettings.getUseDarkTheme() == null
+                        ? IMapProvider.MapStyle.FOLLOW_SYSTEM
+                        : this.userSettings.getUseDarkTheme()
+                        ? IMapProvider.MapStyle.DARK : IMapProvider.MapStyle.LIGHT;
+        return MapLook.chosen(this, asTheApp);
     }
 
     /**

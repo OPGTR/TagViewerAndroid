@@ -8,6 +8,7 @@ import android.graphics.Rect;
 import android.util.TypedValue;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.RelativeLayout;
 
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -65,33 +66,30 @@ public class TheMapsTopControlsClearTheStatusBarTest {
                             + " notification shade",
                     bounds.top >= A_TALL_STATUS_BAR);
 
-            // Hidden until a fetch runs long, so its margin is what places it.
-            assertTrue("the long-fetch banner would be drawn under the status bar",
-                    topMarginOf(activity.findViewById(R.id.long_fetch_banner))
-                            >= A_TALL_STATUS_BAR);
+            // Hidden until a fetch runs long, so what it is laid out below is what places it.
+            final RelativeLayout.LayoutParams banner = (RelativeLayout.LayoutParams)
+                    activity.findViewById(R.id.long_fetch_banner).getLayoutParams();
+            assertEquals("the long-fetch banner no longer hangs below the top controls",
+                    R.id.map_top_bar, banner.getRule(RelativeLayout.BELOW));
         });
     }
 
     /**
-     * <b>On an ordinary 24dp status bar, nothing moves.</b> The layout's margins were turned into
-     * gaps below the bar, chosen so the old position comes out the same there.
+     * <b>The gap is measured from the bar</b>, the same 8dp on an ordinary one as on a tall one.
      */
     @Test
-    public void onAnOrdinaryStatusBarTheyStayWhereTheyWere() {
+    public void onAnOrdinaryStatusBarTheySitJustBelowIt() {
         final ActivityScenario<MapsActivity> scenario = this.theMap.seed("A tag").open();
         final int[] bar = new int[1];
         scenario.onActivity(activity -> bar[0] = dp(activity, 24));
         giveItAStatusBar(scenario, bar[0]);
 
         // Within a pixel: a layout margin is truncated to whole pixels and the bar is rounded,
-        // so 11dp + 24dp need not come to exactly the pixels of 35dp.
+        // so 8dp + 24dp need not come to exactly the pixels of 32dp.
         scenario.onActivity(activity -> {
-            assertEquals("the menu button's container used to sit 35dp from the top",
-                    dp(activity, 35),
-                    topMarginOf(activity.findViewById(R.id.more_dropdown_top_right)), 1);
-            assertEquals("the banner used to sit 45dp from the top",
-                    dp(activity, 45),
-                    topMarginOf(activity.findViewById(R.id.long_fetch_banner)), 1);
+            assertEquals("the top controls sit 8dp below the status bar",
+                    dp(activity, 24 + 8),
+                    topMarginOf(activity.findViewById(R.id.map_top_bar)), 1);
         });
     }
 

@@ -105,6 +105,8 @@
                 android:layout_marginEnd="16dp"
                 android:layout_marginBottom="8dp" />
 
+            <LinearLayout style="@style/RowGroup">
+
             <!--
                 Apple iCloud link: "how do I get my tags again" is a Settings question, and this
                 is where people come to ask it. Not linked yet, it starts the link; linked, it
@@ -145,11 +147,7 @@
                 app:sectionSubtitle="@{@string/settings_home_assistant_subtitle}"
                 app:title="@{@string/home_assistant}" />
 
-            <com.google.android.material.divider.MaterialDivider
-                android:id="@+id/settings_accounts_divider"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp" />
+            </LinearLayout>
 
         </LinearLayout>
 
@@ -168,6 +166,8 @@
                 android:id="@+id/settings_section_appearance"
                 style="@style/SettingsSectionHeading"
                 android:text="@string/settings_section_appearance" />
+
+            <LinearLayout style="@style/RowGroup">
 
             <include
                 android:id="@+id/setting_app_theme"
@@ -255,16 +255,14 @@
                 app:onClick="@{onClickMapProvider}"
                 />
 
-            <com.google.android.material.divider.MaterialDivider
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:layout_marginBottom="10dp" />
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/settings_section_tags"
                 style="@style/SettingsSectionHeading"
                 android:text="@string/settings_section_tags" />
+
+            <LinearLayout style="@style/RowGroup">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -459,16 +457,14 @@
                 app:sectionSubtitle="@{historyRetentionSubtitle}"
                 app:title="@{@string/history_retention_title}" />
 
-            <com.google.android.material.divider.MaterialDivider
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:layout_marginBottom="10dp" />
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/settings_section_app"
                 style="@style/SettingsSectionHeading"
                 android:text="@string/settings_section_app" />
+
+            <LinearLayout style="@style/RowGroup">
 
             <!-- The version, and the opt-in GitHub check for a newer one. See UpdateOffer. -->
             <include
@@ -534,6 +530,8 @@
                 app:onClick="@{onClickEraseAllData}"
                 app:sectionSubtitle="@{@string/erase_all_data_subtitle}"
                 app:title="@{@string/erase_all_data_title}" />
+
+            </LinearLayout>
 
         </LinearLayout>
 

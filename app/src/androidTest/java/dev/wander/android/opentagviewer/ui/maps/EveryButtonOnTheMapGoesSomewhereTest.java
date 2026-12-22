@@ -2,6 +2,7 @@ package dev.wander.android.opentagviewer.ui.maps;
 
 import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.click;
+import static androidx.test.espresso.action.ViewActions.replaceText;
 import static androidx.test.espresso.action.ViewActions.scrollTo;
 import static androidx.test.espresso.assertion.ViewAssertions.doesNotExist;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
@@ -14,6 +15,7 @@ import static androidx.test.espresso.intent.matcher.IntentMatchers.hasType;
 import static androidx.test.espresso.matcher.RootMatchers.isDialog;
 import static androidx.test.espresso.matcher.RootMatchers.isPlatformPopup;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
+import static androidx.test.espresso.matcher.ViewMatchers.isSelected;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
 import static androidx.test.platform.app.InstrumentationRegistry.getInstrumentation;
@@ -199,46 +201,59 @@ public class EveryButtonOnTheMapGoesSomewhereTest {
     }
 
     /**
-     * <b>Navigate-to hands the tag's position to whatever opens maps.</b>
+     * <b>Directions hands the tag's position to a maps application that is there.</b>
      *
-     * <p>This is the control that was dead on every current device. It named
-     * {@code com.google.android.apps.maps} explicitly, and from Android 11 an application cannot
-     * see a package it has not declared in {@code <queries>} - so {@code resolveActivity}
-     * returned null whether or not Google Maps was installed, and the button logged and did
-     * nothing.
-     *
-     * <p>Two things are asserted, and the second is the point: that an intent goes out at all,
-     * and that it names <b>no package</b>. Pinning the absence is what stops the hard-coding
-     * coming back - it reads like a reasonable thing to add, and it would send everyone who
-     * chose a different maps application into a dead end again.
+     * <p>This control was dead on every current device once: it named
+     * {@code com.google.android.apps.maps} without declaring it in {@code <queries>}, so from
+     * Android 11 {@code resolveActivity} returned null and the button logged and did nothing.
+     * The card now lets somebody pick Google Maps or Waze, so a package can be named - and this
+     * device has neither, which is the case that must still open something.
      */
     @Test
-    public void navigateToOpensWhicheverMapsApplicationTheUserHas() {
-        // **Waited on for a reason that is not obvious from the button.** It is on screen from
-        // the moment the map opens, but onClickNavigateTo returns early when there are no tag
-        // cards yet - so pressing it too soon does nothing at all, and the failure is "no intent
-        // was sent", which reads as the navigation being broken rather than as being early.
+    public void directionsOpenWhicheverMapsApplicationTheUserHas() {
+        // Pressed before the cards exist there is nothing to press, which reads as "no view".
         this.waitForTheCards();
 
-        Eventually.check(() -> onView(withId(R.id.button_navigate_to))
-                .check(matches(isDisplayed())));
-        onView(withId(R.id.button_navigate_to)).perform(click());
+        onView(theFirstCard(R.id.device_directions_button)).perform(scrollTo(), click());
 
         Eventually.check(() -> intended(allOf(
                 hasAction(Intent.ACTION_VIEW),
                 hasDataString(startsWith("geo:")))));
 
-        assertTrue("navigate-to named a package again, so every maps application except that"
-                        + " one is shut out - and on Android 11 and up package visibility hides"
-                        + " the named one too, which makes the button do nothing at all",
-                this.theOutgoingMapsIntentNamesNoPackage());
+        assertTrue("directions named a package although neither Google Maps nor Waze is here",
+                Intents.getIntents().stream()
+                        .filter(sent -> String.valueOf(sent.getData()).startsWith("geo:"))
+                        .allMatch(sent -> sent.getPackage() == null));
     }
 
-    private boolean theOutgoingMapsIntentNamesNoPackage() {
-        return Intents.getIntents().stream()
-                .filter(sent -> sent.getData() != null
-                        && String.valueOf(sent.getData()).startsWith("geo:"))
-                .allMatch(sent -> sent.getPackage() == null);
+    /** Waze is not on this device: picking it says so and keeps the choice where it was. */
+    @Test
+    public void anApplicationThatIsNotInstalledCannotBePicked() {
+        this.waitForTheCards();
+
+        onView(theFirstCard(R.id.open_with_waze)).perform(scrollTo(), click());
+
+        onView(theFirstCard(R.id.open_with_other)).check(matches(isSelected()));
+        onView(theFirstCard(R.id.open_with_waze)).check(matches(not(isSelected())));
+    }
+
+    /** The search field opens everything on the account, and narrows as somebody types. */
+    @Test
+    public void theSearchFieldFindsATagByName() {
+        this.waitForTheCards();
+
+        onView(withId(R.id.map_search)).perform(click());
+        Eventually.check(() -> onView(withId(R.id.findmy_sheet_search)).inRoot(isDialog())
+                .check(matches(isDisplayed())));
+
+        onView(withId(R.id.findmy_sheet_search)).inRoot(isDialog())
+                .perform(replaceText("nothing is called this"));
+        Eventually.check(() -> onView(withId(R.id.findmy_sheet_empty)).inRoot(isDialog())
+                .check(matches(withText(R.string.map_search_nothing))));
+
+        onView(withId(R.id.findmy_sheet_search)).inRoot(isDialog()).perform(replaceText(""));
+        Eventually.check(() -> onView(withId(R.id.findmy_sheet_empty)).inRoot(isDialog())
+                .check(matches(not(isDisplayed()))));
     }
 
     // ------------------------------------------------------------------ helpers

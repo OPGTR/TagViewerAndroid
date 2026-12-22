@@ -9,6 +9,8 @@ import android.graphics.Path;
 import android.util.TypedValue;
 import android.view.View;
 
+import com.google.android.material.color.MaterialColors;
+
 import java.util.List;
 import java.util.Locale;
 
@@ -60,9 +62,10 @@ final class FakeMapView extends View {
 
         // Resolved from the drawing context, not from fixed colours, so this follows the theme
         // into dark mode and into a dynamic-colour scheme exactly as the pins themselves do.
-        final int ink = MarkerPalette.icon(context);
+        final int ink = MaterialColors.getColor(context,
+                com.google.android.material.R.attr.colorOnSurfaceVariant, Color.GRAY);
 
-        this.ground.setColor(MarkerPalette.fill(context));
+        this.ground.setColor(MaterialColors.getColor(context, android.R.attr.colorBackground, Color.WHITE));
         this.ground.setStyle(Paint.Style.FILL);
 
         this.grid.setColor(withAlpha(ink, 0x22));
@@ -94,9 +97,24 @@ final class FakeMapView extends View {
 
         canvas.drawRect(0, 0, this.getWidth(), this.getHeight(), this.ground);
         this.drawGraticule(canvas);
+        this.drawAccuracy(canvas, camera, pixelsPerDegree, centreX, centreY);
         this.drawLines(canvas, camera, pixelsPerDegree, centreX, centreY);
         this.drawPins(canvas, camera, pixelsPerDegree, centreX, centreY);
         this.drawCaption(canvas, camera);
+    }
+
+    private void drawAccuracy(
+            final Canvas canvas, final IMapProvider.CameraPosition camera,
+            final double pixelsPerDegree, final float centreX, final float centreY) {
+        final double[] circle = this.provider.accuracyCircle();
+        if (circle == null) {
+            return;
+        }
+        final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+        fill.setColor((int) circle[3]);
+        canvas.drawCircle(x(circle[1], camera, pixelsPerDegree, centreX),
+                y(circle[0], camera, pixelsPerDegree, centreY),
+                (float) (circle[2] / 111_320 * pixelsPerDegree), fill);
     }
 
     private void drawGraticule(final Canvas canvas) {
@@ -154,9 +172,10 @@ final class FakeMapView extends View {
 
             final Bitmap icon = marker.getIconBitmap();
             if (icon != null) {
-                // Bottom-centre anchored, which is where a pin's point is - the same anchor the
-                // real providers use, so a pin drawn here sits over the same spot.
-                canvas.drawBitmap(icon, x - icon.getWidth() / 2f, y - icon.getHeight(), null);
+                // The marker's own anchor, as the real providers do: the bottom for a pin, whose
+                // point is there, and the middle for a round marker.
+                canvas.drawBitmap(icon, x - icon.getWidth() / 2f,
+                        y - icon.getHeight() * marker.getAnchorY(), null);
             } else {
                 this.drawDefaultPin(canvas, x, y);
             }
