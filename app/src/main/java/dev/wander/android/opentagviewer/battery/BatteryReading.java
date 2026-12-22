@@ -46,6 +46,18 @@ public final class BatteryReading {
     }
 
     /**
+     * A Samsung battery: its level always, its percentage only when Samsung sent a number. A
+     * SmartTag usually sends a word, and a word shown as "15 %" would claim a precision nobody
+     * measured.
+     */
+    @Nullable
+    public static BatteryReading ofSamsung(final int percent, final boolean exact, final long atMs) {
+        final BatteryReading reading = ofPercent(percent, atMs, Source.SAMSUNG);
+        return reading == null || exact ? reading
+                : new BatteryReading(reading.level, null, atMs, Source.SAMSUNG);
+    }
+
+    /**
      * Samsung's words map to 100, 50, 15 and 5 (as HA-SmartThings-Find has them), and these
      * thresholds put each back on the level it came from.
      */

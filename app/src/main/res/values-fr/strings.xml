@@ -604,4 +604,9 @@ Cela utilise SmartThings Find comme le font les apps de Samsung, ce que Samsung 
     <string name="test_build_explained">Cette version de test vient de %1$s sur GitHub. À l\'ouverture, l\'app vérifie s\'il en existe une plus récente (au plus toutes les 30 minutes) et propose de l\'installer par-dessus, en gardant tes appareils et tes réglages.</string>
     <string name="updates_subtitle_test">Version de test n°%1$d</string>
     <string name="updates_subtitle_test_available">Version de test n°%1$d · n°%2$d disponible</string>
+    <string name="reported_by_apple_nearby">Signalé par un appareil Apple à proximité</string>
+    <string name="reported_by_galaxy_nearby">Signalé par un appareil Galaxy à proximité</string>
+    <string name="reported_by_android_nearby">Signalé par un appareil Android à proximité</string>
+    <string name="reported_by_this_phone">Capté par ce téléphone</string>
+    <string name="battery_percent">%1$d %%</string>
 </resources>

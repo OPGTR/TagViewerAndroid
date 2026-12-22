@@ -604,4 +604,9 @@ Samsung のアプリと同じ方法で SmartThings Find を使いますが、Sam
     <string name="test_build_explained">このテストビルドは GitHub の %1$s から提供されています。アプリを開くと最大 30 分ごとに新しいビルドを確認し、デバイスと設定を残したまま上書きインストールを提案します。</string>
     <string name="updates_subtitle_test">テストビルド %1$d</string>
     <string name="updates_subtitle_test_available">テストビルド %1$d · ビルド %2$d あり</string>
+    <string name="reported_by_apple_nearby">近くの Apple デバイスが報告</string>
+    <string name="reported_by_galaxy_nearby">近くの Galaxy デバイスが報告</string>
+    <string name="reported_by_android_nearby">近くの Android デバイスが報告</string>
+    <string name="reported_by_this_phone">このスマートフォンが受信</string>
+    <string name="battery_percent">%1$d%%</string>
 </resources>

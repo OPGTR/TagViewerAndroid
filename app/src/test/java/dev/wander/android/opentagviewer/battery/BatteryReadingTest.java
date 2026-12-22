@@ -46,6 +46,16 @@ public class BatteryReadingTest {
         assertNull(BatteryReading.ofPercent(-1, 1, BatteryReading.Source.SAMSUNG));
     }
 
+    /** Samsung's words give a level and no percentage; only a number it sent is shown as one. */
+    @Test
+    public void aSamsungWordIsALevelNotAPercentage() {
+        final BatteryReading word = BatteryReading.ofSamsung(5, false, 1);
+        assertEquals(BatteryLevel.VERY_LOW, word.level);
+        assertNull(word.percent);
+        assertEquals(Integer.valueOf(64), BatteryReading.ofSamsung(64, true, 1).percent);
+        assertNull(BatteryReading.ofSamsung(-1, true, 1));
+    }
+
     @Test
     public void aReadingSurvivesStorage() {
         final BatteryReading r = new BatteryReading(BatteryLevel.LOW, 15, 1798200000000L, BatteryReading.Source.SAMSUNG);

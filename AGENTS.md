@@ -971,6 +971,12 @@ shapes known (`BatteryReading.levelOfStatusByte`, and `LocationReportFields` for
 report this phone wrote, which for an AirTag 2nd generation near its owner carries a DULT byte.
 SharedPreferences, not Room: a column would be a migration (rule 1) for a value only overwritten.
 
+**A percentage is shown only when a source measured one.** Samsung usually sends a word (FULL,
+MEDIUM, LOW, VERY_LOW), which `SamsungFindApi.batteryPercent` turns into 100/50/15/5 for ordering;
+shown as "5 %" that claimed a precision nobody measured. `BatteryReading.ofSamsung` keeps the level
+and drops the number unless Samsung sent digits. A reading with the same time replaces the stored
+one, so a corrected reading is not refused for being "no newer".
+
 ---
 
 ## Building and testing

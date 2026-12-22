@@ -604,4 +604,9 @@ This uses SmartThings Find the way Samsung\'s own apps do, which Samsung does no
     <string name="test_build_explained">This test build comes from %1$s on GitHub. When the app opens it checks for a newer one, at most every half hour, and offers to install it over this one, keeping your devices and settings.</string>
     <string name="updates_subtitle_test">Test build %1$d</string>
     <string name="updates_subtitle_test_available">Test build %1$d · Build %2$d available</string>
+    <string name="reported_by_apple_nearby">Reported by an Apple device nearby</string>
+    <string name="reported_by_galaxy_nearby">Reported by a Galaxy device nearby</string>
+    <string name="reported_by_android_nearby">Reported by an Android device nearby</string>
+    <string name="reported_by_this_phone">Heard by this phone</string>
+    <string name="battery_percent">%1$d%%</string>
 </resources>

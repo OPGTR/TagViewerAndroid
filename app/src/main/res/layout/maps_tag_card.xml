@@ -181,6 +181,23 @@
                             android:visibility="gone"
                             tools:visibility="visible" />
                     </LinearLayout>
+
+                    <!--
+                        What kind of device reported the position: an Apple device or a Galaxy
+                        nearby, or this phone. Neither network says which device it was - the
+                        finder stays anonymous by design - so this is the most there is to say.
+                        Its own line, as the time beside the battery is already a full one.
+                    -->
+                    <TextView
+                        android:id="@+id/device_reported_by"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/nunito_semi_bold"
+                        android:textColor="?attr/colorOutline"
+                        android:textSize="12sp"
+                        android:visibility="gone"
+                        tools:text="Reported by a Galaxy device nearby"
+                        tools:visibility="visible" />
                 </LinearLayout>
 
             </LinearLayout>

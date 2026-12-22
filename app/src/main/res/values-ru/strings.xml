@@ -604,4 +604,9 @@ SmartThings Find используется так же, как в приложе�
     <string name="test_build_explained">Эта тестовая сборка взята из %1$s на GitHub. При открытии приложение не чаще раза в полчаса проверяет, нет ли более новой, и предлагает установить её поверх, сохранив устройства и настройки.</string>
     <string name="updates_subtitle_test">Тестовая сборка %1$d</string>
     <string name="updates_subtitle_test_available">Тестовая сборка %1$d · доступна %2$d</string>
+    <string name="reported_by_apple_nearby">Сообщено находившимся рядом устройством Apple</string>
+    <string name="reported_by_galaxy_nearby">Сообщено находившимся рядом устройством Galaxy</string>
+    <string name="reported_by_android_nearby">Сообщено находившимся рядом устройством Android</string>
+    <string name="reported_by_this_phone">Пойман этим телефоном</string>
+    <string name="battery_percent">%1$d %%</string>
 </resources>

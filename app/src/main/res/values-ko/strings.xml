@@ -604,4 +604,9 @@ Samsung 앱과 같은 방식으로 SmartThings Find를 사용하지만 Samsung�
     <string name="test_build_explained">이 테스트 빌드는 GitHub의 %1$s에서 제공됩니다. 앱을 열 때 최대 30분마다 새 빌드를 확인하고, 기기와 설정을 유지한 채 덮어서 설치하도록 제안합니다.</string>
     <string name="updates_subtitle_test">테스트 빌드 %1$d</string>
     <string name="updates_subtitle_test_available">테스트 빌드 %1$d · 빌드 %2$d 사용 가능</string>
+    <string name="reported_by_apple_nearby">근처의 Apple 기기가 보고함</string>
+    <string name="reported_by_galaxy_nearby">근처의 Galaxy 기기가 보고함</string>
+    <string name="reported_by_android_nearby">근처의 Android 기기가 보고함</string>
+    <string name="reported_by_this_phone">이 휴대전화가 수신함</string>
+    <string name="battery_percent">%1$d%%</string>
 </resources>

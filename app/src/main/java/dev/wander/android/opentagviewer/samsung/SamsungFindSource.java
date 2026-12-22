@@ -64,8 +64,8 @@ public final class SamsungFindSource implements ReportSources.Samsung {
             final BeaconLocationReport report = toReport(location);
             if (report != null) {
                 reports.add(report);
-                this.battery.put(beaconId, BatteryReading.ofPercent(location.batteryPercent,
-                        location.timestampMs, BatteryReading.Source.SAMSUNG));
+                this.battery.put(beaconId, BatteryReading.ofSamsung(location.batteryPercent,
+                        location.batteryIsExact, location.timestampMs));
             }
             session.lastProblem(report == null ? SamsungSession.NO_LOCATION : "");
             return reports;

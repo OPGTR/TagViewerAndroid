@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
 import dev.wander.android.opentagviewer.R;
+import dev.wander.android.opentagviewer.ble.FindMyAdvertisement;
 import dev.wander.android.opentagviewer.ble.TagLocator;
 import dev.wander.android.opentagviewer.ui.find.FindNearbyView;
 
@@ -121,6 +122,45 @@ public class FindMyLayoutTest {
                     ((TextView) wallet.findViewById(R.id.findmy_row_detail)).getText().toString());
             assertEquals("no distance for an item in hand", View.GONE,
                     wallet.findViewById(R.id.findmy_row_distance).getVisibility());
+        }
+    }
+
+    /**
+     * Every row's battery ends at the same place, whether or not the row has a distance under
+     * it. It used to follow the name, so it sat mid-row on rows with a distance and at the edge
+     * on the rest. The percentage shows only when the source gave one.
+     */
+    @Test
+    public void everyBatteryEndsAtTheSameEdgeAndShowsAPercentageOnlyWhenKnown() {
+        final List<FindMyList.Row> rows = new ArrayList<>();
+        rows.add(FindMyList.Row.builder().beaconId("car").name("Dacia").hasLocation(true)
+                .address("Rue du Galz").lastSeenMs(System.currentTimeMillis()).distanceMetres(10.0)
+                .battery(FindMyAdvertisement.BatteryLevel.VERY_LOW).build());
+        rows.add(FindMyList.Row.builder().beaconId("wallet").name("Portefeuille").hasLocation(true)
+                .address("Rue du Galz").lastSeenMs(System.currentTimeMillis()).distanceMetres(20.0)
+                .battery(FindMyAdvertisement.BatteryLevel.MEDIUM).batteryPercent(64).build());
+        rows.add(FindMyList.Row.builder().beaconId("bag").name("Sac à dos").hasLocation(true)
+                .withYou(true).battery(FindMyAdvertisement.BatteryLevel.FULL).build());
+        rows.add(FindMyList.Row.builder().beaconId("keys").name("Clé").hasLocation(false).build());
+        for (final Context context : List.of(this.light, this.dark)) {
+            final LinearLayout list = this.inflateSheet(context, rows, FindMyListSheet.Kind.ITEMS,
+                    new ArrayList<>()).findViewById(R.id.findmy_sheet_rows);
+            final int[] ends = new int[3];
+            for (int i = 0; i < 3; i++) {
+                final View battery = list.getChildAt(i).findViewById(R.id.findmy_row_battery);
+                assertEquals(View.VISIBLE, battery.getVisibility());
+                assertTrue(battery.getWidth() > 0);
+                final int[] at = new int[2];
+                battery.getLocationInWindow(at);
+                ends[i] = at[0] + battery.getWidth();
+            }
+            assertEquals("a battery above a distance must end where one without does", ends[2], ends[0]);
+            assertEquals(ends[2], ends[1]);
+            assertEquals(View.GONE, list.getChildAt(0).findViewById(R.id.findmy_row_battery_percent).getVisibility());
+            final TextView percent = list.getChildAt(1).findViewById(R.id.findmy_row_battery_percent);
+            assertEquals(View.VISIBLE, percent.getVisibility());
+            assertEquals(context.getString(R.string.battery_percent, 64), percent.getText().toString());
+            assertEquals(View.GONE, list.getChildAt(3).findViewById(R.id.findmy_row_battery_group).getVisibility());
         }
     }
 

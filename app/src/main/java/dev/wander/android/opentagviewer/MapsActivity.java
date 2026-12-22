@@ -68,6 +68,7 @@ import dev.wander.android.opentagviewer.ui.maps.MapMarker;
 import dev.wander.android.opentagviewer.ui.maps.MapPolyline;
 import dev.wander.android.opentagviewer.ui.maps.MarkerPalette;
 import dev.wander.android.opentagviewer.ui.maps.NearbyBatteryIcon;
+import dev.wander.android.opentagviewer.ui.maps.ReportedBy;
 import com.google.android.libraries.places.api.Places;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -982,6 +983,8 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
         NearbyBatteryIcon.show(card.findViewById(R.id.device_nearby_battery),
                 sighting.getBatteryLevel() != null ? sighting.getBatteryLevel()
                         : this.knownBatteryOf(sighting.getBeaconId()));
+        // Heard right now, by this phone: the line above says so already
+        card.findViewById(R.id.device_reported_by).setVisibility(GONE);
 
         // Never negative: nowMs can be a hair behind seenAtMs when this runs right off the scan
         // callback, before the clock the caller reads has ticked past it.
@@ -2809,6 +2812,8 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
                     .address(geocoding.isEmpty() ? null : geocoding.get(0).getAddressLine(0))
                     .heardNearbyNow(this.nearbySightings.freshFor(info.getBeaconId(), now) != null)
                     .battery(this.knownBatteryOf(info.getBeaconId()))
+                    .batteryPercent(this.knownBattery.get(info.getBeaconId()) == null ? null
+                            : this.knownBattery.get(info.getBeaconId()).percent)
                     .build());
         }
         return inputs;
@@ -3127,15 +3132,11 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
                         now,
                         DateUtils.MINUTE_IN_MILLIS
                 ).toString();
-                // Only Google is named: Apple is every other card's source, and labelling all of
-                // them would change the row for everyone who never set Google up
-                final String source = LocationReport.PROVENANCE_GOOGLE.equals(lastLocation.getProvenance())
-                        ? this.getString(R.string.source_google)
-                        : LocationReport.PROVENANCE_SAMSUNG.equals(lastLocation.getProvenance())
-                        ? this.getString(R.string.source_samsung)
-                        : null;
-                final String updated = this.getString(R.string.last_updated_x, timeAgo);
-                deviceLastUpdate.setText(source == null ? updated : updated + " · " + source);
+                deviceLastUpdate.setText(this.getString(R.string.last_updated_x, timeAgo));
+                // What kind of device found it - its own line, see maps_tag_card.xml
+                final TextView reportedBy = v.findViewById(R.id.device_reported_by);
+                reportedBy.setText(ReportedBy.of(lastLocation.getProvenance()));
+                reportedBy.setVisibility(VISIBLE);
                 // Nothing live to pulse for once the sighting has aged out. The battery is the
                 // last level any source gave - a level an hour old is still roughly the level.
                 ((ImageView) v.findViewById(R.id.device_nearby_pulse)).setVisibility(GONE);

@@ -604,4 +604,9 @@ Home Assistant 收到的就是本 App 收到的內容：地圖開啟時取得的
     <string name="test_build_explained">此測試版本來自 GitHub 上的 %1$s。App 開啟時最多每半小時檢查一次是否有更新的版本，並提供覆蓋安裝，保留你的裝置和設定。</string>
     <string name="updates_subtitle_test">測試版本 %1$d</string>
     <string name="updates_subtitle_test_available">測試版本 %1$d · 可用版本 %2$d</string>
+    <string name="reported_by_apple_nearby">由附近的 Apple 裝置回報</string>
+    <string name="reported_by_galaxy_nearby">由附近的 Galaxy 裝置回報</string>
+    <string name="reported_by_android_nearby">由附近的 Android 裝置回報</string>
+    <string name="reported_by_this_phone">由此手機接收</string>
+    <string name="battery_percent">%1$d%%</string>
 </resources>

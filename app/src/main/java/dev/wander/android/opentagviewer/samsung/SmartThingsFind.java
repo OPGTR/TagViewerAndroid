@@ -90,14 +90,25 @@ public final class SmartThingsFind {
         public final long accuracyM;
         public final long timestampMs;
         public final int batteryPercent;
+        /**
+         * Whether {@link #batteryPercent} is a number Samsung sent, rather than one standing in
+         * for its words (FULL, MEDIUM, LOW, VERY_LOW): only a real one is shown as a percentage.
+         */
+        public final boolean batteryIsExact;
 
         Location(final double latitude, final double longitude, final long accuracyM,
                  final long timestampMs, final int batteryPercent) {
+            this(latitude, longitude, accuracyM, timestampMs, batteryPercent, false);
+        }
+
+        Location(final double latitude, final double longitude, final long accuracyM,
+                 final long timestampMs, final int batteryPercent, final boolean batteryIsExact) {
             this.latitude = latitude;
             this.longitude = longitude;
             this.accuracyM = accuracyM;
             this.timestampMs = timestampMs;
             this.batteryPercent = batteryPercent;
+            this.batteryIsExact = batteryIsExact;
         }
     }
 
@@ -330,7 +341,9 @@ public final class SmartThingsFind {
         if (battery == null) {
             battery = first(item, "battery", "batteryLevel");
         }
-        return new Location(lat, lon, accuracy, when, SamsungFindApi.batteryPercent(battery));
+        final int percent = SamsungFindApi.batteryPercent(battery);
+        return new Location(lat, lon, accuracy, when, percent,
+                percent >= 0 && battery != null && battery.trim().matches("\\d{1,3}"));
     }
 
     /**

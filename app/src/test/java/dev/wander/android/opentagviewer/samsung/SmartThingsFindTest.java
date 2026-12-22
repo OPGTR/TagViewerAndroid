@@ -1,6 +1,7 @@
 package dev.wander.android.opentagviewer.samsung;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
@@ -172,6 +173,20 @@ public class SmartThingsFindTest {
                 + "\"geolocations\":[{\"latitude\":\"48\",\"longitude\":\"7\",\"lastUpdateTime\":\"1798200000\"}]}]}"), "t").timestampMs);
         assertNull(SmartThingsFind.parseLocation(new JSONObject("{\"items\":[{\"stDid\":\"t\","
                 + "\"geolocations\":[{\"latitude\":\"0\",\"longitude\":\"0\",\"lastUpdateTime\":\"1798200000000\"}]}]}"), "t"));
+    }
+
+    @Test
+    public void aBatteryWordIsNotTakenForAMeasuredPercentage() throws Exception {
+        final String geo = "{\"items\":[{\"stDid\":\"t\",\"geolocations\":[{\"latitude\":\"48\","
+                + "\"longitude\":\"7\",\"lastUpdateTime\":\"1798200000000\",\"battery\":\"%s\"}]}]}";
+        final SmartThingsFind.Location word = SmartThingsFind.parseLocation(
+                new JSONObject(String.format(geo, "VERY_LOW")), "t");
+        assertEquals(5, word.batteryPercent);
+        assertFalse(word.batteryIsExact);
+        final SmartThingsFind.Location number = SmartThingsFind.parseLocation(
+                new JSONObject(String.format(geo, "64")), "t");
+        assertEquals(64, number.batteryPercent);
+        assertTrue(number.batteryIsExact);
     }
 
     @Test

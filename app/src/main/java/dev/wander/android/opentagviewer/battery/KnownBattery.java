@@ -38,7 +38,7 @@ public final class KnownBattery {
             return;
         }
         final BatteryReading stored = this.get(beaconId);
-        if (stored != null && stored.atMs >= reading.atMs) {
+        if (stored != null && stored.atMs > reading.atMs) {
             return;
         }
         // A tag in earshot says the same thing every second or two: write it once in a while

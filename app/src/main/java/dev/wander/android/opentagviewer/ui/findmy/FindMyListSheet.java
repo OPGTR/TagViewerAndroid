@@ -106,7 +106,7 @@ public final class FindMyListSheet {
             }
 
             ((TextView) v.findViewById(R.id.findmy_row_detail)).setText(detailFor(context, row, now));
-            NearbyBatteryIcon.show(v.findViewById(R.id.findmy_row_battery), row.getBattery());
+            bindBattery(v, row);
 
             final TextView distance = v.findViewById(R.id.findmy_row_distance);
             if (row.getDistanceMetres() != null && !row.isWithYou()) {
@@ -129,6 +129,20 @@ public final class FindMyListSheet {
             empty.setVisibility(VISIBLE);
         } else {
             empty.setVisibility(GONE);
+        }
+    }
+
+    /** The battery icon, with its percentage beside it when the source gave one. */
+    static void bindBattery(final View row, final FindMyList.Row data) {
+        final View group = row.findViewById(R.id.findmy_row_battery_group);
+        final TextView percent = row.findViewById(R.id.findmy_row_battery_percent);
+        NearbyBatteryIcon.show(row.findViewById(R.id.findmy_row_battery), data.getBattery());
+        group.setVisibility(data.getBattery() == null ? GONE : VISIBLE);
+        if (data.getBattery() != null && data.getBatteryPercent() != null) {
+            percent.setText(row.getContext().getString(R.string.battery_percent, data.getBatteryPercent()));
+            percent.setVisibility(VISIBLE);
+        } else {
+            percent.setVisibility(GONE);
         }
     }
 

@@ -45,6 +45,8 @@ public final class FindMyList {
         private final boolean heardNearbyNow;
         /** The last battery level known from any source, or null. */
         @Nullable private final FindMyAdvertisement.BatteryLevel battery;
+        /** Its percentage, when the source gave one (Samsung does, Apple does not). */
+        @Nullable private final Integer batteryPercent;
     }
 
     /** One row, ready to draw. */
@@ -62,6 +64,7 @@ public final class FindMyList {
         /** Metres from the phone, or null if either position is unknown. */
         @Nullable private final Double distanceMetres;
         @Nullable private final FindMyAdvertisement.BatteryLevel battery;
+        @Nullable private final Integer batteryPercent;
     }
 
     /** Which tab. */
@@ -88,6 +91,7 @@ public final class FindMyList {
                     .address(in.getAddress())
                     .lastSeenMs(in.getLastSeenMs())
                     .battery(in.getBattery())
+                    .batteryPercent(in.getBattery() == null ? null : in.getBatteryPercent())
                     .distanceMetres(located && myLat != null && myLon != null
                             ? metresBetween(myLat, myLon, in.getLatitude(), in.getLongitude())
                             : null)
