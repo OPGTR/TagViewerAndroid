@@ -52,12 +52,12 @@ public final class RoundMarkers {
                                              @DrawableRes final int icon, final boolean tint,
                                              final boolean selected) {
         final int accent = MaterialColors.getColor(context,
-                com.google.android.material.R.attr.colorPrimary, 0xFFF2AA63);
+                com.google.android.material.R.attr.colorPrimary, 0xFF62D3BE);
         final int fill = selected
-                ? MaterialColors.getColor(context, com.google.android.material.R.attr.colorTertiary, 0xFFFF8F80)
+                ? MaterialColors.getColor(context, com.google.android.material.R.attr.colorTertiary, 0xFF4FC3D9)
                 : ContextCompat.getColor(context, R.color.glass_solid_mid);
         final int onFill = selected
-                ? MaterialColors.getColor(context, com.google.android.material.R.attr.colorOnTertiary, 0xFF3B0A05)
+                ? MaterialColors.getColor(context, com.google.android.material.R.attr.colorOnTertiary, 0xFF00212A)
                 : accent;
         final String key = String.format(Locale.ROOT, "%s|%d|%b|%b|%x|%x", emoji, icon, tint, selected, fill, onFill);
         final Bitmap cached = CACHE.get(key);

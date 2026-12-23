@@ -191,7 +191,7 @@
     <string name="icloud_found_x_tags">在你的 Apple 帳戶中找到 %1$d 個標籤</string>
     <string name="icloud_x_were_not_tags">此帳戶中另有 %1$d 項沒有定位金鑰，因此無法被找到。</string>
     <string name="settings_icloud_switch">從我的 Apple 帳戶讀取標籤</string>
-    <string name="settings_icloud_switch_summary">關閉後將停止讀取你的標籤列表。這不會把 OpenTagViewer 從你的 Apple 裝置列表中移除——那需要你在 Apple 的設定中自行操作。</string>
+    <string name="settings_icloud_switch_summary">關閉後將停止讀取你的標籤列表。這不會把 Find It 從你的 Apple 裝置列表中移除——那需要你在 Apple 的設定中自行操作。</string>
     <string name="icloud_results_title">你的 Apple 帳戶中的內容</string>
     <string name="icloud_unlock_action">解鎖</string>
     <string name="icloud_results_done">完成</string>
@@ -381,7 +381,7 @@
     <string name="history_import_legacy_title">歷史記錄匯出檔版本過舊</string>
     <string name="history_import_legacy_message">此匯出檔無法安全識別標籤，因此不能還原其中的歷史記錄。請使用目前的應用程式建立新的歷史記錄 ZIP，然後匯入新檔案。</string>
     <string name="history_import_invalid_title">不支援此歷史記錄檔</string>
-    <string name="history_import_invalid_message">請選擇由 Android 版 OpenTagViewer 的「匯出歷史記錄」建立且未損壞的 ZIP。</string>
+    <string name="history_import_invalid_message">請選擇由 Android 版 Find It 的「匯出歷史記錄」建立且未損壞的 ZIP。</string>
     <string name="history_import_failed_title">無法匯入歷史記錄</string>
     <string name="history_import_failed_message">未匯入任何歷史記錄。請重試或選擇其他歷史記錄 ZIP。</string>
     <string name="error_report_body_history_import">應用程式無法從所選檔案還原歷史記錄，也無法確定原因，因此再次嘗試同一檔案可能無法解決問題。
@@ -397,7 +397,7 @@
     <string name="login_failed_icloud_refused">密碼和驗證碼都通過了，但接著 Apple 沒有為此帳戶開放 iCloud。這與服務條款無關。以同樣方式登入的其他應用程式也回報，從未在 Apple 裝置上使用過的 Apple ID 會出現這種情況；登入 appleid.apple.com 並補齊帳戶資訊——例如新增付款方式——通常就能解決。只是等待通常沒有用。</string>
     <string name="anisette_login_crashes_here">Apple 的登入函式庫在這支手機上會當機，因此這一步改由伺服器完成。其他功能一切正常。我們還不知道為什麼會在部分手機上發生，附上你的機型回報會有幫助。</string>
     <string name="anisette_report_crash">回報這支手機</string>
-    <string name="anisette_crash_report_body">Apple 的登入函式庫在這支手機上一載入就會當機。它在大多數手機上都能正常運作，我們還不知道受影響的手機有什麼共通點。\n\nOpenTagViewer 現在改用伺服器完成這一步，因此你可以正常登入和使用 App。附上下方資訊的回報能幫助我們找到原因。</string>
+    <string name="anisette_crash_report_body">Apple 的登入函式庫在這支手機上一載入就會當機。它在大多數手機上都能正常運作，我們還不知道受影響的手機有什麼共通點。\n\nFind It 現在改用伺服器完成這一步，因此你可以正常登入和使用 App。附上下方資訊的回報能幫助我們找到原因。</string>
     <string name="login_failed_refused_before_password">Apple 在檢查你的密碼之前就拒絕開始登入此 Apple ID，所以重新輸入密碼沒有用。請確認你能否在 account.apple.com 登入，以及 Apple 是否在那裡要求你做什麼。遠端伺服器會以另一台裝置的身分出現在 Apple 面前，值得一試。Apple 的回覆：%1$s</string>
     <string name="extra_sources_explainer">實驗性功能。透過你自己的 googlefind 服務定位 Google 帳戶中的追蹤器。可將其新增為裝置，或連結到某個裝置，讓兩個網路的報告顯示在同一個標記上。</string>
     <string name="google_find_hub_explainer">透過 googlefind 服務取得你 Google 帳戶中追蹤器的報告。只在重新整理標籤時要求新位置。</string>
@@ -599,7 +599,7 @@ Home Assistant 收到的就是本 App 收到的內容：地圖開啟時取得的
     <string name="test_build_install_number">安裝版本 %1$d</string>
     <string name="test_build_downloading">正在下載測試版本 %1$d…</string>
     <string name="test_build_download_failed">無法下載更新：%1$s</string>
-    <string name="test_build_allow_install">請允許 OpenTagViewer 安裝應用程式，然後再次輕觸「安裝」。</string>
+    <string name="test_build_allow_install">請允許 Find It 安裝應用程式，然後再次輕觸「安裝」。</string>
     <string name="test_build_up_to_date">你已經是最新的測試版本。</string>
     <string name="test_build_explained">此測試版本來自 GitHub 上的 %1$s。App 開啟時最多每半小時檢查一次是否有更新的版本，並提供覆蓋安裝，保留你的裝置和設定。</string>
     <string name="updates_subtitle_test">測試版本 %1$d</string>
@@ -640,4 +640,5 @@ Home Assistant 收到的就是本 App 收到的內容：地圖開啟時取得的
     <string name="kind_openhaystack">OpenHaystack</string>
     <string name="kind_find_my">尋找</string>
     <string name="panel_hide">隱藏面板</string>
+    <string name="based_on_opentagviewer">基於 OpenTagViewer</string>
 </resources>

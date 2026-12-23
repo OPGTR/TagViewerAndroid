@@ -3312,7 +3312,7 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
                 .id(LINE_TO_THE_TAG)
                 .points(PointerCurve.between(me.getLatitude(), me.getLongitude(), lat, lon))
                 .color(MaterialColors.getColor(this,
-                        com.google.android.material.R.attr.colorPrimary, 0xFFF2AA63))
+                        com.google.android.material.R.attr.colorPrimary, 0xFF62D3BE))
                 .width(4 * dp)
                 .dotted(true)
                 .pattern(new float[] {0.1f, 9 * dp})

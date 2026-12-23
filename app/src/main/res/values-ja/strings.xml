@@ -191,7 +191,7 @@
     <string name="icloud_found_x_tags">Apple アカウントで %1$d 個のタグが見つかりました</string>
     <string name="icloud_x_were_not_tags">このアカウントの他の %1$d 件には位置情報の鍵がなく、何も見つけられません。</string>
     <string name="settings_icloud_switch">Apple アカウントからタグを読み取る</string>
-    <string name="settings_icloud_switch_summary">オフにするとタグ一覧の読み取りを停止します。Apple のデバイス一覧から OpenTagViewer が削除されるわけではありません。それは Apple の設定でご自身で行ってください。</string>
+    <string name="settings_icloud_switch_summary">オフにするとタグ一覧の読み取りを停止します。Apple のデバイス一覧から Find It が削除されるわけではありません。それは Apple の設定でご自身で行ってください。</string>
     <string name="icloud_results_title">Apple アカウントの内容</string>
     <string name="icloud_unlock_action">ロック解除</string>
     <string name="icloud_results_done">完了</string>
@@ -381,7 +381,7 @@
     <string name="history_import_legacy_title">履歴エクスポートが古すぎます</string>
     <string name="history_import_legacy_message">このエクスポートはタグを安全に識別できないため、履歴を復元できません。現在のアプリで新しい履歴 ZIP を作成し、そのファイルをインポートしてください。</string>
     <string name="history_import_invalid_title">履歴ファイルはサポートされていません</string>
-    <string name="history_import_invalid_message">Android 版 OpenTagViewer の「履歴をエクスポート」で作成した、破損していない ZIP を選択してください。</string>
+    <string name="history_import_invalid_message">Android 版 Find It の「履歴をエクスポート」で作成した、破損していない ZIP を選択してください。</string>
     <string name="history_import_failed_title">履歴をインポートできませんでした</string>
     <string name="history_import_failed_message">履歴はインポートされませんでした。もう一度試すか、別の履歴 ZIP を選択してください。</string>
     <string name="error_report_body_history_import">選択したファイルから履歴を復元できず、アプリはその原因を特定できませんでした。そのため、同じファイルでもう一度試しても解決しない可能性があります。
@@ -397,7 +397,7 @@ Appleが要求を拒否しただけなら、少し待ってからもう一度お
     <string name="login_failed_icloud_refused">パスワードと確認コードは受け付けられましたが、その後 Apple がこのアカウントの iCloud を開きませんでした。これは利用規約の問題ではありません。同じ方法でサインインする他のアプリでも、Apple 製デバイスで一度も使われたことのない Apple ID でこれが起きると報告されています。appleid.apple.com にサインインし、支払い方法の追加などアカウント情報を入力すると解消することがほとんどです。待つだけでは通常は解消しません。</string>
     <string name="anisette_login_crashes_here">Apple のサインイン用ライブラリがこの端末ではクラッシュするため、この手順はサーバーが代わりに行います。その他の機能は通常どおり使えます。一部の端末で起きる原因はまだ分かっていません。お使いの機種を添えて報告していただけると助かります。</string>
     <string name="anisette_report_crash">この端末を報告</string>
-    <string name="anisette_crash_report_body">この端末では、Apple のサインイン用ライブラリが読み込み直後にクラッシュします。ほとんどの端末では問題なく動作しており、影響を受ける端末の共通点はまだ分かっていません。\n\nOpenTagViewer はこの手順にサーバーを使うようになったため、サインインもアプリの利用も通常どおりできます。下の情報を添えて報告していただくと、原因の特定に役立ちます。</string>
+    <string name="anisette_crash_report_body">この端末では、Apple のサインイン用ライブラリが読み込み直後にクラッシュします。ほとんどの端末では問題なく動作しており、影響を受ける端末の共通点はまだ分かっていません。\n\nFind It はこの手順にサーバーを使うようになったため、サインインもアプリの利用も通常どおりできます。下の情報を添えて報告していただくと、原因の特定に役立ちます。</string>
     <string name="login_failed_refused_before_password">Apple はパスワードを確認する前に、この Apple ID へのサインインの開始を拒否しました。パスワードを入力し直しても解決しません。account.apple.com にサインインできるか、そこで Apple から何か求められていないかを確認してください。リモートサーバーを使うと Apple には別のデバイスとして見えるので、試す価値があります。Apple の応答: %1$s</string>
     <string name="extra_sources_explainer">試験運用中の機能です。自分の googlefind サービス経由で Google アカウントのトラッカーを探します。デバイスとして追加するか、デバイスにリンクして両方のネットワークのレポートを 1 つのマーカーに表示できます。</string>
     <string name="google_find_hub_explainer">googlefind サービス経由の、Google アカウントのトラッカーのレポート。新しい位置はタグを更新したときだけ要求します。</string>
@@ -599,7 +599,7 @@ Samsung のアプリと同じ方法で SmartThings Find を使いますが、Sam
     <string name="test_build_install_number">ビルド %1$d をインストール</string>
     <string name="test_build_downloading">テストビルド %1$d をダウンロード中…</string>
     <string name="test_build_download_failed">アップデートをダウンロードできませんでした：%1$s</string>
-    <string name="test_build_allow_install">OpenTagViewer にアプリのインストールを許可してから、もう一度「インストール」をタップしてください。</string>
+    <string name="test_build_allow_install">Find It にアプリのインストールを許可してから、もう一度「インストール」をタップしてください。</string>
     <string name="test_build_up_to_date">最新のテストビルドです。</string>
     <string name="test_build_explained">このテストビルドは GitHub の %1$s から提供されています。アプリを開くと最大 30 分ごとに新しいビルドを確認し、デバイスと設定を残したまま上書きインストールを提案します。</string>
     <string name="updates_subtitle_test">テストビルド %1$d</string>
@@ -640,4 +640,5 @@ Samsung のアプリと同じ方法で SmartThings Find を使いますが、Sam
     <string name="kind_openhaystack">OpenHaystack</string>
     <string name="kind_find_my">探す</string>
     <string name="panel_hide">パネルを隠す</string>
+    <string name="based_on_opentagviewer">OpenTagViewer をもとに作成</string>
 </resources>

@@ -113,7 +113,7 @@ public final class FoundNotifier {
                 new NotificationCompat.Builder(context, CHANNEL_ID)
                         .setContentTitle(context.getString(R.string.found_title, name))
                         .setContentText(text)
-                        .setSmallIcon(R.drawable.ic_launcher_monochrome)
+                        .setSmallIcon(R.drawable.ic_notification)
                         .setPriority(NotificationCompat.PRIORITY_HIGH)
                         .setCategory(NotificationCompat.CATEGORY_STATUS)
                         .setContentIntent(show)

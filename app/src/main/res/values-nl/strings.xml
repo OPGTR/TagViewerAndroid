@@ -191,7 +191,7 @@ Je tags en hun locatiegeschiedenis blijven op deze telefoon staan — er is niet
     <string name="icloud_found_x_tags">%1$d tags gevonden in je Apple-account</string>
     <string name="icloud_x_were_not_tags">%1$d andere items in dit account hebben geen locatiesleutel, dus niets kan ze vinden.</string>
     <string name="settings_icloud_switch">Mijn tags uit mijn Apple-account lezen</string>
-    <string name="settings_icloud_switch_summary">Dit uitzetten stopt het lezen van je taglijst. Het verwijdert OpenTagViewer niet uit je Apple-apparaatlijst — dat doe je zelf in de instellingen van Apple.</string>
+    <string name="settings_icloud_switch_summary">Dit uitzetten stopt het lezen van je taglijst. Het verwijdert Find It niet uit je Apple-apparaatlijst — dat doe je zelf in de instellingen van Apple.</string>
     <string name="icloud_results_title">Wat er in je Apple-account staat</string>
     <string name="icloud_unlock_action">Ontgrendelen</string>
     <string name="icloud_results_done">Klaar</string>
@@ -381,7 +381,7 @@ Je tags en hun locatiegeschiedenis blijven ongemoeid, en er is niets uit je Appl
     <string name="history_import_legacy_title">Geschiedenisexport is te oud</string>
     <string name="history_import_legacy_message">Deze export identificeert tags niet veilig, waardoor de geschiedenis niet kan worden hersteld. Maak met de huidige app een nieuwe geschiedenis-ZIP en importeer die.</string>
     <string name="history_import_invalid_title">Geschiedenisbestand niet ondersteund</string>
-    <string name="history_import_invalid_message">Kies een onbeschadigde ZIP die is gemaakt met Geschiedenis exporteren in OpenTagViewer voor Android.</string>
+    <string name="history_import_invalid_message">Kies een onbeschadigde ZIP die is gemaakt met Geschiedenis exporteren in Find It voor Android.</string>
     <string name="history_import_failed_title">Geschiedenis kon niet worden geïmporteerd</string>
     <string name="history_import_failed_message">Er is geen geschiedenis geïmporteerd. Probeer het opnieuw of kies een andere geschiedenis-ZIP.</string>
     <string name="error_report_body_history_import">De app kon de geschiedenis uit het gekozen bestand niet herstellen en kan niet bepalen waarom — opnieuw proberen met hetzelfde bestand helpt daarom mogelijk niet.
@@ -397,7 +397,7 @@ Als Apple het verzoek simpelweg weigerde, is even wachten en opnieuw proberen he
     <string name="login_failed_icloud_refused">Je wachtwoord en code zijn geaccepteerd, waarna Apple iCloud voor dit account niet heeft geopend. Dit gaat niet over de voorwaarden. Andere apps die op deze manier inloggen zien dit bij Apple ID\'s die nooit met een Apple-apparaat zijn gebruikt, en inloggen op appleid.apple.com en de accountgegevens aanvullen — bijvoorbeeld een betaalmethode toevoegen — lost het meestal op. Alleen wachten helpt doorgaans niet.</string>
     <string name="anisette_login_crashes_here">Apples aanmeldbibliotheek crasht op deze telefoon, dus doet een server deze stap. Al het andere werkt gewoon. We weten nog niet waarom dit op sommige telefoons gebeurt; een melding met jouw model helpt.</string>
     <string name="anisette_report_crash">Deze telefoon melden</string>
-    <string name="anisette_crash_report_body">Apples aanmeldbibliotheek crasht op deze telefoon zodra ze geladen wordt. Op de meeste telefoons werkt ze, en we weten nog niet wat de getroffen toestellen gemeen hebben.\n\nOpenTagViewer gebruikt voor die stap nu een server, dus je kunt gewoon aanmelden en de app normaal gebruiken. Een melding met de gegevens hieronder helpt ons de oorzaak te vinden.</string>
+    <string name="anisette_crash_report_body">Apples aanmeldbibliotheek crasht op deze telefoon zodra ze geladen wordt. Op de meeste telefoons werkt ze, en we weten nog niet wat de getroffen toestellen gemeen hebben.\n\nFind It gebruikt voor die stap nu een server, dus je kunt gewoon aanmelden en de app normaal gebruiken. Een melding met de gegevens hieronder helpt ons de oorzaak te vinden.</string>
     <string name="login_failed_refused_before_password">Apple weigerde het inloggen met deze Apple ID te starten voordat je wachtwoord werd gecontroleerd, dus opnieuw intypen helpt niet. Controleer of je kunt inloggen op account.apple.com en of Apple daar iets van je vraagt. Een externe server stelt zich bij Apple voor als een ander apparaat, dat is het proberen waard. Apple meldde: %1$s</string>
     <string name="extra_sources_explainer">Experimenteel. Vind de trackers in je Google-account via je eigen googlefind-service. Voeg ze toe als apparaat, of koppel ze aan een apparaat zodat de meldingen van beide netwerken op één markering staan.</string>
     <string name="google_find_hub_explainer">Meldingen van de trackers in je Google-account, via een googlefind-service. Nieuwe locaties worden alleen opgevraagd als je een tag vernieuwt.</string>
@@ -599,7 +599,7 @@ Dit gebruikt SmartThings Find zoals Samsungs eigen apps dat doen, wat Samsung ni
     <string name="test_build_install_number">Versie %1$d installeren</string>
     <string name="test_build_downloading">Testversie %1$d downloaden…</string>
     <string name="test_build_download_failed">De update kon niet worden gedownload: %1$s</string>
-    <string name="test_build_allow_install">Sta OpenTagViewer toe apps te installeren en tik daarna opnieuw op Installeren.</string>
+    <string name="test_build_allow_install">Sta Find It toe apps te installeren en tik daarna opnieuw op Installeren.</string>
     <string name="test_build_up_to_date">Je hebt de nieuwste testversie al.</string>
     <string name="test_build_explained">Deze testversie komt van %1$s op GitHub. Bij het openen zoekt de app hoogstens elk halfuur naar een nieuwere en biedt aan die eroverheen te installeren, met behoud van je apparaten en instellingen.</string>
     <string name="updates_subtitle_test">Testversie %1$d</string>
@@ -640,4 +640,5 @@ Dit gebruikt SmartThings Find zoals Samsungs eigen apps dat doen, wat Samsung ni
     <string name="kind_openhaystack">OpenHaystack</string>
     <string name="kind_find_my">Zoek mijn</string>
     <string name="panel_hide">Paneel verbergen</string>
+    <string name="based_on_opentagviewer">Gebaseerd op OpenTagViewer</string>
 </resources>

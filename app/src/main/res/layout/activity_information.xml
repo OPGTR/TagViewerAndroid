@@ -40,8 +40,7 @@
                 android:textAlignment="center">
 
                 <!--
-                    The same mark the sign-in screen opens with, and the same drawable - so it
-                    takes the theme's colours here too, including a wallpaper-derived one.
+                    The same mark the sign-in screen opens with, and the launcher icon.
 
                     Worth the space it occupies: this page had a large empty middle, and the app
                     was named in text three times over without ever being shown. It is also the
@@ -53,7 +52,7 @@
                     android:layout_height="96dp"
                     android:layout_marginBottom="16dp"
                     android:contentDescription="@string/app_name"
-                    app:srcCompat="@drawable/opentagviewer_icon_themed" />
+                    app:srcCompat="@drawable/app_mark" />
 
                 <TextView
                     android:id="@+id/appTitle"
@@ -74,6 +73,15 @@
                     android:text="@string/version_x"
                     android:textAlignment="center"
                     android:textSize="16sp" />
+
+                <!-- What this app was made from, and whose work most of it is: the names below. -->
+                <TextView
+                    android:id="@+id/appBasedOn"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/based_on_opentagviewer"
+                    android:textAlignment="center"
+                    android:textSize="14sp" />
 
                 <TextView
                     android:id="@+id/appAbout"

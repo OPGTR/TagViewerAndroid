@@ -1011,6 +1011,11 @@ call, and that is the only place to touch it**: a finger can stop the movement a
 undone at the end of an animation is sometimes never undone. Two translucent panels may not overlap,
 even for a frame, because the overlap shows darker: that is why they are traced as one outline.
 
+**This fork is called Find It**, and the mark is `drawable/app_mark` and the launcher icon, in the colours the
+theme is built on (green to blue). `OpenTagViewer` stays wherever it means the project this came from, the
+desktop exporter, a bundle's `via:`, or the identity Apple is given (rule 11): replace it only where a string
+means this app. Red is for alerts, and nothing else on the map uses it.
+
 Card text is tight at 360-400dp, and a Galaxy S25 Ultra is 384dp wide out of the box. `card_button` in
 `values/dimens.xml` is smaller below 400dp for that; check any change to that row at 384dp in French.
 

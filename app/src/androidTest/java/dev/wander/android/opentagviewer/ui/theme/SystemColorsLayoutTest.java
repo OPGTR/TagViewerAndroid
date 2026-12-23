@@ -79,7 +79,7 @@ public class SystemColorsLayoutTest {
     private static final int[] TILE_SUBJECTS = {
             R.drawable.pin_drop_tile_pin_filled,
             R.drawable.pin_drop_tile_empty_filled,
-            // The app mark on the login screen, whose two-tone fill comes from the theme.
+            // The mark of the OpenTagViewer exporter in the import list, two tones of the theme.
             R.drawable.opentagviewer_icon_themed,
     };
 

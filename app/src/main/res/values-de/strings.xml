@@ -191,7 +191,7 @@ Ihre Tags und deren Standortverlauf bleiben auf diesem Telefon – es ist nichts
     <string name="icloud_found_x_tags">%1$d Tags in deinem Apple-Konto gefunden</string>
     <string name="icloud_x_were_not_tags">%1$d weitere Einträge in diesem Konto haben keinen Ortungsschlüssel und können daher nicht gefunden werden.</string>
     <string name="settings_icloud_switch">Meine Tags aus meinem Apple-Konto lesen</string>
-    <string name="settings_icloud_switch_summary">Wenn du dies deaktivierst, wird deine Tag-Liste nicht mehr gelesen. OpenTagViewer wird dadurch nicht aus deiner Apple-Geräteliste entfernt — das musst du in den Einstellungen von Apple selbst tun.</string>
+    <string name="settings_icloud_switch_summary">Wenn du dies deaktivierst, wird deine Tag-Liste nicht mehr gelesen. Find It wird dadurch nicht aus deiner Apple-Geräteliste entfernt — das musst du in den Einstellungen von Apple selbst tun.</string>
     <string name="icloud_results_title">Was in deinem Apple-Konto ist</string>
     <string name="icloud_unlock_action">Entsperren</string>
     <string name="icloud_results_done">Fertig</string>
@@ -381,7 +381,7 @@ Deine Tags und ihr Standortverlauf sind davon nicht betroffen, und aus deinem Ap
     <string name="history_import_legacy_title">Verlaufsexport ist zu alt</string>
     <string name="history_import_legacy_message">Dieser Export identifiziert Tags nicht zuverlässig, daher kann sein Verlauf nicht wiederhergestellt werden. Erstelle mit der aktuellen App eine neue Verlaufs-ZIP und importiere stattdessen diese Datei.</string>
     <string name="history_import_invalid_title">Verlaufsdatei nicht unterstützt</string>
-    <string name="history_import_invalid_message">Wähle eine unbeschädigte ZIP-Datei, die mit „Verlauf exportieren“ in OpenTagViewer für Android erstellt wurde.</string>
+    <string name="history_import_invalid_message">Wähle eine unbeschädigte ZIP-Datei, die mit „Verlauf exportieren“ in Find It für Android erstellt wurde.</string>
     <string name="history_import_failed_title">Verlauf konnte nicht importiert werden</string>
     <string name="history_import_failed_message">Es wurde kein Verlauf importiert. Versuche es erneut oder wähle eine andere Verlaufs-ZIP.</string>
     <string name="error_report_body_history_import">Die App konnte den Verlauf aus der ausgewählten Datei nicht wiederherstellen und kann nicht feststellen, warum — ein erneuter Versuch mit derselben Datei hilft daher möglicherweise nicht.
@@ -397,7 +397,7 @@ Wenn Apple die Anfrage lediglich abgelehnt hat, lohnt es sich, zu warten und es 
     <string name="login_failed_icloud_refused">Dein Passwort und dein Code wurden akzeptiert, danach hat Apple iCloud für dieses Konto nicht freigegeben. Es geht dabei nicht um Nutzungsbedingungen. Andere Apps, die sich auf diesem Weg anmelden, sehen das bei Apple-IDs, die noch nie mit einem Apple-Gerät verwendet wurden, und sich bei appleid.apple.com anzumelden und die Kontodaten zu vervollständigen — etwa eine Zahlungsmethode hinzuzufügen — behebt es meistens. Bloßes Warten hilft in der Regel nicht.</string>
     <string name="anisette_login_crashes_here">Apples Anmeldebibliothek stürzt auf diesem Handy ab, daher übernimmt ein Server diesen Schritt. Alles andere funktioniert normal. Warum das auf manchen Handys passiert, wissen wir noch nicht – ein Bericht mit deinem Modell hilft.</string>
     <string name="anisette_report_crash">Dieses Handy melden</string>
-    <string name="anisette_crash_report_body">Apples Anmeldebibliothek stürzt auf diesem Handy ab, sobald sie geladen wird. Auf den meisten Handys funktioniert sie, und wir wissen noch nicht, was die betroffenen gemeinsam haben.\n\nOpenTagViewer nutzt für diesen Schritt jetzt einen Server, du kannst dich also anmelden und die App normal verwenden. Ein Bericht mit den Angaben unten hilft uns, die Ursache zu finden.</string>
+    <string name="anisette_crash_report_body">Apples Anmeldebibliothek stürzt auf diesem Handy ab, sobald sie geladen wird. Auf den meisten Handys funktioniert sie, und wir wissen noch nicht, was die betroffenen gemeinsam haben.\n\nFind It nutzt für diesen Schritt jetzt einen Server, du kannst dich also anmelden und die App normal verwenden. Ein Bericht mit den Angaben unten hilft uns, die Ursache zu finden.</string>
     <string name="login_failed_refused_before_password">Apple hat die Anmeldung mit dieser Apple-ID abgelehnt, bevor dein Passwort geprüft wurde. Es erneut einzugeben hilft also nicht. Prüfe, ob du dich auf account.apple.com anmelden kannst und ob Apple dort etwas von dir verlangt. Ein Remote-Server stellt sich Apple als anderes Gerät vor, einen Versuch ist das wert. Apple meldete: %1$s</string>
     <string name="extra_sources_explainer">Experimentell. Orte die Tracker deines Google-Kontos über deinen eigenen googlefind-Dienst. Sie lassen sich als Geräte hinzufügen oder mit einem Gerät verknüpfen, sodass die Berichte beider Netzwerke auf einer Markierung erscheinen.</string>
     <string name="google_find_hub_explainer">Berichte der Tracker in deinem Google-Konto über einen googlefind-Dienst. Neue Standorte werden nur beim Aktualisieren eines Tags angefordert.</string>
@@ -599,7 +599,7 @@ Das nutzt SmartThings Find so wie Samsungs eigene Apps, was Samsung nicht dokume
     <string name="test_build_install_number">Version %1$d installieren</string>
     <string name="test_build_downloading">Testversion %1$d wird heruntergeladen…</string>
     <string name="test_build_download_failed">Das Update konnte nicht heruntergeladen werden: %1$s</string>
-    <string name="test_build_allow_install">Erlaube OpenTagViewer, Apps zu installieren, und tippe dann erneut auf „Installieren“.</string>
+    <string name="test_build_allow_install">Erlaube Find It, Apps zu installieren, und tippe dann erneut auf „Installieren“.</string>
     <string name="test_build_up_to_date">Du hast bereits die neueste Testversion.</string>
     <string name="test_build_explained">Diese Testversion stammt von %1$s auf GitHub. Beim Öffnen sucht die App höchstens alle 30 Minuten nach einer neueren und bietet an, sie darüber zu installieren – deine Geräte und Einstellungen bleiben erhalten.</string>
     <string name="updates_subtitle_test">Testversion %1$d</string>
@@ -640,4 +640,5 @@ Das nutzt SmartThings Find so wie Samsungs eigene Apps, was Samsung nicht dokume
     <string name="kind_openhaystack">OpenHaystack</string>
     <string name="kind_find_my">Wo ist?</string>
     <string name="panel_hide">Bereich ausblenden</string>
+    <string name="based_on_opentagviewer">Basiert auf OpenTagViewer</string>
 </resources>

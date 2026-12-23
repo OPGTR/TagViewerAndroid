@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name" translatable="false">OpenTagViewer</string>
+    <string name="app_name" translatable="false">Find It</string>
     <string name="nav_header_title">Android Studio</string>
     <string name="nav_header_subtitle" translatable="false">android.studio@android.com</string>
     <string name="nav_header_desc">Navigation header</string>
@@ -225,7 +225,7 @@ Your tags and their location history stay on this phone — nothing has been los
     <string name="icloud_found_x_tags">Found %1$d tags in your Apple account</string>
     <string name="icloud_x_were_not_tags">%1$d other items on this account carry no location key, so nothing can find them.</string>
     <string name="settings_icloud_switch">Read my tags from my Apple account</string>
-    <string name="settings_icloud_switch_summary">Turning this off stops reading your tag list. It does not remove OpenTagViewer from your Apple device list — that is yours to do in Apple’s own settings.</string>
+    <string name="settings_icloud_switch_summary">Turning this off stops reading your tag list. It does not remove Find It from your Apple device list — that is yours to do in Apple’s own settings.</string>
     <string name="icloud_results_title">What is on your Apple account</string>
     <string name="icloud_unlock_action">Unlock</string>
     <string name="icloud_results_done">Done</string>
@@ -415,7 +415,7 @@ Your tags and their location history are not affected, and nothing was removed f
     <string name="history_import_legacy_title">History export is too old</string>
     <string name="history_import_legacy_message">This export does not identify tags safely, so its history cannot be restored. Create a new Export History ZIP with the current app and import that file instead.</string>
     <string name="history_import_invalid_title">History file not supported</string>
-    <string name="history_import_invalid_message">Choose an undamaged ZIP created by Export History in OpenTagViewer for Android.</string>
+    <string name="history_import_invalid_message">Choose an undamaged ZIP created by Export History in Find It for Android.</string>
     <string name="history_import_failed_title">History could not be imported</string>
     <string name="history_import_failed_message">No history was imported. Try again, or choose another Export History ZIP.</string>
     <string name="error_report_body_history_import">The app could not restore history from the file you picked, and cannot say why — so trying again with the same file may not help.
@@ -430,7 +430,7 @@ If Apple simply refused the request, waiting and trying again is worth doing fir
     <string name="login_failed_icloud_refused">Your password and code were accepted, and then Apple would not open iCloud for this account. This is not about terms of service. Other apps that sign in this way see it on Apple IDs that have never been used with an Apple device, and signing in at appleid.apple.com and completing the account details — adding a payment method, for instance — is what usually clears it. Waiting on its own generally does not.</string>
     <string name="anisette_login_crashes_here">Apple\'s sign-in library crashes on this phone, so a server does this step instead. Everything else works normally. We don\'t know why it happens on some phones yet, and a report naming yours helps.</string>
     <string name="anisette_report_crash">Report this phone</string>
-    <string name="anisette_crash_report_body">Apple\'s sign-in library crashes as soon as it loads on this phone. It works on most phones, and we do not know yet what the affected ones have in common.\n\nOpenTagViewer now uses a server for that step, so you can sign in and use the app normally. A report with the details below is what helps us find the cause.</string>
+    <string name="anisette_crash_report_body">Apple\'s sign-in library crashes as soon as it loads on this phone. It works on most phones, and we do not know yet what the affected ones have in common.\n\nFind It now uses a server for that step, so you can sign in and use the app normally. A report with the details below is what helps us find the cause.</string>
     <string name="login_failed_refused_before_password">Apple refused to start signing in to this Apple ID before your password was checked, so retyping it will not help. Check that you can sign in at account.apple.com and whether Apple asks anything of you there. Trying a remote server presents Apple with a different device, which is worth a try. Apple said: %1$s</string>
     <string name="extra_sources_explainer">Experimental. Locate the trackers in your Google account through your own googlefind service. They can be added as devices, or linked to a device so both networks\' reports show on one marker.</string>
     <string name="google_find_hub" translatable="false">Google Find Hub</string>
@@ -634,7 +634,7 @@ This uses SmartThings Find the way Samsung\'s own apps do, which Samsung does no
     <string name="test_build_install_number">Install build %1$d</string>
     <string name="test_build_downloading">Downloading test build %1$d…</string>
     <string name="test_build_download_failed">The update could not be downloaded: %1$s</string>
-    <string name="test_build_allow_install">Allow OpenTagViewer to install apps, then press Install again.</string>
+    <string name="test_build_allow_install">Allow Find It to install apps, then press Install again.</string>
     <string name="test_build_up_to_date">You have the latest test build.</string>
     <string name="test_build_explained">This test build comes from %1$s on GitHub. When the app opens it checks for a newer one, at most every half hour, and offers to install it over this one, keeping your devices and settings.</string>
     <string name="updates_subtitle_test">Test build %1$d</string>
@@ -675,4 +675,5 @@ This uses SmartThings Find the way Samsung\'s own apps do, which Samsung does no
     <string name="kind_openhaystack">OpenHaystack</string>
     <string name="kind_find_my">Find My</string>
     <string name="panel_hide">Hide the panel</string>
+    <string name="based_on_opentagviewer">Based on OpenTagViewer</string>
 </resources>

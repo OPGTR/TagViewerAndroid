@@ -302,7 +302,7 @@ android {
 
             // Distinct launcher name, otherwise a debug install sits next to a real one
             // with an identical icon and label and there is no way to tell them apart.
-            manifestPlaceholders["appLabel"] = "OpenTagViewer (debug)"
+            manifestPlaceholders["appLabel"] = "Find It test"
         }
     }
     compileOptions {

@@ -191,7 +191,7 @@
     <string name="icloud_found_x_tags">В учётной записи Apple найдено меток: %1$d</string>
     <string name="icloud_x_were_not_tags">Ещё %1$d записей в этой учётной записи не содержат ключа геолокации, поэтому найти их невозможно.</string>
     <string name="settings_icloud_switch">Читать мои метки из учётной записи Apple</string>
-    <string name="settings_icloud_switch_summary">Отключение прекращает чтение списка меток. OpenTagViewer при этом не удаляется из списка устройств Apple — это нужно сделать самому в настройках Apple.</string>
+    <string name="settings_icloud_switch_summary">Отключение прекращает чтение списка меток. Find It при этом не удаляется из списка устройств Apple — это нужно сделать самому в настройках Apple.</string>
     <string name="icloud_results_title">Что есть в вашей учётной записи Apple</string>
     <string name="icloud_unlock_action">Разблокировать</string>
     <string name="icloud_results_done">Готово</string>
@@ -381,7 +381,7 @@
     <string name="history_import_legacy_title">Экспорт истории слишком старый</string>
     <string name="history_import_legacy_message">Этот экспорт не позволяет надёжно определить метки, поэтому историю нельзя восстановить. Создайте новый ZIP-файл истории в текущей версии приложения и импортируйте его.</string>
     <string name="history_import_invalid_title">Файл истории не поддерживается</string>
-    <string name="history_import_invalid_message">Выберите неповреждённый ZIP-файл, созданный командой «Экспорт истории» в OpenTagViewer для Android.</string>
+    <string name="history_import_invalid_message">Выберите неповреждённый ZIP-файл, созданный командой «Экспорт истории» в Find It для Android.</string>
     <string name="history_import_failed_title">Не удалось импортировать историю</string>
     <string name="history_import_failed_message">История не была импортирована. Повторите попытку или выберите другой ZIP-файл истории.</string>
     <string name="error_report_body_history_import">Приложению не удалось восстановить историю из выбранного файла, и определить причину невозможно — повторная попытка с тем же файлом может не помочь.
@@ -397,7 +397,7 @@
     <string name="login_failed_icloud_refused">Пароль и код были приняты, но затем Apple не открыла iCloud для этой учётной записи. Дело не в условиях использования. Другие приложения, которые входят таким же образом, сталкиваются с этим на Apple ID, ни разу не использовавшихся с устройством Apple, и вход на appleid.apple.com с заполнением данных учётной записи — например, добавлением способа оплаты — обычно решает проблему. Просто подождать, как правило, не помогает.</string>
     <string name="anisette_login_crashes_here">Библиотека входа Apple падает на этом телефоне, поэтому этот шаг выполняет сервер. Всё остальное работает как обычно. Мы пока не знаем, почему это происходит на некоторых телефонах, — отчёт с моделью вашего телефона поможет.</string>
     <string name="anisette_report_crash">Сообщить об этом телефоне</string>
-    <string name="anisette_crash_report_body">На этом телефоне библиотека входа Apple падает сразу после загрузки. На большинстве телефонов она работает, и мы пока не знаем, что общего у затронутых устройств.\n\nТеперь OpenTagViewer использует для этого шага сервер, так что вы можете войти и пользоваться приложением как обычно. Отчёт с данными ниже поможет нам найти причину.</string>
+    <string name="anisette_crash_report_body">На этом телефоне библиотека входа Apple падает сразу после загрузки. На большинстве телефонов она работает, и мы пока не знаем, что общего у затронутых устройств.\n\nТеперь Find It использует для этого шага сервер, так что вы можете войти и пользоваться приложением как обычно. Отчёт с данными ниже поможет нам найти причину.</string>
     <string name="login_failed_refused_before_password">Apple отказалась начинать вход с этим Apple ID ещё до проверки пароля, поэтому вводить его заново бесполезно. Проверьте, можете ли вы войти на account.apple.com и не требует ли Apple там чего-либо. Удалённый сервер представляется Apple другим устройством — это стоит попробовать. Ответ Apple: %1$s</string>
     <string name="extra_sources_explainer">Экспериментальная функция. Определяйте местоположение трекеров вашего аккаунта Google через собственный сервис googlefind. Их можно добавить как устройства или связать с устройством, чтобы отчёты обеих сетей были на одной метке.</string>
     <string name="google_find_hub_explainer">Отчёты трекеров вашего аккаунта Google через сервис googlefind. Новые местоположения запрашиваются только при обновлении метки.</string>
@@ -599,7 +599,7 @@ SmartThings Find используется так же, как в приложе�
     <string name="test_build_install_number">Установить сборку %1$d</string>
     <string name="test_build_downloading">Загрузка тестовой сборки %1$d…</string>
     <string name="test_build_download_failed">Не удалось загрузить обновление: %1$s</string>
-    <string name="test_build_allow_install">Разрешите OpenTagViewer устанавливать приложения, затем снова нажмите «Установить».</string>
+    <string name="test_build_allow_install">Разрешите Find It устанавливать приложения, затем снова нажмите «Установить».</string>
     <string name="test_build_up_to_date">У вас последняя тестовая сборка.</string>
     <string name="test_build_explained">Эта тестовая сборка взята из %1$s на GitHub. При открытии приложение не чаще раза в полчаса проверяет, нет ли более новой, и предлагает установить её поверх, сохранив устройства и настройки.</string>
     <string name="updates_subtitle_test">Тестовая сборка %1$d</string>
@@ -640,4 +640,5 @@ SmartThings Find используется так же, как в приложе�
     <string name="kind_openhaystack">OpenHaystack</string>
     <string name="kind_find_my">Локатор</string>
     <string name="panel_hide">Скрыть панель</string>
+    <string name="based_on_opentagviewer">На основе OpenTagViewer</string>
 </resources>

@@ -192,7 +192,7 @@ Vos balises et leur historique de position restent sur ce téléphone — rien n
     <string name="icloud_found_x_tags">%1$d balises trouvées dans votre compte Apple</string>
     <string name="icloud_x_were_not_tags">%1$d autres éléments de ce compte n’ont pas de clé de localisation ; rien ne peut donc les trouver.</string>
     <string name="settings_icloud_switch">Lire mes balises depuis mon compte Apple</string>
-    <string name="settings_icloud_switch_summary">Désactiver cette option arrête la lecture de votre liste de balises. Cela ne retire pas OpenTagViewer de la liste de vos appareils Apple — c’est à vous de le faire dans les réglages d’Apple.</string>
+    <string name="settings_icloud_switch_summary">Désactiver cette option arrête la lecture de votre liste de balises. Cela ne retire pas Find It de la liste de vos appareils Apple — c’est à vous de le faire dans les réglages d’Apple.</string>
     <string name="icloud_results_title">Ce que contient votre compte Apple</string>
     <string name="icloud_unlock_action">Déverrouiller</string>
     <string name="icloud_results_done">Terminé</string>
@@ -382,7 +382,7 @@ Vos tags et leur historique de position ne sont pas touchés, et rien n’a ét�
     <string name="history_import_legacy_title">L’exportation de l’historique est trop ancienne</string>
     <string name="history_import_legacy_message">Cette exportation n’identifie pas les balises de manière fiable ; son historique ne peut donc pas être restauré. Créez un nouveau fichier ZIP d’historique avec l’application actuelle et importez-le à la place.</string>
     <string name="history_import_invalid_title">Fichier d’historique non pris en charge</string>
-    <string name="history_import_invalid_message">Choisissez un fichier ZIP intact créé par « Exporter l’historique » dans OpenTagViewer pour Android.</string>
+    <string name="history_import_invalid_message">Choisissez un fichier ZIP intact créé par « Exporter l’historique » dans Find It pour Android.</string>
     <string name="history_import_failed_title">Impossible d’importer l’historique</string>
     <string name="history_import_failed_message">Aucun historique n’a été importé. Réessayez ou choisissez un autre fichier ZIP d’historique.</string>
     <string name="error_report_body_history_import">L’application n’a pas pu restaurer l’historique depuis le fichier sélectionné et ne peut pas en déterminer la raison — réessayer avec le même fichier risque donc de ne pas fonctionner.
@@ -397,7 +397,7 @@ Si Apple a simplement refusé la requête, il vaut mieux attendre et réessayer.
     <string name="login_failed_icloud_refused">Votre mot de passe et votre code ont été acceptés, puis Apple n\'a pas ouvert iCloud pour ce compte. Il ne s\'agit pas des conditions d\'utilisation. D\'autres applications qui se connectent de cette façon le rencontrent sur des identifiants Apple qui n\'ont jamais été utilisés avec un appareil Apple, et se connecter sur appleid.apple.com puis compléter les informations du compte — ajouter un moyen de paiement, par exemple — suffit généralement à débloquer la situation. Attendre seul n\'y suffit pas en général.</string>
     <string name="anisette_login_crashes_here">La bibliothèque de connexion d\'Apple plante sur ce téléphone, un serveur se charge donc de cette étape. Tout le reste fonctionne normalement. Nous ne savons pas encore pourquoi cela arrive sur certains téléphones : un rapport indiquant le vôtre nous aide.</string>
     <string name="anisette_report_crash">Signaler ce téléphone</string>
-    <string name="anisette_crash_report_body">La bibliothèque de connexion d\'Apple plante dès son chargement sur ce téléphone. Elle fonctionne sur la plupart des téléphones, et nous ne savons pas encore ce que les appareils concernés ont en commun.\n\nOpenTagViewer utilise désormais un serveur pour cette étape : vous pouvez vous connecter et utiliser l\'app normalement. Un rapport avec les informations ci-dessous nous aide à trouver la cause.</string>
+    <string name="anisette_crash_report_body">La bibliothèque de connexion d\'Apple plante dès son chargement sur ce téléphone. Elle fonctionne sur la plupart des téléphones, et nous ne savons pas encore ce que les appareils concernés ont en commun.\n\nFind It utilise désormais un serveur pour cette étape : vous pouvez vous connecter et utiliser l\'app normalement. Un rapport avec les informations ci-dessous nous aide à trouver la cause.</string>
     <string name="login_failed_refused_before_password">Apple a refusé de commencer la connexion à cet identifiant Apple avant même de vérifier votre mot de passe : le saisir à nouveau ne changera rien. Vérifiez que vous pouvez vous connecter sur account.apple.com et si Apple vous y demande quelque chose. Un serveur distant présente un autre appareil à Apple, cela vaut la peine d\'essayer. Apple a répondu : %1$s</string>
     <string name="extra_sources_explainer">Expérimental. Localisez les traceurs de votre compte Google via votre propre service googlefind. Ajoutez-les comme appareils, ou associez-les à un appareil pour afficher les rapports des deux réseaux sur un seul repère.</string>
     <string name="google_find_hub_explainer">Rapports des traceurs de votre compte Google, via un service googlefind. Les nouvelles positions ne sont demandées que lorsque vous actualisez une balise.</string>
@@ -599,7 +599,7 @@ Cela utilise SmartThings Find comme le font les apps de Samsung, ce que Samsung 
     <string name="test_build_install_number">Installer la n°%1$d</string>
     <string name="test_build_downloading">Téléchargement de la version de test n°%1$d…</string>
     <string name="test_build_download_failed">Impossible de télécharger la mise à jour : %1$s</string>
-    <string name="test_build_allow_install">Autorise OpenTagViewer à installer des applications, puis touche à nouveau « Installer ».</string>
+    <string name="test_build_allow_install">Autorise Find It à installer des applications, puis touche à nouveau « Installer ».</string>
     <string name="test_build_up_to_date">Tu as déjà la dernière version de test.</string>
     <string name="test_build_explained">Cette version de test vient de %1$s sur GitHub. À l\'ouverture, l\'app vérifie s\'il en existe une plus récente (au plus toutes les 30 minutes) et propose de l\'installer par-dessus, en gardant tes appareils et tes réglages.</string>
     <string name="updates_subtitle_test">Version de test n°%1$d</string>
@@ -640,4 +640,5 @@ Cela utilise SmartThings Find comme le font les apps de Samsung, ce que Samsung 
     <string name="kind_openhaystack">OpenHaystack</string>
     <string name="kind_find_my">Localiser</string>
     <string name="panel_hide">Masquer le panneau</string>
+    <string name="based_on_opentagviewer">Basé sur OpenTagViewer</string>
 </resources>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The launcher icon as a picture, for the screens that show it. Its own colours in every theme. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="72"
+    android:viewportHeight="72">
+    <path android:pathData="M22,0h28a22,22 0,0 1,22 22v28a22,22 0,0 1,-22 22h-28a22,22 0,0 1,-22 -22v-28a22,22 0,0 1,22 -22z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="20.2" android:startY="-7.4" android:endX="51.8" android:endY="79.4"
+                android:startColor="#35C3A8" android:endColor="#1470B8" />
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#FFFFFF" android:fillAlpha="0.22"
+        android:pathData="M36,36m-33,0a33,33 0,1 0,66 0a33,33 0,1 0,-66 0" />
+    <path android:fillColor="#FFFFFF" android:fillAlpha="0.38"
+        android:pathData="M36,36m-22,0a22,22 0,1 0,44 0a22,22 0,1 0,-44 0" />
+    <path android:fillColor="#FFFFFF" android:fillAlpha="1"
+        android:pathData="M36,36m-10.5,0a10.5,10.5 0,1 0,21 0a10.5,10.5 0,1 0,-21 0" />
+</vector>

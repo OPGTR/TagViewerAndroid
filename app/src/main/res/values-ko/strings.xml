@@ -191,7 +191,7 @@
     <string name="icloud_found_x_tags">Apple 계정에서 태그 %1$d개를 찾았습니다</string>
     <string name="icloud_x_were_not_tags">이 계정의 다른 %1$d개 항목에는 위치 키가 없어 아무것도 찾을 수 없습니다.</string>
     <string name="settings_icloud_switch">Apple 계정에서 내 태그 읽기</string>
-    <string name="settings_icloud_switch_summary">끄면 태그 목록 읽기를 중단합니다. Apple 기기 목록에서 OpenTagViewer가 제거되지는 않습니다. 그것은 Apple 설정에서 직접 하셔야 합니다.</string>
+    <string name="settings_icloud_switch_summary">끄면 태그 목록 읽기를 중단합니다. Apple 기기 목록에서 Find It가 제거되지는 않습니다. 그것은 Apple 설정에서 직접 하셔야 합니다.</string>
     <string name="icloud_results_title">Apple 계정에 있는 항목</string>
     <string name="icloud_unlock_action">잠금 해제</string>
     <string name="icloud_results_done">완료</string>
@@ -381,7 +381,7 @@
     <string name="history_import_legacy_title">기록 내보내기가 너무 오래됨</string>
     <string name="history_import_legacy_message">이 내보내기는 태그를 안전하게 식별하지 못하므로 기록을 복원할 수 없습니다. 현재 앱에서 새 기록 ZIP을 만든 후 해당 파일을 가져오세요.</string>
     <string name="history_import_invalid_title">지원되지 않는 기록 파일</string>
-    <string name="history_import_invalid_message">Android용 OpenTagViewer의 기록 내보내기에서 만든 손상되지 않은 ZIP을 선택하세요.</string>
+    <string name="history_import_invalid_message">Android용 Find It의 기록 내보내기에서 만든 손상되지 않은 ZIP을 선택하세요.</string>
     <string name="history_import_failed_title">기록을 가져올 수 없음</string>
     <string name="history_import_failed_message">기록을 가져오지 않았습니다. 다시 시도하거나 다른 기록 ZIP을 선택하세요.</string>
     <string name="error_report_body_history_import">선택한 파일에서 기록을 복원할 수 없었으며 앱에서 그 원인을 확인할 수 없습니다. 따라서 같은 파일로 다시 시도해도 해결되지 않을 수 있습니다.
@@ -397,7 +397,7 @@ Apple이 요청을 거부한 것뿐이라면 잠시 기다렸다가 다시 시�
     <string name="login_failed_icloud_refused">비밀번호와 인증 코드는 통과했지만, 그 뒤에 Apple이 이 계정의 iCloud를 열어 주지 않았습니다. 약관과는 관계가 없습니다. 같은 방식으로 로그인하는 다른 앱에서도 Apple 기기에서 한 번도 사용한 적이 없는 Apple ID에서 이런 일이 보고되며, appleid.apple.com에 로그인해 결제 수단 추가처럼 계정 정보를 채우면 대개 해결됩니다. 기다리는 것만으로는 보통 해결되지 않습니다.</string>
     <string name="anisette_login_crashes_here">Apple의 로그인 라이브러리가 이 휴대폰에서 충돌하므로 이 단계는 서버가 대신 처리합니다. 나머지는 모두 정상적으로 작동합니다. 일부 휴대폰에서 왜 이런 일이 생기는지 아직 모릅니다. 기기 모델을 알려 주시면 도움이 됩니다.</string>
     <string name="anisette_report_crash">이 휴대폰 신고하기</string>
-    <string name="anisette_crash_report_body">이 휴대폰에서는 Apple의 로그인 라이브러리가 불러오자마자 충돌합니다. 대부분의 휴대폰에서는 정상 작동하며, 영향을 받는 기기들의 공통점은 아직 모릅니다.\n\n이제 OpenTagViewer가 이 단계에 서버를 사용하므로 로그인하고 앱을 정상적으로 쓸 수 있습니다. 아래 정보와 함께 신고해 주시면 원인을 찾는 데 도움이 됩니다.</string>
+    <string name="anisette_crash_report_body">이 휴대폰에서는 Apple의 로그인 라이브러리가 불러오자마자 충돌합니다. 대부분의 휴대폰에서는 정상 작동하며, 영향을 받는 기기들의 공통점은 아직 모릅니다.\n\n이제 Find It가 이 단계에 서버를 사용하므로 로그인하고 앱을 정상적으로 쓸 수 있습니다. 아래 정보와 함께 신고해 주시면 원인을 찾는 데 도움이 됩니다.</string>
     <string name="login_failed_refused_before_password">Apple이 비밀번호를 확인하기 전에 이 Apple ID의 로그인 시작을 거부했습니다. 비밀번호를 다시 입력해도 해결되지 않습니다. account.apple.com에 로그인할 수 있는지, 그리고 Apple이 그곳에서 무언가를 요구하는지 확인하세요. 원격 서버를 사용하면 Apple에 다른 기기로 보이므로 시도해 볼 만합니다. Apple 응답: %1$s</string>
     <string name="extra_sources_explainer">실험적 기능입니다. 자체 googlefind 서비스로 Google 계정의 트래커를 찾습니다. 기기로 추가하거나 기기에 연결해 두 네트워크의 보고서를 하나의 마커에 표시할 수 있습니다.</string>
     <string name="google_find_hub_explainer">googlefind 서비스를 통한 Google 계정 트래커의 보고서. 새 위치는 태그를 새로 고칠 때만 요청합니다.</string>
@@ -599,7 +599,7 @@ Samsung 앱과 같은 방식으로 SmartThings Find를 사용하지만 Samsung�
     <string name="test_build_install_number">빌드 %1$d 설치</string>
     <string name="test_build_downloading">테스트 빌드 %1$d 다운로드 중…</string>
     <string name="test_build_download_failed">업데이트를 다운로드할 수 없습니다: %1$s</string>
-    <string name="test_build_allow_install">OpenTagViewer가 앱을 설치하도록 허용한 다음 설치를 다시 누르세요.</string>
+    <string name="test_build_allow_install">Find It가 앱을 설치하도록 허용한 다음 설치를 다시 누르세요.</string>
     <string name="test_build_up_to_date">최신 테스트 빌드를 사용 중입니다.</string>
     <string name="test_build_explained">이 테스트 빌드는 GitHub의 %1$s에서 제공됩니다. 앱을 열 때 최대 30분마다 새 빌드를 확인하고, 기기와 설정을 유지한 채 덮어서 설치하도록 제안합니다.</string>
     <string name="updates_subtitle_test">테스트 빌드 %1$d</string>
@@ -640,4 +640,5 @@ Samsung 앱과 같은 방식으로 SmartThings Find를 사용하지만 Samsung�
     <string name="kind_openhaystack">OpenHaystack</string>
     <string name="kind_find_my">나의 찾기</string>
     <string name="panel_hide">패널 숨기기</string>
+    <string name="based_on_opentagviewer">OpenTagViewer 기반</string>
 </resources>

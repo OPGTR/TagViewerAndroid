@@ -253,12 +253,12 @@ public final class HomeAssistantClient {
             payload = new JSONObject()
                     .put("device_id", device.deviceId)
                     .put("app_id", APP_ID)
-                    .put("app_name", "OpenTagViewer")
+                    .put("app_name", "Find It")
                     .put("app_version", appVersion)
                     .put("device_name", device.name)
                     .put("manufacturer", device.manufacturer)
                     .put("model", device.model)
-                    .put("os_name", "OpenTagViewer")
+                    .put("os_name", "Find It")
                     .put("os_version", appVersion)
                     // No push token in app_data: Home Assistant then creates no notify service
                     // for a tag, which could only ever fail.

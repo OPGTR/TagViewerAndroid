@@ -735,7 +735,7 @@ public class NearbyScanService extends Service {
                 .setContentTitle(this.getString(R.string.left_behind_title,
                         this.namesByBeaconId.getOrDefault(beaconId, beaconId)))
                 .setContentText(this.getString(R.string.left_behind_text, howLongAgo))
-                .setSmallIcon(R.drawable.ic_launcher_monochrome)
+                .setSmallIcon(R.drawable.ic_notification)
                 .setPriority(NotificationCompat.PRIORITY_MAX)
                 // An alarm rather than a reminder: it says to the system, and to anything
                 // summarising notifications, that this is time-critical rather than something
@@ -837,7 +837,7 @@ public class NearbyScanService extends Service {
         final Notification notification = new NotificationCompat.Builder(this, CHANNEL_ID)
                 .setContentTitle(this.getString(R.string.background_scan_notification_title))
                 .setContentText(this.getString(R.string.background_scan_notification_text))
-                .setSmallIcon(R.drawable.ic_launcher_monochrome)
+                .setSmallIcon(R.drawable.ic_notification)
                 .setContentIntent(open)
                 .setDeleteIntent(onSwipe)
                 .setOngoing(true)
