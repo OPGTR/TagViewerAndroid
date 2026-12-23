@@ -9,6 +9,8 @@ import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.platform.app.InstrumentationRegistry.getInstrumentation;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.os.SystemClock;
@@ -136,6 +138,33 @@ public class SwipingTheMapsPanelAwayTest {
         this.theRowHolds(R.id.findmy_tab_devices, "Phone");
         this.isShown();
         this.tappedAgainItGoesAwayAndComesBack(R.id.findmy_tab_devices);
+    }
+
+    /** Me is one of the three: its card is in the row, and goes into the bar and out of it. */
+    @Test
+    public void meIsACardLikeTheOthers() {
+        onView(withId(R.id.findmy_tab_me)).perform(click());
+        this.isShown();
+        Eventually.check(() -> this.theMap.scenario().onActivity(a -> {
+            final ViewGroup row = a.findViewById(R.id.tags_scroll_container);
+            for (int i = 0; i < row.getChildCount(); i++) {
+                final View card = row.getChildAt(i);
+                assertEquals("only Me's card is in the row", card.getId() == R.id.findmy_me_card,
+                        card.getVisibility() == View.VISIBLE);
+            }
+            assertNotNull(a.findViewById(R.id.findmy_me_card));
+            assertTrue(a.findViewById(R.id.findmy_tab_me).isSelected());
+            assertFalse(a.findViewById(R.id.findmy_tab_items).isSelected());
+        }));
+        this.tappedAgainItGoesAwayAndComesBack(R.id.findmy_tab_me);
+        this.swipeDownOnTheCard();
+        this.isHidden();
+
+        // And from inside the bar it is the tags' cards that come out, with Me's gone
+        onView(withId(R.id.findmy_tab_items)).perform(click());
+        this.isShown();
+        this.theRowHolds(R.id.findmy_tab_items, "Bike", "Keys");
+        this.theMap.scenario().onActivity(a -> assertNull(a.findViewById(R.id.findmy_me_card)));
     }
 
     private void tappedAgainItGoesAwayAndComesBack(final int tab) {

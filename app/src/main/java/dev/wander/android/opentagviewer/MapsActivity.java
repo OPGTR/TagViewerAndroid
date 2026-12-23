@@ -2,6 +2,7 @@ package dev.wander.android.opentagviewer;
 
 import dev.wander.android.opentagviewer.ui.findmy.FindMyList;
 import dev.wander.android.opentagviewer.ui.findmy.FindMyListSheet;
+import dev.wander.android.opentagviewer.ui.findmy.MeCard;
 import static android.Manifest.permission.ACCESS_COARSE_LOCATION;
 import static android.Manifest.permission.ACCESS_FINE_LOCATION;
 import static android.content.pm.PackageManager.PERMISSION_GRANTED;
@@ -736,6 +737,10 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
         }
         for (final FrameLayout card : this.dynamicCardsForTag.values()) {
             GlassDrawable.on(card.findViewById(R.id.tag_item_container), this.backdrop, SlidingPanelLayout.CARD_RADIUS);
+        }
+        if (this.meCard != null) {
+            GlassDrawable.on(this.meCard.findViewById(R.id.tag_item_container), this.backdrop,
+                    SlidingPanelLayout.CARD_RADIUS);
         }
         final GlassBlob blob = this.findViewById(R.id.panel_blob);
         blob.setBackdrop(this.backdrop);
@@ -2896,7 +2901,7 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
                 v -> this.onClickTab(FindMyList.Tab.DEVICES));
         this.findViewById(R.id.findmy_tab_items).setOnClickListener(
                 v -> this.onClickTab(FindMyList.Tab.ITEMS));
-        this.findViewById(R.id.findmy_tab_me).setOnClickListener(v -> this.showFindMyMe());
+        this.findViewById(R.id.findmy_tab_me).setOnClickListener(v -> this.onClickMe());
     }
 
     /** Whose cards are in the row. Null until there is a card. */
@@ -2971,7 +2976,7 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
             return;
         }
         this.openTab = tab;
-        this.beacons.values().forEach(each -> this.putInTheRowOrNot(each.getInfo()));
+        this.fillTheRow();
         // Where the card is, is known once the row has been laid out with it
         OneShotPreDrawListener.add(this.findViewById(R.id.tags_scroll_container),
                 () -> this.tagListSwiperHelper.jumpToCard(beaconId));
@@ -2980,11 +2985,41 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
         this.showWhichTabIsOpen();
     }
 
-    private void putInTheRowOrNot(final BeaconInformation beacon) {
-        final View card = this.dynamicCardsForTag.get(beacon.getBeaconId());
-        if (card != null) {
-            card.setVisibility(tabOf(beacon) == this.openTab ? VISIBLE : GONE);
+    /** The cards of the open tab, and no others. */
+    private void fillTheRow() {
+        this.dynamicCardsForTag.forEach((beaconId, card) -> {
+            final BeaconData data = this.beacons.get(beaconId);
+            card.setVisibility(data != null && tabOf(data.getInfo()) == this.openTab ? VISIBLE : GONE);
+        });
+
+        // Taken out rather than hidden, so that the row holds nothing but tags for everything
+        // that goes through it
+        final LinearLayout row = this.findViewById(R.id.tags_scroll_container);
+        final boolean wanted = this.openTab == FindMyList.Tab.ME;
+        if (wanted && (this.meCard == null || this.meCard.getParent() == null)) {
+            if (this.meCard == null) {
+                this.meCard = this.makeTheMeCard();
+            }
+            row.addView(this.meCard, new LinearLayout.LayoutParams(
+                    this.cardWidth(), ViewGroup.LayoutParams.MATCH_PARENT));
+            this.lookUpMyAddress();
+        } else if (!wanted && this.meCard != null) {
+            CardSlots.detach(this.meCard);
         }
+
+        // INVISIBLE, not GONE. buttons_bottom_right is positioned with layout_above against this
+        // view, and RelativeLayout ignores layout_above when the anchor is GONE - the buttons
+        // would then fall back to the top of the screen and render under the status bar. Left
+        // INVISIBLE it still occupies its (zero, since it has no cards) height at the bottom, so
+        // the anchor keeps resolving.
+        this.findViewById(R.id.tags_scrollable_area).setVisibility(
+                wanted || !this.dynamicCardsForTag.isEmpty() ? VISIBLE : INVISIBLE);
+    }
+
+    /** As wide as the screen, less room for the next one to look in from the side. */
+    private int cardWidth() {
+        return (this.windowWidth != 0
+                ? this.windowWidth : this.getWindow().getDecorView().getWidth()) - 80;
     }
 
     /**
@@ -2993,8 +3028,9 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
      */
     private void settleOnATab() {
         final boolean located = this.beacons.keySet().stream().anyMatch(this.beaconLocations::isDrawable);
-        if (this.openTab != null && !this.cardsOf(this.openTab).isEmpty()
-                && !(this.openTabIsAGuess && located)) {
+        if (this.openTab == FindMyList.Tab.ME
+                || (this.openTab != null && !this.cardsOf(this.openTab).isEmpty()
+                && !(this.openTabIsAGuess && located))) {
             return;
         }
         this.openTabIsAGuess = !located;
@@ -3012,11 +3048,13 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
     }
 
     private void showWhichTabIsOpen() {
-        this.panel().setOpenTab(this.openTab == null ? null : this.findViewById(
-                this.openTab == FindMyList.Tab.DEVICES ? R.id.findmy_tab_devices : R.id.findmy_tab_items));
+        final Map<FindMyList.Tab, View> tabs = Map.of(
+                FindMyList.Tab.DEVICES, this.findViewById(R.id.findmy_tab_devices),
+                FindMyList.Tab.ITEMS, this.findViewById(R.id.findmy_tab_items),
+                FindMyList.Tab.ME, this.findViewById(R.id.findmy_tab_me));
+        this.panel().setOpenTab(this.openTab == null ? null : tabs.get(this.openTab));
         final FindMyList.Tab open = this.panel().isPanelHidden() ? null : this.openTab;
-        this.findViewById(R.id.findmy_tab_devices).setSelected(open == FindMyList.Tab.DEVICES);
-        this.findViewById(R.id.findmy_tab_items).setSelected(open == FindMyList.Tab.ITEMS);
+        tabs.forEach((tab, view) -> view.setSelected(tab == open));
     }
 
     /** Every tag the map holds, with or without a location, as the list wants them. */
@@ -3107,8 +3145,26 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
         this.deviceInfoActivityLauncher.launch(deviceInfoIntent);
     }
 
-    private void showFindMyMe() {
-        final FindMyListSheet.MeActions actions = new FindMyListSheet.MeActions() {
+    /** Me: its card comes up, or goes away again if it was up, as the other two tabs' do. */
+    private void onClickMe() {
+        if (this.openTab == FindMyList.Tab.ME) {
+            this.panel().setPanelHidden(!this.panel().isPanelHidden());
+            return;
+        }
+        this.openTab = FindMyList.Tab.ME;
+        this.openTabIsAGuess = false;
+        this.fillTheRow();
+        this.panel().cardsSwapped();
+        this.panel().setPanelHidden(false);
+        this.showWhichTabIsOpen();
+    }
+
+    /** Null until the Me tab is first opened. In the row only while that tab is the open one. */
+    @Nullable
+    private View meCard;
+
+    private View makeTheMeCard() {
+        final View card = MeCard.create(this, new MeCard.Actions() {
             @Override
             public void manageItems() {
                 MapsActivity.this.showMyDevicesPage();
@@ -3126,25 +3182,28 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
             public void settings() {
                 MapsActivity.this.showSettingsPage();
             }
-        };
+        });
+        card.findViewById(R.id.card_handle).setOnClickListener(
+                handle -> this.panel().setPanelHidden(true));
+        GlassDrawable.on(card.findViewById(R.id.tag_item_container), this.backdrop,
+                SlidingPanelLayout.CARD_RADIUS);
+        return card;
+    }
 
+    /** The address arrives once the card is up, the way Find My fills it in. */
+    private void lookUpMyAddress() {
         this.withMyLastLocation(me -> {
-            if (this.isFinishing() || this.isDestroyed()) {
+            if (me == null || this.isFinishing() || this.isDestroyed()) {
                 return;
             }
-            final var dialog = FindMyListSheet.showMe(this, null, actions);
-            if (me == null) {
-                return;
+            if (this.findMyMeLookup != null) {
+                this.findMyMeLookup.dispose();
             }
-            // The address arrives after the sheet is up, the way Find My fills it in.
             this.findMyMeLookup = this.reverseGeocode(me.getLatitude(), me.getLongitude())
                     .observeOn(AndroidSchedulers.mainThread())
                     .subscribe(addresses -> {
-                        if (!addresses.isEmpty() && dialog.isShowing()) {
-                            final TextView address = dialog.findViewById(R.id.findmy_me_address);
-                            if (address != null) {
-                                address.setText(addresses.get(0).getAddressLine(0));
-                            }
+                        if (!addresses.isEmpty() && this.meCard != null) {
+                            MeCard.showAddress(this.meCard, addresses.get(0).getAddressLine(0));
                         }
                     }, error -> Log.w(TAG, "Could not look up the address for the Me tab", error));
         });
@@ -3366,7 +3425,6 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
     }
 
     private synchronized void updateBeaconCards() {
-        HorizontalScrollView scrollContainer = this.findViewById(R.id.tags_scrollable_area);
         LinearLayout cardsContainer = this.findViewById(R.id.tags_scroll_container);
 
         // Read once, not per card: it does not change between cards, and BlePermissions.granted
@@ -3431,7 +3489,7 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
             // match width to device screen
             assert v != null;
             var params = v.getLayoutParams();
-            params.width = this.windowWidth != 0 ? (this.windowWidth - 80) : (this.getWindow().getDecorView().getWidth() - 80);
+            params.width = this.cardWidth();
 
             // Cards size themselves to their own content, so a two-line address made one card
             // taller than its neighbours. Inflating with a null root drops the layout's own
@@ -3534,19 +3592,8 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
 
 
         this.showDirectionsApp();
-        if (this.dynamicCardsForTag.isEmpty()) {
-            // INVISIBLE, not GONE. buttons_bottom_right is positioned with layout_above
-            // against this view, and RelativeLayout ignores layout_above when the anchor is
-            // GONE - the buttons would then fall back to the top of the screen and render
-            // under the status bar. Left INVISIBLE it still occupies its (zero, since it has
-            // no cards) height at the bottom, so the anchor keeps resolving.
-            scrollContainer.setVisibility(INVISIBLE);
-        } else {
-            scrollContainer.setVisibility(VISIBLE); // UNHIDE PARENT CONTAINER
-        }
-
         this.settleOnATab();
-        inOrder.forEach(this::putInTheRowOrNot);
+        this.fillTheRow();
         this.showWhichTabIsOpen();
         this.focusPendingTagIfReady();
     }

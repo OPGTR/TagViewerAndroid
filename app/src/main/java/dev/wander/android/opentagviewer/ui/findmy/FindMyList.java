@@ -70,7 +70,8 @@ public final class FindMyList {
     }
 
     /** Which tab. */
-    public enum Tab { ITEMS, DEVICES }
+    /** The tabs of the bar. ME has a card of its own and never a row. */
+    public enum Tab { ITEMS, DEVICES, ME }
 
     /**
      * The rows for one tab, in the order given (the caller passes the user's arrangement, see

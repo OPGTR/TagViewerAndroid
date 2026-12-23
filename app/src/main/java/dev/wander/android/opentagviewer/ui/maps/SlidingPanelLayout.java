@@ -122,6 +122,8 @@ public class SlidingPanelLayout extends RelativeLayout {
     /** The card whose looks are being changed on the way. */
     @Nullable private View dressed;
     private boolean hidden;
+    /** Told to open while other cards were being put in the row: how far it has to come is not known yet. */
+    private boolean opensOnceLaidOut;
     @Nullable private Runnable onMoved;
     @Nullable private Runnable onDecided;
 
@@ -251,7 +253,11 @@ public class SlidingPanelLayout extends RelativeLayout {
         super.onLayout(changed, l, t, r, b);
         // Cards come, go and change height with every refresh
         final float travel = this.travel();
-        if (!this.dragging) {
+        if (this.opensOnceLaidOut) {
+            this.opensOnceLaidOut = false;
+            this.offset = travel;
+            this.goToRest(0);
+        } else if (!this.dragging) {
             final float rest = this.hidden ? travel : 0;
             if (this.spring.isRunning()) {
                 if (this.spring.getSpring().getFinalPosition() != rest) {
@@ -408,7 +414,18 @@ public class SlidingPanelLayout extends RelativeLayout {
     private void settle(final boolean hide, final float speed) {
         this.hidden = hide;
         this.describe();
-        final float rest = hide ? this.travel() : 0;
+        // From inside the bar, and the cards are not laid out: they may be of another height, or
+        // the first there are. Starting now would begin somewhere on the way
+        this.opensOnceLaidOut = !hide && this.isLayoutRequested()
+                && !this.spring.isRunning() && this.offset >= this.travel() && animationsAreOn();
+        if (!this.opensOnceLaidOut) {
+            this.goToRest(speed);
+        }
+    }
+
+    /** To wherever {@link #hidden} says. */
+    private void goToRest(final float speed) {
+        final float rest = this.hidden ? this.travel() : 0;
         if (!animationsAreOn()) {
             this.spring.cancel();
             this.moveTo(rest);
@@ -422,9 +439,10 @@ public class SlidingPanelLayout extends RelativeLayout {
             this.spring.setStartVelocity(speed);
         }
         this.spring.getSpring()
-                .setStiffness(PanelMotion.stiffness(hide
+                .setStiffness(PanelMotion.stiffness(this.hidden
                         ? PanelMotion.RESPONSE_CLOSING : PanelMotion.RESPONSE_OPENING))
-                .setDampingRatio(hide ? PanelMotion.DAMPING_CLOSING : PanelMotion.DAMPING_OPENING);
+                .setDampingRatio(this.hidden
+                        ? PanelMotion.DAMPING_CLOSING : PanelMotion.DAMPING_OPENING);
         this.spring.animateToFinalPosition(rest);
     }
 

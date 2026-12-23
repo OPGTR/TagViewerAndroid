@@ -120,6 +120,23 @@ public class BubbleShapeTest {
         }
     }
 
+    /** Over the first tab or the last, the bubble is close to an end of the bar. */
+    @Test
+    public void theEndsOfTheBarStayWhereTheyAre() {
+        for (final float tab : new float[] {78 * DP, 306 * DP}) {
+            for (int i = 200; i <= STEPS; i++) {
+                this.shape.at(this.card, this.bar, TRAVEL * i / STEPS, tab, 0, 42 * DP, 60 * DP);
+                for (final float[] loop : this.shape.outline()) {
+                    for (int k = 0; k < loop.length; k += 2) {
+                        // The bubble itself is over the bar well before this
+                        assertTrue("pushed out at step " + i, loop[k] > this.bar.x - DP
+                                && loop[k] < this.bar.x + this.bar.w + DP);
+                    }
+                }
+            }
+        }
+    }
+
     /** What is traced is the shape: its points are on the edge, and it closes without a gap. */
     @Test
     public void theOutlineIsClosed() {

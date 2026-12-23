@@ -29,7 +29,7 @@ import dev.wander.android.opentagviewer.R;
 import dev.wander.android.opentagviewer.ui.maps.NearbyBatteryIcon;
 
 /**
- * The sheet a Find My tab opens over the map: a list of items or devices, or the Me panel.
+ * The sheet over the map with a list of tags: everything, to search, or why a tab has nothing.
  *
  * <p>Built as a {@link BottomSheetDialog} rather than a persistent sheet inside the map's layout
  * on purpose. The card carousel at the bottom of the map carries most of what the screen does -
@@ -43,14 +43,7 @@ import dev.wander.android.opentagviewer.ui.maps.NearbyBatteryIcon;
 public final class FindMyListSheet {
 
     /** What a sheet shows. SEARCH is everything, with a field to narrow it. */
-    public enum Kind { ITEMS, DEVICES, SEARCH, ME }
-
-    /** The Me panel's buttons. */
-    public interface MeActions {
-        void manageItems();
-        void notificationSettings();
-        void settings();
-    }
+    public enum Kind { ITEMS, DEVICES, SEARCH }
 
     private FindMyListSheet() {
     }
@@ -95,17 +88,6 @@ public final class FindMyListSheet {
             }
             search.requestFocus();
         }
-        dialog.show();
-        return dialog;
-    }
-
-    /** Shows the Me sheet. */
-    public static BottomSheetDialog showMe(final Context context, @Nullable final String myAddress,
-                                           final MeActions actions) {
-        final BottomSheetDialog dialog = new BottomSheetDialog(context);
-        final View sheet = LayoutInflater.from(context).inflate(R.layout.findmy_sheet, null);
-        bindMe(sheet, myAddress, actions, dialog::dismiss);
-        dialog.setContentView(sheet);
         dialog.show();
         return dialog;
     }
@@ -181,34 +163,6 @@ public final class FindMyListSheet {
         } else {
             percent.setVisibility(GONE);
         }
-    }
-
-    /** Fills an inflated {@code findmy_sheet} with the Me panel. Public for the layout test. */
-    public static void bindMe(final View sheet, @Nullable final String myAddress,
-                              final MeActions actions, final Runnable close) {
-        ((TextView) sheet.findViewById(R.id.findmy_sheet_title)).setText(R.string.findmy_tab_me);
-        final LinearLayout list = sheet.findViewById(R.id.findmy_sheet_rows);
-        list.removeAllViews();
-        final View me = LayoutInflater.from(sheet.getContext())
-                .inflate(R.layout.findmy_me_panel, list, false);
-        if (myAddress != null) {
-            ((TextView) me.findViewById(R.id.findmy_me_address)).setText(myAddress);
-        }
-        me.findViewById(R.id.findmy_me_manage).setOnClickListener(v -> {
-            close.run();
-            actions.manageItems();
-        });
-        me.findViewById(R.id.findmy_me_notifications).setOnClickListener(v -> {
-            close.run();
-            actions.notificationSettings();
-        });
-        me.findViewById(R.id.findmy_me_settings).setOnClickListener(v -> {
-            close.run();
-            actions.settings();
-        });
-        list.addView(me, new ViewGroup.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        sheet.findViewById(R.id.findmy_sheet_empty).setVisibility(GONE);
     }
 
     /** "Rue du Galz · 5 minutes ago", "With you", or "No location found". */

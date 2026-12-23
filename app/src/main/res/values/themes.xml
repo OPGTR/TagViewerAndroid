@@ -179,7 +179,7 @@
         <item name="android:paddingBottom">4dp</item>
     </style>
 
-    <!-- The filled button: orange in both modes, as on the tag card. -->
+    <!-- The filled button: the accent in both modes, as on the tag card. -->
     <style name="FilledButton" parent="Widget.Material3.Button">
         <item name="backgroundTint">@color/button_fill</item>
         <item name="android:textColor">@color/button_text</item>

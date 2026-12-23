@@ -1004,6 +1004,9 @@ Every tag has a card, also one with no location (`lastLocation` is null then): f
 and earbuds that is always so, and with no cards the Devices tab had nothing to bring up. Those with a
 location come first in the row, because the row opens on its first card. The panel moves by translation: read positions with `getY()` or `getLocationInWindow`, never `getTop()`.
 
+The Me tab's card (`MeCard`) goes in the same row, with the ids `SlidingPanelLayout` looks for, and is
+taken out of it when another tab opens. It is not a tag: nothing that asks about the row's tags sees it.
+
 Between up and away the card and the tab bar are one shape (`BubbleShape`, drawn by `GlassBlob`), chosen
 by the owner of the OPGTR fork from a mockup. Meanwhile the glass of both views is lent out, the card's icon has alpha 0 and
 its panel is scaled and faded. **`SlidingPanelLayout.render` sets all of that from one number on every

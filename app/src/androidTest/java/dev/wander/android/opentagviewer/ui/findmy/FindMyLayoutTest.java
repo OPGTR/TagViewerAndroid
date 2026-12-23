@@ -205,26 +205,33 @@ public class FindMyLayoutTest {
     }
 
     @Test
-    public void theMePanelsButtonsDoWhatTheySay() {
-        final List<String> done = new ArrayList<>();
-        final AtomicReference<View> out = new AtomicReference<>();
-        getInstrumentation().runOnMainSync(() -> {
-            final View sheet = LayoutInflater.from(this.dark).inflate(R.layout.findmy_sheet, null);
-            FindMyListSheet.bindMe(sheet, "5 Rue du Galz", new FindMyListSheet.MeActions() {
-                @Override public void manageItems() { done.add("manage"); }
-                @Override public void notificationSettings() { done.add("notifications"); }
-                @Override public void settings() { done.add("settings"); }
-            }, () -> done.add("closed"));
-            measure(sheet);
-            out.set(sheet);
-            sheet.findViewById(R.id.findmy_me_manage).performClick();
-            sheet.findViewById(R.id.findmy_me_notifications).performClick();
-            sheet.findViewById(R.id.findmy_me_settings).performClick();
-        });
-        assertEquals("5 Rue du Galz",
-                ((TextView) out.get().findViewById(R.id.findmy_me_address)).getText().toString());
-        assertEquals(List.of("closed", "manage", "closed", "notifications", "closed", "settings"),
-                done);
+    public void theMeCardsButtonsDoWhatTheySay() {
+        for (final Context context : List.of(this.light, this.dark)) {
+            final List<String> done = new ArrayList<>();
+            getInstrumentation().runOnMainSync(() -> {
+                final View card = MeCard.create(context, new MeCard.Actions() {
+                    @Override public void manageItems() { done.add("manage"); }
+                    @Override public void notificationSettings() { done.add("notifications"); }
+                    @Override public void settings() { done.add("settings"); }
+                });
+                measure(card);
+                final int before = card.getMeasuredHeight();
+                MeCard.showAddress(card, "5 Rue du Galz, 68920 Wintzenheim, Alsace, France, Europe");
+                measure(card);
+                assertTrue(before > 0);
+                assertEquals("the card grows when the address arrives", before, card.getMeasuredHeight());
+                assertEquals("5 Rue du Galz, 68920 Wintzenheim, Alsace, France, Europe",
+                        ((TextView) card.findViewById(R.id.findmy_me_address)).getText().toString());
+                // What SlidingPanelLayout takes hold of
+                assertNotNull(card.findViewById(R.id.tag_item_container));
+                assertNotNull(card.findViewById(R.id.tag_icon));
+                assertNotNull(card.findViewById(R.id.card_handle));
+                card.findViewById(R.id.findmy_me_manage).performClick();
+                card.findViewById(R.id.findmy_me_notifications).performClick();
+                card.findViewById(R.id.findmy_me_settings).performClick();
+            });
+            assertEquals(List.of("manage", "notifications", "settings"), done);
+        }
     }
 
     @Test

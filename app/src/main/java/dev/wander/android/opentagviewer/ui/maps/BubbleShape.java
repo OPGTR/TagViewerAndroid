@@ -27,6 +27,9 @@ final class BubbleShape {
     private static final float SMALLEST = 58;
     private static final float DIPS_IN = 46;
     private static final float NECK = 88;
+    /** The share of it left at the very ends of the bar, and how far in it is whole again. */
+    private static final float AT_THE_ENDS = .2f;
+    private static final float FROM_THE_ENDS = 70;
     private static final float CELL = 5;
     /** Further than the smooth minimum can bulge, which is a quarter of {@link #NECK}. */
     private static final float MARGIN = 34;
@@ -158,7 +161,11 @@ final class BubbleShape {
             final float here = k * (1 - ease(this.bar.y + this.bar.h * .3f, this.bar.y + this.bar.h * .9f, y));
             for (int i = 0; i < across; i++, at++) {
                 final float x = left + i * cell;
-                this.field[at] = -smoothMax(-this.card.distance(x, y), -this.bar.distance(x, y), here);
+                // And less towards the bar's ends, or a bubble over the first tab or the last
+                // pushes the end of the bar out into a corner
+                final float inwards = Math.min(x - this.bar.x, this.bar.x + this.bar.w - x);
+                this.field[at] = -smoothMax(-this.card.distance(x, y), -this.bar.distance(x, y),
+                        here * mix(AT_THE_ENDS, 1, ease(0, FROM_THE_ENDS * this.dp, inwards)));
             }
         }
 

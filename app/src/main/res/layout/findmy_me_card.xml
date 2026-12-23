@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The Me tab's card: where the phone is, and shortcuts to what Apple puts on its Me tab. In the
+    row where the tags' cards go, and with the ids SlidingPanelLayout looks for in one, so it goes
+    in and out of the tab bar as they do. The glass behind it is GlassDrawable, set by MapsActivity.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/findmy_me_card"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:id="@+id/tag_item_container"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginLeft="4dp"
+        android:layout_marginRight="4dp"
+        android:background="@drawable/glass_panel"
+        android:orientation="vertical"
+        android:paddingLeft="16dp"
+        android:paddingRight="16dp"
+        android:paddingBottom="16dp">
+
+        <FrameLayout
+            android:id="@+id/card_handle"
+            android:contentDescription="@string/panel_hide"
+            android:layout_width="match_parent"
+            android:layout_height="20dp">
+
+            <View
+                android:layout_width="36dp"
+                android:layout_height="4dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/card_handle" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <FrameLayout
+                android:id="@+id/tag_icon"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:background="@drawable/tag_icon_ring">
+
+                <ImageView
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/line_me"
+                    android:tint="?attr/colorPrimary" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="13dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/nunito_semi_bold"
+                    android:letterSpacing="0.14"
+                    android:maxLines="1"
+                    android:text="@string/findmy_my_location"
+                    android:textAllCaps="true"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="10sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/nunito_semi_bold"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:text="@string/findmy_tab_me"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="21sp" />
+
+                <!-- Two lines from the start: the address arrives once the card is up, and it
+                     must not grow then. -->
+                <TextView
+                    android:id="@+id/findmy_me_address"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/nunito_medium"
+                    android:lines="2"
+                    android:text="@string/findmy_location_unavailable"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="14sp"
+                    tools:text="5 Rue du Galz, 68920 Wintzenheim" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/RowGroup"
+            android:layout_marginStart="0dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginEnd="0dp">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/findmy_me_manage"
+                style="@style/RowButton"
+                android:text="@string/findmy_manage_items"
+                app:icon="@drawable/line_items" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/findmy_me_notifications"
+                style="@style/RowButton"
+                android:text="@string/findmy_notification_settings"
+                app:icon="@drawable/line_bell" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/findmy_me_settings"
+                style="@style/RowButton"
+                android:text="@string/settings"
+                app:icon="@drawable/line_settings" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

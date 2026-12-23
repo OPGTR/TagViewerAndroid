@@ -111,10 +111,10 @@ public class TheFindMyTabsTest {
     @Test
     public void theMeTabReachesSettings() {
         onView(withId(R.id.findmy_tab_me)).perform(click());
-        Eventually.check(() -> onView(withId(R.id.findmy_me_settings)).inRoot(isDialog())
+        Eventually.check(() -> onView(withId(R.id.findmy_me_settings))
                 .check(matches(isDisplayed())));
 
-        onView(withId(R.id.findmy_me_settings)).inRoot(isDialog()).perform(click());
+        onView(withId(R.id.findmy_me_settings)).perform(click());
 
         Eventually.check(() -> intended(hasComponent(SettingsActivity.class.getName())));
     }
@@ -122,10 +122,10 @@ public class TheFindMyTabsTest {
     @Test
     public void theMeTabReachesMyItems() {
         onView(withId(R.id.findmy_tab_me)).perform(click());
-        Eventually.check(() -> onView(withId(R.id.findmy_me_manage)).inRoot(isDialog())
+        Eventually.check(() -> onView(withId(R.id.findmy_me_manage))
                 .check(matches(isDisplayed())));
 
-        onView(withId(R.id.findmy_me_manage)).inRoot(isDialog()).perform(click());
+        onView(withId(R.id.findmy_me_manage)).perform(click());
 
         Eventually.check(() -> intended(hasComponent(MyDevicesListActivity.class.getName())));
     }
@@ -133,10 +133,10 @@ public class TheFindMyTabsTest {
     @Test
     public void theMeTabReachesNotificationSettings() {
         onView(withId(R.id.findmy_tab_me)).perform(click());
-        Eventually.check(() -> onView(withId(R.id.findmy_me_notifications)).inRoot(isDialog())
+        Eventually.check(() -> onView(withId(R.id.findmy_me_notifications))
                 .check(matches(isDisplayed())));
 
-        onView(withId(R.id.findmy_me_notifications)).inRoot(isDialog()).perform(click());
+        onView(withId(R.id.findmy_me_notifications)).perform(click());
 
         Eventually.check(() -> intended(hasAction(Settings.ACTION_APP_NOTIFICATION_SETTINGS)));
     }
