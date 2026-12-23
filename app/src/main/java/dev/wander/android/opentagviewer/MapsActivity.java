@@ -138,6 +138,7 @@ import dev.wander.android.opentagviewer.python.PythonAccountLoginException;
 import dev.wander.android.opentagviewer.python.PythonAuthService;
 import dev.wander.android.opentagviewer.db.repo.UserDataRepository;
 import dev.wander.android.opentagviewer.ui.maps.TagCardHelper;
+import dev.wander.android.opentagviewer.ui.maps.SlidingPanelLayout;
 import dev.wander.android.opentagviewer.ui.maps.TagListSwiperHelper;
 import dev.wander.android.opentagviewer.util.android.CachedPhoneLocation;
 import dev.wander.android.opentagviewer.util.android.FusedPhoneLocation;
@@ -699,6 +700,11 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
     @Nullable
     private GlassBackdrop backdrop;
 
+    /** The cards and the tab bar as one thing that can be pushed down out of the way. */
+    private SlidingPanelLayout panel() {
+        return this.findViewById(R.id.map_container);
+    }
+
     /** Frosted glass behind everything that floats over the map. See GlassDrawable. */
     private void setUpGlass() {
         if (this.backdrop != null) {
@@ -713,13 +719,15 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
         for (final FrameLayout card : this.dynamicCardsForTag.values()) {
             GlassDrawable.on(card.findViewById(R.id.tag_item_container), this.backdrop, 28);
         }
-        // A scrolled card is moved, not redrawn, so what shows through it has to be told
-        this.findViewById(R.id.tags_scrollable_area).setOnScrollChangeListener(
-                (v, x, y, oldX, oldY) -> {
-                    if (this.backdrop != null) {
-                        this.backdrop.panelsMoved();
-                    }
-                });
+        // A moved card is not redrawn, so what shows through it has to be told
+        final Runnable moved = () -> {
+            if (this.backdrop != null) {
+                this.backdrop.panelsMoved();
+            }
+        };
+        this.findViewById(R.id.tags_scrollable_area)
+                .setOnScrollChangeListener((v, x, y, oldX, oldY) -> moved.run());
+        this.panel().setOnMoved(moved);
     }
 
     @Override
@@ -2950,6 +2958,7 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
      */
     private void openFromFindMy(final String beaconId) {
         if (this.dynamicCardsForTag.containsKey(beaconId) && this.tagListSwiperHelper != null) {
+            this.panel().setPanelHidden(false);
             this.tagListSwiperHelper.navigateToCard(beaconId);
             this.goToBeaconOnMap(beaconId);
             return;
@@ -3033,6 +3042,7 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
             return;
         }
         this.pendingFocusBeaconId = null;
+        this.panel().setPanelHidden(false);
         this.tagListSwiperHelper.navigateToCard(beaconId);
         this.goToBeaconOnMap(beaconId);
     }
@@ -3269,6 +3279,7 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
                     v.findViewById(app.viewId).setOnClickListener(segment -> this.onClickOpenWith(app));
                 }
                 TagCardHelper.nameTheButtons(v);
+                v.findViewById(R.id.card_handle).setOnClickListener(handle -> this.panel().togglePanel());
             } else {
                 // UPDATE EXISTING CARD
                 v = this.dynamicCardsForTag.get(beaconId);
@@ -3817,6 +3828,7 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
             // tapping the one visible marker in a pile scrolls to its card but leaves the
             // marker underneath whichever one is drawn on top - so the tap looks ignored.
             this.markerFocus.focus(beaconIdForMarker.get());
+            this.panel().setPanelHidden(false);
             this.tagListSwiperHelper.navigateToCard(beaconIdForMarker.get());
         } else {
             Log.w(TAG, "Clicked on a marker that could not be associated back to any beaconId!");

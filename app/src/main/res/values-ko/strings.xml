@@ -639,4 +639,6 @@ Samsung 앱과 같은 방식으로 SmartThings Find를 사용하지만 Samsung�
     <string name="kind_find_hub">Find Hub</string>
     <string name="kind_openhaystack">OpenHaystack</string>
     <string name="kind_find_my">나의 찾기</string>
+    <string name="panel_hide">패널 숨기기</string>
+    <string name="panel_show">패널 표시</string>
 </resources>

@@ -639,4 +639,6 @@ Home Assistant 收到的就是本应用收到的内容：地图打开时获取�
     <string name="kind_find_hub">Find Hub</string>
     <string name="kind_openhaystack">OpenHaystack</string>
     <string name="kind_find_my">查找</string>
+    <string name="panel_hide">隐藏面板</string>
+    <string name="panel_show">显示面板</string>
 </resources>

@@ -639,4 +639,6 @@ Dit gebruikt SmartThings Find zoals Samsungs eigen apps dat doen, wat Samsung ni
     <string name="kind_find_hub">Find Hub</string>
     <string name="kind_openhaystack">OpenHaystack</string>
     <string name="kind_find_my">Zoek mijn</string>
+    <string name="panel_hide">Paneel verbergen</string>
+    <string name="panel_show">Paneel tonen</string>
 </resources>

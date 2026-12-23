@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Swiping down on the cards or the tab bar puts both away: see SlidingPanelLayout. -->
+<dev.wander.android.opentagviewer.ui.maps.SlidingPanelLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     xmlns:map="http://schemas.android.com/apk/res-auto"
@@ -195,4 +196,4 @@
     -->
     <include layout="@layout/two_factor_again_overlay" />
 
-</RelativeLayout>
+</dev.wander.android.opentagviewer.ui.maps.SlidingPanelLayout>

@@ -639,4 +639,6 @@ This uses SmartThings Find the way Samsung\'s own apps do, which Samsung does no
     <string name="kind_find_hub">Find Hub</string>
     <string name="kind_openhaystack">OpenHaystack</string>
     <string name="kind_find_my">Find My</string>
+    <string name="panel_hide">Hide the panel</string>
+    <string name="panel_show">Show the panel</string>
 </resources>
