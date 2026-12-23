@@ -1002,6 +1002,13 @@ a row it is not in, and the tap looks ignored. The cards of the other tab are st
 and answer with stale positions, so ask `TagListSwiperHelper` rather than looping over the map of cards.
 The panel moves by translation: read positions with `getY()` or `getLocationInWindow`, never `getTop()`.
 
+Between up and away the card and the tab bar are one shape (`BubbleShape`, drawn by `GlassBlob`), chosen
+by the owner of the OPGTR fork from a mockup. Meanwhile the glass of both views is lent out, the card's icon has alpha 0 and
+its panel is scaled and faded. **`SlidingPanelLayout.render` sets all of that from one number on every
+call, and that is the only place to touch it**: a finger can stop the movement anywhere, so anything
+undone at the end of an animation is sometimes never undone. Two translucent panels may not overlap,
+even for a frame, because the overlap shows darker: that is why they are traced as one outline.
+
 Card text is tight at 360-400dp, and a Galaxy S25 Ultra is 384dp wide out of the box. `card_button` in
 `values/dimens.xml` is smaller below 400dp for that; check any change to that row at 384dp in French.
 

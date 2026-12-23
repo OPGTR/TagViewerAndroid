@@ -11,6 +11,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import android.os.SystemClock;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
@@ -36,6 +38,7 @@ import java.util.function.ToIntFunction;
 import dev.wander.android.opentagviewer.Eventually;
 import dev.wander.android.opentagviewer.MapsActivity;
 import dev.wander.android.opentagviewer.R;
+import dev.wander.android.opentagviewer.ui.glass.GlassBlob;
 
 /**
  * The tag cards swiped out of the way, the tab bar that stays, and every way back from there.
@@ -151,6 +154,42 @@ public class SwipingTheMapsPanelAwayTest {
         this.isShown();
     }
 
+    /**
+     * Held half way, the card and the bar are one piece of glass with the card's icon in it. Then
+     * the gesture is taken away, which is how a movement ends without being finished: the card must
+     * be a whole card again, not one with no icon or no glass.
+     */
+    @Test
+    public void halfWayItIsABubbleAndNothingOfItStaysBehind() {
+        this.theMap.scenario().onActivity(a -> {
+            final ViewGroup screen = a.findViewById(R.id.map_container);
+            final View cards = a.findViewById(R.id.tags_scrollable_area);
+            final float from = cards.getTop() + 40 * this.density();
+            final float half = (a.findViewById(R.id.findmy_tab_bar).getTop() - cards.getTop()) / 2f;
+            final long now = SystemClock.uptimeMillis();
+            this.touch(screen, now, now, MotionEvent.ACTION_DOWN, from);
+            this.touch(screen, now, now + 16, MotionEvent.ACTION_MOVE, from + 40 * this.density());
+            this.touch(screen, now, now + 32, MotionEvent.ACTION_MOVE, from + 40 * this.density() + half);
+
+            assertTrue("no bubble is drawn", ((GlassBlob) a.findViewById(R.id.panel_blob)).isDrawing());
+            assertEquals("it is not under the finger", half, cards.getTranslationY(), 2);
+            assertTrue("no card gave its icon to the bubble", this.cardsWithoutTheirIcon(a) == 1);
+            this.touch(screen, now, now + 48, MotionEvent.ACTION_CANCEL, from);
+        });
+        this.isShown();
+        Eventually.check(() -> this.theMap.scenario().onActivity(a -> {
+            assertFalse("the bubble is still there", ((GlassBlob) a.findViewById(R.id.panel_blob)).isDrawing());
+            assertEquals(0, this.cardsWithoutTheirIcon(a));
+            final ViewGroup row = a.findViewById(R.id.tags_scroll_container);
+            for (int i = 0; i < row.getChildCount(); i++) {
+                final View panel = row.getChildAt(i).findViewById(R.id.tag_item_container);
+                assertEquals("a card is see-through", 1, row.getChildAt(i).getAlpha() * panel.getAlpha(), 0);
+                assertEquals("a card is not its own size", 1, panel.getScaleX(), 0);
+                assertEquals("a card is not in its place", 0, panel.getTranslationX(), 0);
+            }
+        }));
+    }
+
     /** A theme or language change rebuilds the screen; it should not undo what somebody did. */
     @Test
     public void itStaysAwayWhenTheScreenIsRebuilt() {
@@ -162,6 +201,21 @@ public class SwipingTheMapsPanelAwayTest {
     }
 
     // ------------------------------------------------------------------ helpers
+
+    private void touch(final ViewGroup screen, final long down, final long at, final int action, final float y) {
+        final MotionEvent event = MotionEvent.obtain(down, at, action, screen.getWidth() / 2f, y, 0);
+        screen.dispatchTouchEvent(event);
+        event.recycle();
+    }
+
+    private int cardsWithoutTheirIcon(final MapsActivity activity) {
+        final ViewGroup row = activity.findViewById(R.id.tags_scroll_container);
+        int without = 0;
+        for (int i = 0; i < row.getChildCount(); i++) {
+            without += row.getChildAt(i).findViewById(R.id.tag_icon).getAlpha() == 0 ? 1 : 0;
+        }
+        return without;
+    }
 
     private void swipeDownOnTheCard() {
         onView(withId(R.id.tags_scrollable_area)).perform(new GeneralSwipeAction(

@@ -77,6 +77,7 @@ import dev.wander.android.opentagviewer.ui.maps.ShortAddress;
 import dev.wander.android.opentagviewer.ui.maps.TagDistance;
 import dev.wander.android.opentagviewer.ui.maps.TagKind;
 import dev.wander.android.opentagviewer.ui.glass.GlassBackdrop;
+import dev.wander.android.opentagviewer.ui.glass.GlassBlob;
 import dev.wander.android.opentagviewer.ui.glass.GlassDrawable;
 import dev.wander.android.opentagviewer.ui.maps.ReportedBy;
 import com.google.android.libraries.places.api.Places;
@@ -733,8 +734,10 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
             GlassDrawable.on(this.findViewById(id), this.backdrop, 100);
         }
         for (final FrameLayout card : this.dynamicCardsForTag.values()) {
-            GlassDrawable.on(card.findViewById(R.id.tag_item_container), this.backdrop, 28);
+            GlassDrawable.on(card.findViewById(R.id.tag_item_container), this.backdrop, SlidingPanelLayout.CARD_RADIUS);
         }
+        final GlassBlob blob = this.findViewById(R.id.panel_blob);
+        blob.setBackdrop(this.backdrop);
         // A moved card is not redrawn, so what shows through it has to be told
         final Runnable moved = () -> {
             if (this.backdrop != null) {
@@ -2985,6 +2988,8 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
     }
 
     private void showWhichTabIsOpen() {
+        this.panel().setOpenTab(this.openTab == null ? null : this.findViewById(
+                this.openTab == FindMyList.Tab.DEVICES ? R.id.findmy_tab_devices : R.id.findmy_tab_items));
         final FindMyList.Tab open = this.panel().isPanelHidden() ? null : this.openTab;
         this.findViewById(R.id.findmy_tab_devices).setSelected(open == FindMyList.Tab.DEVICES);
         this.findViewById(R.id.findmy_tab_items).setSelected(open == FindMyList.Tab.ITEMS);
@@ -3386,7 +3391,7 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
                 CardSlots.placeAt(cardsContainer, v, index);
                 this.dynamicCardsForTag.put(beaconId, v);
                 if (this.mapProvider != null) {
-                    GlassDrawable.on(v.findViewById(R.id.tag_item_container), this.backdrop, 28);
+                    GlassDrawable.on(v.findViewById(R.id.tag_item_container), this.backdrop, SlidingPanelLayout.CARD_RADIUS);
                 }
                 for (final DirectionsApp app : DirectionsApp.values()) {
                     v.findViewById(app.viewId).setOnClickListener(segment -> this.onClickOpenWith(app));

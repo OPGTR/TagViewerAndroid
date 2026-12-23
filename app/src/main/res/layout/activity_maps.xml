@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 
-<!-- Swiping down puts the cards away behind the tab bar: see SlidingPanelLayout. -->
+<!-- Swiping down puts the cards away into the tab bar: see SlidingPanelLayout. -->
 <dev.wander.android.opentagviewer.ui.maps.SlidingPanelLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -16,6 +16,13 @@
         android:layout_height="match_parent"
         android:background="?android:attr/colorBackground"
         tools:context=".MapsActivity" />
+
+    <!-- The card and the tab bar as one piece of glass, while the one goes into the other. -->
+    <dev.wander.android.opentagviewer.ui.glass.GlassBlob
+        android:id="@+id/panel_blob"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no" />
 
     <!-- clipChildren/clipToPadding are both off so nothing a card draws is sliced off along a
          hard edge at the row's padding. -->
@@ -46,7 +53,7 @@
     </HorizontalScrollView>
 
     <!-- The Find My-style tab bar (Devices / Items / Me). After the carousel, because the cards
-         slide away behind it. Its bottom margin takes the navigation bar inset - see
+         go into it. Its bottom margin takes the navigation bar inset - see
          MapsActivity.setupTagScrollArea. -->
     <include
         android:id="@+id/findmy_tab_bar"

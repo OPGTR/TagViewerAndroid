@@ -55,6 +55,7 @@
                 android:orientation="horizontal">
 
                 <FrameLayout
+                    android:id="@+id/tag_icon"
                     android:layout_width="52dp"
                     android:layout_height="52dp"
                     android:background="@drawable/tag_icon_ring">
