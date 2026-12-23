@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     The bottom tab bar, after Apple's Find My: Devices, Items, Me. The first two bring up the
-    cards of what they name, and tapped again its whole list (FindMyListSheet), which also has
-    what no location is known for. The one whose cards are up is selected.
+    cards of what they name, and tapped again put them away; with none
+    to bring up, a sheet says why. The one whose cards are up is selected.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/findmy_tab_bar"

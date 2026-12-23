@@ -75,22 +75,22 @@ public class TheFindMyTabsTest {
         onView(withId(R.id.findmy_tab_me)).check(matches(isDisplayed()));
     }
 
-    /** Their cards are up already, so the tab goes on to the whole list. */
+    /** The whole list, whatever the cards are doing. */
     @Test
-    public void theItemsTabListsTheTags() {
-        onView(withId(R.id.findmy_tab_items)).perform(click());
+    public void theSearchFieldListsTheTags() {
+        onView(withId(R.id.map_search)).perform(click());
 
         Eventually.check(() -> onView(withText("Bike")).inRoot(isDialog())
                 .check(matches(isDisplayed())));
         onView(withText("Keys")).inRoot(isDialog()).check(matches(isDisplayed()));
         onView(withId(R.id.findmy_sheet_title)).inRoot(isDialog())
-                .check(matches(withText(R.string.findmy_tab_items)));
+                .check(matches(withText(R.string.map_search_title)));
     }
 
     /** Tapping a tag with a card brings it into view and closes the sheet. */
     @Test
     public void tappingARowClosesTheSheet() {
-        onView(withId(R.id.findmy_tab_items)).perform(click());
+        onView(withId(R.id.map_search)).perform(click());
         Eventually.check(() -> onView(withText("Keys")).inRoot(isDialog())
                 .check(matches(isDisplayed())));
 

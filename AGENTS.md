@@ -1000,7 +1000,9 @@ turned off once on upgrade (`setupSystemColors`), because they replace the palet
 opens the right tab and brings the panel up: scrolling to the card alone selects it off the screen or in
 a row it is not in, and the tap looks ignored. The cards of the other tab are still in the row, `GONE`,
 and answer with stale positions, so ask `TagListSwiperHelper` rather than looping over the map of cards.
-The panel moves by translation: read positions with `getY()` or `getLocationInWindow`, never `getTop()`.
+Every tag has a card, also one with no location (`lastLocation` is null then): for Galaxy phones, watches
+and earbuds that is always so, and with no cards the Devices tab had nothing to bring up. Those with a
+location come first in the row, because the row opens on its first card. The panel moves by translation: read positions with `getY()` or `getLocationInWindow`, never `getTop()`.
 
 Between up and away the card and the tab bar are one shape (`BubbleShape`, drawn by `GlassBlob`), chosen
 by the owner of the OPGTR fork from a mockup. Meanwhile the glass of both views is lent out, the card's icon has alpha 0 and

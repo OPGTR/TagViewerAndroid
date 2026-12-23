@@ -91,6 +91,7 @@ import java.io.OutputStreamWriter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
 import dev.wander.android.opentagviewer.db.room.entity.LocationReport;
@@ -2901,6 +2902,8 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
     /** Whose cards are in the row. Null until there is a card. */
     @Nullable
     private FindMyList.Tab openTab;
+    /** Settled on before any location was known, which is worth another look once one is. */
+    private boolean openTabIsAGuess;
     /** The card each tab was left on. */
     private final Map<FindMyList.Tab, String> lastCardOf = new EnumMap<>(FindMyList.Tab.class);
 
@@ -2910,11 +2913,21 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
                 ? FindMyList.Tab.DEVICES : FindMyList.Tab.ITEMS;
     }
 
+    /**
+     * As the user arranged them, but those with a location first: the row opens on its first
+     * card, and that should be one the map has something to show for.
+     */
+    private List<BeaconInformation> inTheOrderOfTheRow() {
+        final List<BeaconInformation> all = new ArrayList<>(TagOrder.sorted(this.beacons.values()
+                .stream().map(BeaconData::getInfo).collect(Collectors.toList())));
+        // A stable sort, so both halves keep the order they had
+        all.sort(Comparator.comparing(beacon -> !this.beaconLocations.isDrawable(beacon.getBeaconId())));
+        return all;
+    }
+
     /** The tags of this tab that have a card, in the order of the row. */
     private List<String> cardsOf(final FindMyList.Tab tab) {
-        return TagOrder.sorted(this.beacons.values().stream()
-                        .map(BeaconData::getInfo).collect(Collectors.toList()))
-                .stream()
+        return this.inTheOrderOfTheRow().stream()
                 .filter(beacon -> tabOf(beacon) == tab)
                 .map(BeaconInformation::getBeaconId)
                 .filter(this.dynamicCardsForTag::containsKey)
@@ -2922,19 +2935,20 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
     }
 
     /**
-     * Devices or Items: brings up the cards of that kind. With those already up, or with none to
-     * show, it is the whole list - the only place on this screen with the tags that have no
-     * location, and so no card.
+     * Devices or Items: brings up the cards of that kind, and with those already up puts them
+     * away. The whole list is behind the search field; here it comes up only when there is
+     * nothing of that kind, to say why.
      */
     private void onClickTab(final FindMyList.Tab tab) {
         final List<String> cards = this.cardsOf(tab);
-        if (cards.isEmpty() || (tab == this.openTab && !this.panel().isPanelHidden())) {
+        if (cards.isEmpty()) {
             this.showFindMyList(tab == FindMyList.Tab.DEVICES
                     ? FindMyListSheet.Kind.DEVICES : FindMyListSheet.Kind.ITEMS);
             return;
         }
         if (tab == this.openTab) {
-            this.panel().setPanelHidden(false);
+            this.openTabIsAGuess = false;
+            this.panel().setPanelHidden(!this.panel().isPanelHidden());
             return;
         }
         final String last = this.lastCardOf.get(tab);
@@ -2950,6 +2964,7 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
             return;
         }
         final FindMyList.Tab tab = tabOf(data.getInfo());
+        this.openTabIsAGuess = false;
         if (tab == this.openTab) {
             this.panel().setPanelHidden(false);
             this.tagListSwiperHelper.navigateToCard(beaconId);
@@ -2972,18 +2987,27 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
         }
     }
 
-    /** Stay on the open tab while it has cards; otherwise the one the selected tag is under, or the first. */
+    /**
+     * Stay on the open tab while it has cards. Otherwise the one the selected tag is under, or the
+     * first with something on the map, or the first with anything.
+     */
     private void settleOnATab() {
-        if (this.openTab != null && !this.cardsOf(this.openTab).isEmpty()) {
+        final boolean located = this.beacons.keySet().stream().anyMatch(this.beaconLocations::isDrawable);
+        if (this.openTab != null && !this.cardsOf(this.openTab).isEmpty()
+                && !(this.openTabIsAGuess && located)) {
             return;
         }
+        this.openTabIsAGuess = !located;
         final BeaconData selected = this.markerFocus.focusedBeaconId() == null
                 ? null : this.beacons.get(this.markerFocus.focusedBeaconId());
         if (selected != null && this.dynamicCardsForTag.containsKey(selected.getInfo().getBeaconId())) {
             this.openTab = tabOf(selected.getInfo());
         } else {
             this.openTab = Arrays.stream(FindMyList.Tab.values())
-                    .filter(tab -> !this.cardsOf(tab).isEmpty()).findFirst().orElse(null);
+                    .filter(tab -> !this.cardsOf(tab).isEmpty())
+                    .min(Comparator.comparing(tab ->
+                            this.cardsOf(tab).stream().noneMatch(this.beaconLocations::isDrawable)))
+                    .orElse(null);
         }
     }
 
@@ -3069,8 +3093,8 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
     }
 
     /**
-     * A row was tapped: show its card on the map if it has one, or its device screen if it has
-     * no location yet - which is where Find and "Notify when found" live.
+     * A row was tapped: show its card, and the tag on the map if it has a location. Its device
+     * screen if there is no card yet.
      */
     private void openFromFindMy(final String beaconId) {
         if (this.dynamicCardsForTag.containsKey(beaconId) && this.tagListSwiperHelper != null) {
@@ -3153,7 +3177,9 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
     private void focusPendingTagIfReady() {
         final String beaconId = this.pendingFocusBeaconId;
         if (beaconId == null || this.tagListSwiperHelper == null || this.mapProvider == null
-                || !this.dynamicCardsForTag.containsKey(beaconId)) {
+                || !this.dynamicCardsForTag.containsKey(beaconId)
+                // Its card may be there before its location has been read
+                || !this.beaconLocations.isDrawable(beaconId)) {
             return;
         }
         this.pendingFocusBeaconId = null;
@@ -3192,8 +3218,16 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
             
             // 从beaconLocations获取位置信息
             final Optional<BeaconLocationReport> maybeLast = this.beaconLocations.lastLocationOf(beaconId);
+            final BeaconData selected = this.beacons.get(beaconId);
+            if (selected != null) {
+                this.lastCardOf.put(tabOf(selected.getInfo()), beaconId);
+            }
             if (maybeLast.isEmpty()) {
-                Log.w(TAG, "No locations found for beaconId=" + beaconId);
+                // The map stays where it is, but no longer points out the tag of another card
+                final String before = this.markerFocus.focusedBeaconId();
+                this.markerFocus.clear();
+                this.redrawMarker(before);
+                this.showWhereTheSelectedTagIs();
                 return;
             }
 
@@ -3205,10 +3239,6 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
 
             final String before = this.markerFocus.focusedBeaconId();
             this.markerFocus.focus(beaconId);
-            final BeaconData selected = this.beacons.get(beaconId);
-            if (selected != null) {
-                this.lastCardOf.put(tabOf(selected.getInfo()), beaconId);
-            }
             if (!beaconId.equals(before)) {
                 // The marker of the card in front is drawn differently, so both change
                 this.redrawMarker(before);
@@ -3315,9 +3345,12 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
         });
     }
 
+    /** The directions button of a card with no location to go to. */
+    private static final float NOWHERE_TO_GO = .4f;
+
     /** The card's three tiles: how far, how long on foot, how certain. A dash where unknown. */
-    private void showFigures(final View card, final BeaconLocationReport last) {
-        final Location me = this.myLastLocation;
+    private void showFigures(final View card, @Nullable final BeaconLocationReport last) {
+        final Location me = last == null ? null : this.myLastLocation;
         String distance = null;
         String onFoot = null;
         if (me != null) {
@@ -3328,8 +3361,8 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
         }
         CardFigures.show(card, R.id.card_distance, distance);
         CardFigures.show(card, R.id.card_on_foot, onFoot);
-        CardFigures.show(card, R.id.card_accuracy,
-                CardFigures.accuracy(this, last.getHorizontalAccuracy()));
+        CardFigures.show(card, R.id.card_accuracy, last == null ? null
+                : CardFigures.accuracy(this, last.getHorizontalAccuracy()));
     }
 
     private synchronized void updateBeaconCards() {
@@ -3342,8 +3375,8 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
 
         // remove all beacons that had cards that are now gone
         for (var beaconId : this.dynamicCardsForTag.keySet()) {
-            if (!this.beacons.containsKey(beaconId) || !this.beaconLocations.isDrawable(beaconId)) {
-                Log.i(TAG, "Cleaning up view for beaconId=" + beaconId + " which did not have any locations associated with itself anymore");
+            if (!this.beacons.containsKey(beaconId)) {
+                Log.i(TAG, "Cleaning up view for beaconId=" + beaconId + " which is not on this screen anymore");
                 View view = this.dynamicCardsForTag.get(beaconId);
                 CardSlots.detach(view);
                 this.dynamicCardsForTag.remove(beaconId);
@@ -3359,9 +3392,7 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
         // reused, so whatever order they were first added in stuck for the life of the screen.
         // Sorting here and placing each card at its index below is what makes a drag on the
         // device list show up over here.
-        final List<BeaconInformation> inOrder = TagOrder.sorted(this.beacons.values().stream()
-                .map(BeaconData::getInfo)
-                .collect(Collectors.toList()));
+        final List<BeaconInformation> inOrder = this.inTheOrderOfTheRow();
 
         int index = 0;
         for (final BeaconInformation ordered : inOrder) {
@@ -3371,17 +3402,11 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
             }
             final BeaconInformation beacon = beaconData.getInfo();
             final String beaconId = beacon.getBeaconId();
-            final Optional<BeaconLocationReport> maybeLast = this.beaconLocations.lastLocationOf(beaconId);
-            if (maybeLast.isEmpty()) {
-                // Debug, not a warning. A tag with no locations yet is the ordinary state of a
-                // freshly imported one, and of any tag nobody has walked past since it was
-                // added - there is no card to draw because there is nowhere to draw it, which
-                // is correct rather than a fault. At warning level it sat in every logcat
-                // looking like the cause of whatever else was being investigated.
-                Log.d(TAG, "No locations held for beaconId=" + beaconId + " yet, so it has no card");
-                continue;
-            }
-            final BeaconLocationReport lastLocation = maybeLast.get();
+            // Null is ordinary: a tag just imported, one nobody has walked past, or a Galaxy
+            // phone, watch or earbuds, which Samsung gives no location for at all. It has a card
+            // all the same, or its tab would have nothing to bring up.
+            @Nullable final BeaconLocationReport lastLocation =
+                    this.beaconLocations.lastLocationOf(beaconId).orElse(null);
             final List<Address> locationInfo = beaconData.getGeocoding();
 
             FrameLayout v;
@@ -3452,7 +3477,9 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
 
             // the location
             TextView deviceLocation = v.findViewById(R.id.device_location);
-            if (locationInfo.isEmpty()) {
+            if (lastLocation == null) {
+                deviceLocation.setText(R.string.findmy_no_location);
+            } else if (locationInfo.isEmpty()) {
                 deviceLocation.setText(String.format(
                         Locale.ROOT, "%.6f, %.6f", lastLocation.getLatitude(), lastLocation.getLongitude()));
             } else {
@@ -3460,6 +3487,9 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
                 deviceLocation.setText(ShortAddress.of(geoLocation));
             }
             this.showFigures(v, lastLocation);
+            final View directions = v.findViewById(R.id.device_directions_button);
+            directions.setEnabled(lastLocation != null);
+            directions.setAlpha(lastLocation != null ? 1 : NOWHERE_TO_GO);
 
             // the last updated time - unless the tag is audible right now, which is both newer
             // and more useful than when Apple's network last reported it. See
@@ -3468,6 +3498,11 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
             final NearbyTagSighting heardNow = this.nearbySightings.freshFor(beaconId, now);
             if (heardNow != null) {
                 this.showNearbyStatusOn(v, heardNow, now);
+            } else if (lastLocation == null) {
+                deviceLastUpdate.setText(null);
+                v.findViewById(R.id.device_reported_by).setVisibility(GONE);
+                v.findViewById(R.id.device_nearby_pulse).setVisibility(GONE);
+                this.showKnownBatteryOn(v, beaconId);
             } else {
                 final var timeAgo = DateUtils.getRelativeTimeSpanString(
                         lastLocation.getTimestamp(),

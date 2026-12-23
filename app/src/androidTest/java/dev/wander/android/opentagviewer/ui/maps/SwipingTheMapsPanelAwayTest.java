@@ -125,6 +125,27 @@ public class SwipingTheMapsPanelAwayTest {
         onView(withId(R.id.findmy_sheet)).check(doesNotExist());
     }
 
+    /** The open tab is also how its cards are put away. Nothing comes up over them. */
+    @Test
+    public void theOpenTabPutsItsCardsAway() {
+        this.theMap.scenario().onActivity(a -> a.onMarkerClick(this.theMap.tagIds().get(0)));
+        this.theRowHolds(R.id.findmy_tab_items, "Bike", "Keys");
+        this.tappedAgainItGoesAwayAndComesBack(R.id.findmy_tab_items);
+
+        onView(withId(R.id.findmy_tab_devices)).perform(click());
+        this.theRowHolds(R.id.findmy_tab_devices, "Phone");
+        this.isShown();
+        this.tappedAgainItGoesAwayAndComesBack(R.id.findmy_tab_devices);
+    }
+
+    private void tappedAgainItGoesAwayAndComesBack(final int tab) {
+        onView(withId(tab)).perform(click());
+        this.isHidden();
+        onView(withId(R.id.findmy_sheet)).check(doesNotExist());
+        onView(withId(tab)).perform(click());
+        this.isShown();
+    }
+
     /** The marker may be of a tag under the tab that is not open. */
     @Test
     public void tappingAMarkerOpensTheTabItIsUnder() {
