@@ -29,10 +29,11 @@
             android:paddingRight="16dp"
             android:paddingBottom="14dp">
 
-            <!-- All that is left of the card when the panel is swiped away, and a tap on it does
-                 the same as the swipe. See SlidingPanelLayout. -->
+            <!-- Says the card can be swiped down, and a tap on it does the same. See
+                 SlidingPanelLayout. -->
             <FrameLayout
                 android:id="@+id/card_handle"
+                android:contentDescription="@string/panel_hide"
                 android:layout_width="match_parent"
                 android:layout_height="20dp">
 

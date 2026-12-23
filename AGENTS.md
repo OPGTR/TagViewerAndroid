@@ -995,10 +995,12 @@ and AMap's draw on a surface of their own, so `getBackdropView` returns null the
 nearly opaque: that is the design, not a fault. Wallpaper colours are off by default now and were
 turned off once on upgrade (`setupSystemColors`), because they replace the palette all of this uses.
 
-**The cards and tab bar can be swiped away** (`SlidingPanelLayout`), so a new way to pick a tag on the
-map has to call `panel().setPanelHidden(false)`: without it the right card is selected below the edge
-of the screen and the tap looks ignored. The panel moves by translation, so read positions with
-`getY()` or `getLocationInWindow`, never `getTop()`.
+**The cards can be swiped away, and the row holds one tab's cards at a time** (`SlidingPanelLayout`;
+`openTab` in `MapsActivity`). So a new way to pick a tag on the map goes through `showTheCardOf`, which
+opens the right tab and brings the panel up: scrolling to the card alone selects it off the screen or in
+a row it is not in, and the tap looks ignored. The cards of the other tab are still in the row, `GONE`,
+and answer with stale positions, so ask `TagListSwiperHelper` rather than looping over the map of cards.
+The panel moves by translation: read positions with `getY()` or `getLocationInWindow`, never `getTop()`.
 
 Card text is tight at 360-400dp, and a Galaxy S25 Ultra is 384dp wide out of the box. `card_button` in
 `values/dimens.xml` is smaller below 400dp for that; check any change to that row at 384dp in French.

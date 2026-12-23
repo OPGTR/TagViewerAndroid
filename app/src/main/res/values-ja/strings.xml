@@ -640,5 +640,4 @@ Samsung のアプリと同じ方法で SmartThings Find を使いますが、Sam
     <string name="kind_openhaystack">OpenHaystack</string>
     <string name="kind_find_my">探す</string>
     <string name="panel_hide">パネルを隠す</string>
-    <string name="panel_show">パネルを表示</string>
 </resources>

@@ -21,6 +21,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import dev.wander.android.opentagviewer.source.ExternalAccessory;
 import dev.wander.android.opentagviewer.ble.BlePermissions;
 import dev.wander.android.opentagviewer.DeviceStateGuard;
 import dev.wander.android.opentagviewer.MapsActivity;
@@ -313,6 +314,16 @@ public final class AMapWithTagsOnIt {
         }
 
         this.db.userBeaconOptionsDao().storeArrangement(positions, System.currentTimeMillis());
+        return this;
+    }
+
+    /**
+     * Make one of the seeded tags a phone rather than an accessory, so it is under Devices. A
+     * Galaxy, because that is told by its own record and not by an account.
+     */
+    public AMapWithTagsOnIt withAPhoneAt(final int seedIndex) {
+        this.db.ownedBeaconDao().updateAccessoryJson(this.beaconIds.get(seedIndex),
+                ExternalAccessory.newSamsung("test-phone", "test-user", "Phone", "PHONE"));
         return this;
     }
 

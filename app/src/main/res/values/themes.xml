@@ -224,7 +224,7 @@
     <style name="FindMyTabIcon">
         <item name="android:layout_width">23dp</item>
         <item name="android:layout_height">23dp</item>
-        <item name="android:tint">?attr/colorOnSurface</item>
+        <item name="android:tint">@color/tab_icon</item>
     </style>
 
     <style name="FindMyTabLabel">
@@ -234,7 +234,7 @@
         <item name="android:maxLines">1</item>
         <item name="android:fontFamily">@font/nunito_semi_bold</item>
         <item name="android:textSize">11sp</item>
-        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+        <item name="android:textColor">@color/tab_label</item>
     </style>
 
     <!-- The tag card - see layout/maps_tag_card.xml. -->

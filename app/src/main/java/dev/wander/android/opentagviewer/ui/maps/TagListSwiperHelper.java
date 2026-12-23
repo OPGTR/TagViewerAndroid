@@ -57,8 +57,19 @@ public class TagListSwiperHelper {
         });
     }
 
+    /**
+     * The cards of the tab that is open. The others are there but GONE, and a GONE view still
+     * answers with where it was last laid out.
+     */
+    private List<String> cardsInTheRow() {
+        return this.dynamicCardsForTag.entrySet().stream()
+                .filter(card -> card.getValue().getVisibility() != GONE)
+                .map(Map.Entry::getKey)
+                .collect(Collectors.toList());
+    }
+
     public String getCurrentPrimaryCard() {
-        if (this.dynamicCardsForTag.isEmpty()) {
+        if (this.cardsInTheRow().isEmpty()) {
             return null;
         }
 
@@ -69,7 +80,7 @@ public class TagListSwiperHelper {
         Integer minDiff = null;
 
         int[] locationTopLeftCorner = new int[2];
-        for (var beaconId : this.dynamicCardsForTag.keySet()) {
+        for (var beaconId : this.cardsInTheRow()) {
             FrameLayout tag = Objects.requireNonNull(this.dynamicCardsForTag.get(beaconId));
 
             tag.getLocationOnScreen(locationTopLeftCorner);
@@ -90,32 +101,31 @@ public class TagListSwiperHelper {
         return targetBeaconId;
     }
 
+    /** Slide the row to this card. */
     public void navigateToCard(final String beaconId) {
-        if (!this.dynamicCardsForTag.containsKey(beaconId)) {
+        this.scrollContainer.smoothScrollBy(this.howFarOff(beaconId), 0);
+    }
+
+    /** Be at this card, for a row whose cards have just been swapped for others. */
+    public void jumpToCard(final String beaconId) {
+        this.scrollContainer.scrollBy(this.howFarOff(beaconId), 0);
+    }
+
+    private int howFarOff(final String beaconId) {
+        final FrameLayout tag = this.dynamicCardsForTag.get(beaconId);
+        if (tag == null) {
             Log.w(TAG, "Tried to navigate to card for beaconId=" + beaconId + ", which did not exist in the beaconId to Card map!");
-            return;
+            return 0;
         }
-
-        final int containerWidth = this.scrollContainer.getWidth();
-        final int containerMid = containerWidth / 2;
-
-        FrameLayout tag = Objects.requireNonNull(this.dynamicCardsForTag.get(beaconId));
-        int[] locationTopLeftCorner = new int[2];
+        final int[] locationTopLeftCorner = new int[2];
         tag.getLocationOnScreen(locationTopLeftCorner);
-
-        final int leftX = locationTopLeftCorner[0];
-        final int rightX = leftX + tag.getWidth();
-
-        final int mid = (leftX + rightX) / 2;
-        final int diff = containerMid - mid;
-
-        this.scrollContainer.smoothScrollBy(-diff, 0);
+        return locationTopLeftCorner[0] + tag.getWidth() / 2 - this.scrollContainer.getWidth() / 2;
     }
 
     private int getSizeHalfCurrentCard() {
         // all the cards are the same size. We want half of this standard size.
         // it may change at runtime...
-        var anyCard = this.dynamicCardsForTag.values().iterator().next();
+        var anyCard = this.dynamicCardsForTag.get(this.cardsInTheRow().get(0));
         return anyCard.getWidth() / 2;
     }
 
@@ -139,7 +149,7 @@ public class TagListSwiperHelper {
         Log.d(TAG, "Checking if we can move the most visible tag to the center of the tag scroll bar now!");
 
         if (this.scrollContainer.getVisibility() == GONE) return false; // not visible -> no scrolling needed
-        if (this.dynamicCardsForTag.isEmpty()) return false; // same thing: no items -> no scrolling needed
+        if (this.cardsInTheRow().isEmpty()) return false; // same thing: no items -> no scrolling needed
 
         final int currentScrollX = scrollContainer.getScrollX();
         // note that nanoTime will "run over" the long size limit at some point and produce a velocity in the opposite
@@ -166,7 +176,7 @@ public class TagListSwiperHelper {
         Integer minDiff = null;
 
         int[] locationTopLeftCorner = new int[2];
-        for (var beaconId : this.dynamicCardsForTag.keySet()) {
+        for (var beaconId : this.cardsInTheRow()) {
             FrameLayout tag = Objects.requireNonNull(this.dynamicCardsForTag.get(beaconId));
 
             tag.getLocationOnScreen(locationTopLeftCorner);
@@ -280,7 +290,7 @@ public class TagListSwiperHelper {
         );
 
         int[] locationTopLeftCorner = new int[2];
-        for (var beaconId : this.dynamicCardsForTag.keySet()) {
+        for (var beaconId : this.cardsInTheRow()) {
             FrameLayout tag = Objects.requireNonNull(this.dynamicCardsForTag.get(beaconId));
 
             tag.getLocationOnScreen(locationTopLeftCorner);

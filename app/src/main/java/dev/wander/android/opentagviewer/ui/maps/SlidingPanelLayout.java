@@ -12,13 +12,12 @@ import android.view.VelocityTracker;
 import android.view.View;
 import android.view.ViewConfiguration;
 import android.view.ViewGroup;
+import android.view.animation.AlphaAnimation;
+import android.view.animation.Animation;
 import android.widget.RelativeLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.dynamicanimation.animation.FloatPropertyCompat;
 import androidx.dynamicanimation.animation.SpringAnimation;
 import androidx.dynamicanimation.animation.SpringForce;
@@ -26,12 +25,12 @@ import androidx.dynamicanimation.animation.SpringForce;
 import dev.wander.android.opentagviewer.R;
 
 /**
- * The map screen, whose lower part - tag cards and tab bar - can be pushed down out of the way and
- * pulled back up. Hidden, the top edge of the card stays with its handle.
+ * The map screen, whose tag cards can be pushed down out of the way and pulled back up. The tab bar
+ * stays: the cards go behind it, and its Devices and Items tabs bring them back.
  *
  * <p>The touches are taken here rather than on the cards because the cards are full of buttons and
- * sit in a row that scrolls sideways. A drag is claimed once it is more down than across; until
- * then buttons and row get everything as before.
+ * sit in a row that scrolls sideways. A drag that starts on the cards or on the tab bar is claimed
+ * once it is more down than across; until then buttons, tabs and row get everything as before.
  *
  * <p><b>There is one number, {@link #offset}</b>, and the finger and the spring both only ever move
  * that. So a panel caught in flight is carried on from where it is on the screen, at any time.
@@ -41,8 +40,7 @@ import dev.wander.android.opentagviewer.R;
 public class SlidingPanelLayout extends RelativeLayout {
     private static final String STATE_SUPER = "super";
     private static final String STATE_HIDDEN = "panelHidden";
-    /** What stays in sight when hidden, above the system's own bar. */
-    private static final int PEEK_DP = 26;
+    private static final long SWAP_MS = 180;
 
     private static final FloatPropertyCompat<SlidingPanelLayout> OFFSET =
             new FloatPropertyCompat<SlidingPanelLayout>("panelOffset") {
@@ -70,6 +68,7 @@ public class SlidingPanelLayout extends RelativeLayout {
     private float offset;
     private boolean hidden;
     @Nullable private Runnable onMoved;
+    @Nullable private Runnable onDecided;
 
     @Nullable private VelocityTracker velocity;
     private int pointer = MotionEvent.INVALID_POINTER_ID;
@@ -80,8 +79,6 @@ public class SlidingPanelLayout extends RelativeLayout {
     /** The finger is down on the panel, and nobody has claimed the gesture for something else. */
     private boolean watching;
     private boolean dragging;
-    /** Caught in flight and let go again without moving is a tap, like any other. */
-    private boolean moved;
 
     public SlidingPanelLayout(final Context context, @Nullable final AttributeSet attrs) {
         super(context, attrs);
@@ -106,6 +103,11 @@ public class SlidingPanelLayout extends RelativeLayout {
         this.onMoved = listener;
     }
 
+    /** Told when the panel is sent away or brought back, and when its cards come or go. */
+    public void setOnDecided(@Nullable final Runnable listener) {
+        this.onDecided = listener;
+    }
+
     public boolean isPanelHidden() {
         return this.hidden && this.travel() > 0;
     }
@@ -115,31 +117,30 @@ public class SlidingPanelLayout extends RelativeLayout {
         return this.offset;
     }
 
-    public void togglePanel() {
-        this.setPanelHidden(!this.hidden);
-    }
-
     /** Send the panel away or bring it back, with no throw behind it and so no bounce. */
     public void setPanelHidden(final boolean hide) {
         this.settle(hide, 0);
     }
 
-    /** How far down the panel goes. Nothing to pull it back by without a card, so then not at all. */
+    /** Other cards are in the row now: they appear in place rather than snapping in. */
+    public void cardsSwapped() {
+        if (this.isPanelHidden() || !animationsAreOn()) {
+            return;
+        }
+        // Played over the row and not set on it, so the row is as it should be whatever becomes
+        // of the animation
+        final Animation fade = new AlphaAnimation(0, 1);
+        fade.setDuration(SWAP_MS);
+        this.cards.startAnimation(fade);
+    }
+
+    /** How far down the panel goes: off the screen. Without a card there is nothing to move. */
     private float travel() {
         if (this.cards == null || this.cards.getVisibility() != VISIBLE
                 || this.cards.getHeight() == 0 || this.cardRow.getChildCount() == 0) {
             return 0;
         }
-        int system = 0;
-        final WindowInsetsCompat insets = ViewCompat.getRootWindowInsets(this);
-        if (insets != null) {
-            // Above the strip where a swipe up belongs to the system, or pulling the panel back
-            // would go to the home screen
-            final Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()
-                    | WindowInsetsCompat.Type.mandatorySystemGestures());
-            system = bars.bottom;
-        }
-        return Math.max(0, this.getHeight() - system - PEEK_DP * this.dp - this.cards.getTop());
+        return Math.max(0, this.getHeight() - this.cards.getTop());
     }
 
     @Override
@@ -168,9 +169,8 @@ public class SlidingPanelLayout extends RelativeLayout {
         switch (event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
                 this.takeHold(event);
-                // Caught in flight, or hidden with nothing on it to press: this touch is for the
-                // panel from the start
-                return this.watching && (this.dragging || this.hidden);
+                // Caught in flight: this touch is for the panel from the start
+                return this.dragging;
             case MotionEvent.ACTION_MOVE:
                 return this.watching && this.track(event);
             case MotionEvent.ACTION_UP:
@@ -221,8 +221,8 @@ public class SlidingPanelLayout extends RelativeLayout {
         this.downY = event.getY();
         this.velocity = VelocityTracker.obtain();
         this.velocity.addMovement(event);
-        if (this.spring.isRunning()) {
-            this.spring.cancel();
+        // On a card. The tab bar does not move, so there it may still be a tap on a tab.
+        if (this.spring.isRunning() && event.getY() < this.tabs.getTop()) {
             this.startDragging(event.getY());
         }
     }
@@ -230,11 +230,12 @@ public class SlidingPanelLayout extends RelativeLayout {
     private boolean isOnThePanel(final float y) {
         return this.travel() > 0
                 && (this.overlay == null || this.overlay.getVisibility() != VISIBLE)
-                && y >= this.cards.getY() - (this.hidden ? 8 * this.dp : 0);
+                && y >= Math.min(this.cards.getY(), this.tabs.getTop());
     }
 
     private void startDragging(final float y) {
         this.dragging = true;
+        this.spring.cancel();
         this.hold = PanelMotion.unfollow(this.offset, this.travel(), this.getHeight()) - y;
     }
 
@@ -256,7 +257,6 @@ public class SlidingPanelLayout extends RelativeLayout {
             this.startDragging(y);
             this.getParent().requestDisallowInterceptTouchEvent(true);
         }
-        this.moved |= Math.abs(y - this.downY) > this.slop;
         this.moveTo(PanelMotion.follow(y + this.hold, this.travel(), this.getHeight()));
         return true;
     }
@@ -277,7 +277,7 @@ public class SlidingPanelLayout extends RelativeLayout {
     }
 
     private void release(final MotionEvent event) {
-        if (this.dragging && (this.moved || !this.hidden)) {
+        if (this.dragging) {
             this.velocity.addMovement(event);
             this.velocity.computeCurrentVelocity(1000);
             final float speed = this.velocity.getYVelocity(this.pointer);
@@ -286,24 +286,13 @@ public class SlidingPanelLayout extends RelativeLayout {
                 this.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
             }
             this.settle(hide, speed);
-        } else if (this.hidden) {
-            // A tap on what is left of it
-            this.performClick();
         }
         this.letGo();
-    }
-
-    @Override
-    public boolean performClick() {
-        super.performClick();
-        this.setPanelHidden(false);
-        return true;
     }
 
     private void letGo() {
         this.watching = false;
         this.dragging = false;
-        this.moved = false;
         this.pointer = MotionEvent.INVALID_POINTER_ID;
         if (this.velocity != null) {
             this.velocity.recycle();
@@ -344,40 +333,19 @@ public class SlidingPanelLayout extends RelativeLayout {
     private void moveTo(final float to) {
         this.offset = to;
         this.cards.setTranslationY(to);
-        this.tabs.setTranslationY(to);
-        this.buttons.setTranslationY(to);
-        final float alpha = PanelMotion.contentAlpha(to, this.travel());
-        for (int i = 0; i < this.cardRow.getChildCount(); i++) {
-            final ViewGroup card = this.cardRow.getChildAt(i).findViewById(R.id.tag_item_container);
-            for (int j = 0; card != null && j < card.getChildCount(); j++) {
-                final View part = card.getChildAt(j);
-                if (part.getId() != R.id.card_handle) {
-                    part.setAlpha(alpha);
-                }
-            }
-        }
+        // Rides on the cards until it is just above the tab bar, and waits there
+        this.buttons.setTranslationY(Math.min(to, this.tabs.getTop() - this.cards.getTop()));
         if (this.onMoved != null) {
             this.onMoved.run();
         }
     }
 
-    /** What is out of sight is not read out either, and the handle says what it does. */
+    /** What is out of sight is not read out either. */
     private void describe() {
-        final boolean away = this.isPanelHidden();
-        final int reach = away
-                ? IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS : IMPORTANT_FOR_ACCESSIBILITY_AUTO;
-        this.tabs.setImportantForAccessibility(reach);
-        for (int i = 0; i < this.cardRow.getChildCount(); i++) {
-            final ViewGroup card = this.cardRow.getChildAt(i).findViewById(R.id.tag_item_container);
-            for (int j = 0; card != null && j < card.getChildCount(); j++) {
-                final View part = card.getChildAt(j);
-                if (part.getId() == R.id.card_handle) {
-                    part.setContentDescription(this.getContext().getString(
-                            away ? R.string.panel_show : R.string.panel_hide));
-                } else {
-                    part.setImportantForAccessibility(reach);
-                }
-            }
+        this.cards.setImportantForAccessibility(this.isPanelHidden()
+                ? IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS : IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+        if (this.onDecided != null) {
+            this.onDecided.run();
         }
     }
 

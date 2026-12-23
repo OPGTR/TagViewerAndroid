@@ -75,6 +75,7 @@ public class TheFindMyTabsTest {
         onView(withId(R.id.findmy_tab_me)).check(matches(isDisplayed()));
     }
 
+    /** Their cards are up already, so the tab goes on to the whole list. */
     @Test
     public void theItemsTabListsTheTags() {
         onView(withId(R.id.findmy_tab_items)).perform(click());

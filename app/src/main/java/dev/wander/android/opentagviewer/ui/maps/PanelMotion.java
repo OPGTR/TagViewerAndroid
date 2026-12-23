@@ -61,14 +61,6 @@ final class PanelMotion {
         return g * size / (GIVE * (size - g));
     }
 
-    /** What is written on the panel is gone before the panel stops, so no half lines show at the edge. */
-    static float contentAlpha(final float offset, final float travel) {
-        if (travel <= 0) {
-            return 1;
-        }
-        return 1 - Math.max(0, Math.min(1, (offset / travel - .35f) / .5f));
-    }
-
     static float stiffness(final float response) {
         final double w = 2 * Math.PI / response;
         return (float) (w * w);

@@ -640,5 +640,4 @@ Cela utilise SmartThings Find comme le font les apps de Samsung, ce que Samsung 
     <string name="kind_openhaystack">OpenHaystack</string>
     <string name="kind_find_my">Localiser</string>
     <string name="panel_hide">Masquer le panneau</string>
-    <string name="panel_show">Afficher le panneau</string>
 </resources>

@@ -640,5 +640,4 @@ SmartThings Find используется так же, как в приложе�
     <string name="kind_openhaystack">OpenHaystack</string>
     <string name="kind_find_my">Локатор</string>
     <string name="panel_hide">Скрыть панель</string>
-    <string name="panel_show">Показать панель</string>
 </resources>

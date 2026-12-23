@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 
-<!-- Swiping down on the cards or the tab bar puts both away: see SlidingPanelLayout. -->
+<!-- Swiping down puts the cards away behind the tab bar: see SlidingPanelLayout. -->
 <dev.wander.android.opentagviewer.ui.maps.SlidingPanelLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -17,20 +17,6 @@
         android:background="?android:attr/colorBackground"
         tools:context=".MapsActivity" />
 
-    <!-- The Find My-style tab bar (Devices / Items / Me). Declared before the carousel because
-         the carousel is laid out above it, and RelativeLayout resolves an anchor declared
-         earlier more predictably. Its bottom margin takes the navigation bar inset that the
-         carousel used to take - see MapsActivity.setupTagScrollArea. -->
-    <include
-        android:id="@+id/findmy_tab_bar"
-        layout="@layout/findmy_tab_bar"
-        android:layout_width="match_parent"
-        android:layout_height="62dp"
-        android:layout_alignParentBottom="true"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginBottom="8dp" />
-
     <!-- clipChildren/clipToPadding are both off so nothing a card draws is sliced off along a
          hard edge at the row's padding. -->
     <HorizontalScrollView
@@ -39,7 +25,7 @@
         android:layout_height="wrap_content"
         android:layout_alignParentLeft="true"
         android:layout_alignParentRight="true"
-        android:layout_above="@id/findmy_tab_bar"
+        android:layout_above="@+id/findmy_tab_bar"
         android:layout_marginBottom="8dp"
         android:clipChildren="false"
         android:clipToPadding="false"
@@ -58,6 +44,19 @@
             android:paddingLeft="16dp"
             android:paddingRight="16dp" />
     </HorizontalScrollView>
+
+    <!-- The Find My-style tab bar (Devices / Items / Me). After the carousel, because the cards
+         slide away behind it. Its bottom margin takes the navigation bar inset - see
+         MapsActivity.setupTagScrollArea. -->
+    <include
+        android:id="@+id/findmy_tab_bar"
+        layout="@layout/findmy_tab_bar"
+        android:layout_width="match_parent"
+        android:layout_height="62dp"
+        android:layout_alignParentBottom="true"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="8dp" />
 
     <!-- The top margin is the gap below the status bar, not the distance from the top of the
          screen: MapsActivity adds the bar's real height through WindowPaddingUtil.insertUITopMargin.

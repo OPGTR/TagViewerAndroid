@@ -640,5 +640,4 @@ Das nutzt SmartThings Find so wie Samsungs eigene Apps, was Samsung nicht dokume
     <string name="kind_openhaystack">OpenHaystack</string>
     <string name="kind_find_my">Wo ist?</string>
     <string name="panel_hide">Bereich ausblenden</string>
-    <string name="panel_show">Bereich einblenden</string>
 </resources>

@@ -55,12 +55,4 @@ public class PanelMotionTest {
                     PanelMotion.unfollow(at, TRAVEL, SCREEN), TRAVEL, SCREEN), .05f);
         }
     }
-
-    @Test
-    public void theWritingIsGoneBeforeItArrives() {
-        assertEquals(1, PanelMotion.contentAlpha(0, TRAVEL), 0);
-        assertEquals(1, PanelMotion.contentAlpha(-50, TRAVEL), 0);
-        assertEquals(0, PanelMotion.contentAlpha(TRAVEL * .9f, TRAVEL), 0);
-        assertEquals("no cards, nothing to fade", 1, PanelMotion.contentAlpha(0, 0), 0);
-    }
 }

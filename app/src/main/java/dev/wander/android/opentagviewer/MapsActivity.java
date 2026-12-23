@@ -88,7 +88,9 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.List;
 import dev.wander.android.opentagviewer.db.room.entity.LocationReport;
 import dev.wander.android.opentagviewer.db.room.entity.Import;
@@ -184,6 +186,7 @@ import android.location.Location;
 import android.provider.Settings;
 import androidx.annotation.Nullable;
 import androidx.core.graphics.Insets;
+import androidx.core.view.OneShotPreDrawListener;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import java.util.function.Consumer;
@@ -576,6 +579,16 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
 
     }
 
+    private static final String STATE_OPEN_TAB = "openTab";
+
+    @Override
+    protected void onSaveInstanceState(@NonNull final Bundle state) {
+        super.onSaveInstanceState(state);
+        if (this.openTab != null) {
+            state.putString(STATE_OPEN_TAB, this.openTab.name());
+        }
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -589,6 +602,9 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
 
         this.binding = ActivityMapsBinding.inflate(getLayoutInflater());
         setContentView(this.binding.getRoot());
+        if (savedInstanceState != null && savedInstanceState.containsKey(STATE_OPEN_TAB)) {
+            this.openTab = FindMyList.Tab.valueOf(savedInstanceState.getString(STATE_OPEN_TAB));
+        }
         this.updateOffer = new UpdateOffer(this, this.binding.getRoot());
 
         this.userSettingsRepo = new UserSettingsRepository(
@@ -700,7 +716,7 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
     @Nullable
     private GlassBackdrop backdrop;
 
-    /** The cards and the tab bar as one thing that can be pushed down out of the way. */
+    /** The cards, as something that can be pushed down out of the way. */
     private SlidingPanelLayout panel() {
         return this.findViewById(R.id.map_container);
     }
@@ -728,6 +744,7 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
         this.findViewById(R.id.tags_scrollable_area)
                 .setOnScrollChangeListener((v, x, y, oldX, oldY) -> moved.run());
         this.panel().setOnMoved(moved);
+        this.panel().setOnDecided(this::showWhichTabIsOpen);
     }
 
     @Override
@@ -2872,10 +2889,105 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
         });
 
         this.findViewById(R.id.findmy_tab_devices).setOnClickListener(
-                v -> this.showFindMyList(FindMyListSheet.Kind.DEVICES));
+                v -> this.onClickTab(FindMyList.Tab.DEVICES));
         this.findViewById(R.id.findmy_tab_items).setOnClickListener(
-                v -> this.showFindMyList(FindMyListSheet.Kind.ITEMS));
+                v -> this.onClickTab(FindMyList.Tab.ITEMS));
         this.findViewById(R.id.findmy_tab_me).setOnClickListener(v -> this.showFindMyMe());
+    }
+
+    /** Whose cards are in the row. Null until there is a card. */
+    @Nullable
+    private FindMyList.Tab openTab;
+    /** The card each tab was left on. */
+    private final Map<FindMyList.Tab, String> lastCardOf = new EnumMap<>(FindMyList.Tab.class);
+
+    private static FindMyList.Tab tabOf(final BeaconInformation beacon) {
+        return beacon.isOwnDevice()
+                || ExternalAccessory.isSamsungDevice(beacon.getOwnedBeaconAccessoryJson())
+                ? FindMyList.Tab.DEVICES : FindMyList.Tab.ITEMS;
+    }
+
+    /** The tags of this tab that have a card, in the order of the row. */
+    private List<String> cardsOf(final FindMyList.Tab tab) {
+        return TagOrder.sorted(this.beacons.values().stream()
+                        .map(BeaconData::getInfo).collect(Collectors.toList()))
+                .stream()
+                .filter(beacon -> tabOf(beacon) == tab)
+                .map(BeaconInformation::getBeaconId)
+                .filter(this.dynamicCardsForTag::containsKey)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Devices or Items: brings up the cards of that kind. With those already up, or with none to
+     * show, it is the whole list - the only place on this screen with the tags that have no
+     * location, and so no card.
+     */
+    private void onClickTab(final FindMyList.Tab tab) {
+        final List<String> cards = this.cardsOf(tab);
+        if (cards.isEmpty() || (tab == this.openTab && !this.panel().isPanelHidden())) {
+            this.showFindMyList(tab == FindMyList.Tab.DEVICES
+                    ? FindMyListSheet.Kind.DEVICES : FindMyListSheet.Kind.ITEMS);
+            return;
+        }
+        if (tab == this.openTab) {
+            this.panel().setPanelHidden(false);
+            return;
+        }
+        final String last = this.lastCardOf.get(tab);
+        final String beaconId = cards.contains(last) ? last : cards.get(0);
+        this.showTheCardOf(beaconId);
+        this.goToBeaconOnMap(beaconId);
+    }
+
+    /** Bring this tag's card up and to the middle, opening the tab it is under. */
+    private void showTheCardOf(final String beaconId) {
+        final BeaconData data = this.beacons.get(beaconId);
+        if (data == null || !this.dynamicCardsForTag.containsKey(beaconId)) {
+            return;
+        }
+        final FindMyList.Tab tab = tabOf(data.getInfo());
+        if (tab == this.openTab) {
+            this.panel().setPanelHidden(false);
+            this.tagListSwiperHelper.navigateToCard(beaconId);
+            return;
+        }
+        this.openTab = tab;
+        this.beacons.values().forEach(each -> this.putInTheRowOrNot(each.getInfo()));
+        // Where the card is, is known once the row has been laid out with it
+        OneShotPreDrawListener.add(this.findViewById(R.id.tags_scroll_container),
+                () -> this.tagListSwiperHelper.jumpToCard(beaconId));
+        this.panel().cardsSwapped();
+        this.panel().setPanelHidden(false);
+        this.showWhichTabIsOpen();
+    }
+
+    private void putInTheRowOrNot(final BeaconInformation beacon) {
+        final View card = this.dynamicCardsForTag.get(beacon.getBeaconId());
+        if (card != null) {
+            card.setVisibility(tabOf(beacon) == this.openTab ? VISIBLE : GONE);
+        }
+    }
+
+    /** Stay on the open tab while it has cards; otherwise the one the selected tag is under, or the first. */
+    private void settleOnATab() {
+        if (this.openTab != null && !this.cardsOf(this.openTab).isEmpty()) {
+            return;
+        }
+        final BeaconData selected = this.markerFocus.focusedBeaconId() == null
+                ? null : this.beacons.get(this.markerFocus.focusedBeaconId());
+        if (selected != null && this.dynamicCardsForTag.containsKey(selected.getInfo().getBeaconId())) {
+            this.openTab = tabOf(selected.getInfo());
+        } else {
+            this.openTab = Arrays.stream(FindMyList.Tab.values())
+                    .filter(tab -> !this.cardsOf(tab).isEmpty()).findFirst().orElse(null);
+        }
+    }
+
+    private void showWhichTabIsOpen() {
+        final FindMyList.Tab open = this.panel().isPanelHidden() ? null : this.openTab;
+        this.findViewById(R.id.findmy_tab_devices).setSelected(open == FindMyList.Tab.DEVICES);
+        this.findViewById(R.id.findmy_tab_items).setSelected(open == FindMyList.Tab.ITEMS);
     }
 
     /** Every tag the map holds, with or without a location, as the list wants them. */
@@ -2898,8 +3010,7 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
                     .beaconId(info.getBeaconId())
                     .name(info.getName())
                     .emoji(info.isEmojiFilled() ? info.getEmoji() : null)
-                    .device(info.isOwnDevice()
-                            || ExternalAccessory.isSamsungDevice(info.getOwnedBeaconAccessoryJson()))
+                    .device(tabOf(info) == FindMyList.Tab.DEVICES)
                     .latitude(last.map(BeaconLocationReport::getLatitude).orElse(null))
                     .longitude(last.map(BeaconLocationReport::getLongitude).orElse(null))
                     .lastSeenMs(last.map(BeaconLocationReport::getTimestamp).orElse(null))
@@ -2958,8 +3069,7 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
      */
     private void openFromFindMy(final String beaconId) {
         if (this.dynamicCardsForTag.containsKey(beaconId) && this.tagListSwiperHelper != null) {
-            this.panel().setPanelHidden(false);
-            this.tagListSwiperHelper.navigateToCard(beaconId);
+            this.showTheCardOf(beaconId);
             this.goToBeaconOnMap(beaconId);
             return;
         }
@@ -3042,8 +3152,7 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
             return;
         }
         this.pendingFocusBeaconId = null;
-        this.panel().setPanelHidden(false);
-        this.tagListSwiperHelper.navigateToCard(beaconId);
+        this.showTheCardOf(beaconId);
         this.goToBeaconOnMap(beaconId);
     }
 
@@ -3091,6 +3200,10 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
 
             final String before = this.markerFocus.focusedBeaconId();
             this.markerFocus.focus(beaconId);
+            final BeaconData selected = this.beacons.get(beaconId);
+            if (selected != null) {
+                this.lastCardOf.put(tabOf(selected.getInfo()), beaconId);
+            }
             if (!beaconId.equals(before)) {
                 // The marker of the card in front is drawn differently, so both change
                 this.redrawMarker(before);
@@ -3279,7 +3392,7 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
                     v.findViewById(app.viewId).setOnClickListener(segment -> this.onClickOpenWith(app));
                 }
                 TagCardHelper.nameTheButtons(v);
-                v.findViewById(R.id.card_handle).setOnClickListener(handle -> this.panel().togglePanel());
+                v.findViewById(R.id.card_handle).setOnClickListener(handle -> this.panel().setPanelHidden(true));
             } else {
                 // UPDATE EXISTING CARD
                 v = this.dynamicCardsForTag.get(beaconId);
@@ -3392,6 +3505,9 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
             scrollContainer.setVisibility(VISIBLE); // UNHIDE PARENT CONTAINER
         }
 
+        this.settleOnATab();
+        inOrder.forEach(this::putInTheRowOrNot);
+        this.showWhichTabIsOpen();
         this.focusPendingTagIfReady();
     }
 
@@ -3827,9 +3943,10 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
             // Tapping a marker raises it as well, not only selecting its card. Without this,
             // tapping the one visible marker in a pile scrolls to its card but leaves the
             // marker underneath whichever one is drawn on top - so the tap looks ignored.
-            this.markerFocus.focus(beaconIdForMarker.get());
-            this.panel().setPanelHidden(false);
-            this.tagListSwiperHelper.navigateToCard(beaconIdForMarker.get());
+            // Before anything else: this moves the circle and the line to it too, and has to see
+            // which one was selected until now.
+            this.goToBeaconOnMap(beaconIdForMarker.get());
+            this.showTheCardOf(beaconIdForMarker.get());
         } else {
             Log.w(TAG, "Clicked on a marker that could not be associated back to any beaconId!");
         }
