@@ -527,12 +527,12 @@ Als Apple het verzoek simpelweg weigerde, is even wachten en opnieuw proberen he
     <string name="settings_home_assistant_subtitle">Toon elke tag in Home Assistant</string>
     <string name="home_assistant_explainer">Meld je aan bij je Home Assistant en elke tag verschijnt daar als apparaat met een locatietracker - op de kaart, in zones en in automatiseringen. In Home Assistant hoeft niets geïnstalleerd te worden.
 
-Home Assistant krijgt wat deze app krijgt: locaties die worden opgehaald terwijl de kaart open is, en tags waar je telefoon langs komt als luisteren op de achtergrond aan staat.</string>
+Locaties en batterijen worden ongeveer elke 15 minuten bijgewerkt, ook als de app dicht is.</string>
     <string name="home_assistant_url">Adres van Home Assistant</string>
     <string name="home_assistant_url_helper">Bijvoorbeeld http://homeassistant.local:8123, of je Nabu Casa-adres</string>
     <string name="home_assistant_connect">Aanmelden bij Home Assistant</string>
     <string name="home_assistant_reconnect">Opnieuw aanmelden</string>
-    <string name="home_assistant_send_automatically">Locaties automatisch versturen</string>
+    <string name="home_assistant_send_automatically">Automatisch versturen</string>
     <string name="home_assistant_send_now">Alle locaties nu versturen</string>
     <string name="home_assistant_disconnect">Ontkoppelen</string>
     <string name="home_assistant_not_linked">Niet verbonden.</string>
@@ -641,4 +641,11 @@ Dit gebruikt SmartThings Find zoals Samsungs eigen apps dat doen, wat Samsung ni
     <string name="kind_find_my">Zoek mijn</string>
     <string name="panel_hide">Paneel verbergen</string>
     <string name="based_on_opentagviewer">Gebaseerd op OpenTagViewer</string>
+    <string name="home_assistant_battery_sensor">Batterij</string>
+    <string name="home_assistant_battery_level_sensor">Batterijniveau</string>
+    <string name="home_assistant_battery_low_sensor">Batterij bijna leeg</string>
+    <string name="home_assistant_background_last">Laatste update op de achtergrond %1$s</string>
+    <string name="home_assistant_background_apple_failed">Apple kon daarbij niet worden bevraagd. Blijft deze melding staan, open dan de kaart: misschien moet je opnieuw inloggen.</string>
+    <string name="home_assistant_battery_limit">Om de batterij te sparen kan Android updates urenlang tegenhouden als de app dicht is. Hef die beperking op, dan komen ze ongeveer elke 15 minuten.</string>
+    <string name="home_assistant_battery_limit_lift">Op de achtergrond toestaan</string>
 </resources>

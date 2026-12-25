@@ -8,6 +8,8 @@ import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
+import dev.wander.android.opentagviewer.battery.BatteryReading;
+import dev.wander.android.opentagviewer.ble.FindMyAdvertisement;
 import dev.wander.android.opentagviewer.source.ExternalAccessory;
 
 public class HomeAssistantPublisherTest {
@@ -70,5 +72,28 @@ public class HomeAssistantPublisherTest {
                 ExternalAccessory.newSamsung("d", "u", "Keys", "TAG"), false));
         assertArrayEquals(new String[] {"Google", "Find Hub"}, HomeAssistantPublisher.makerAndModel(
                 ExternalAccessory.newGoogle("g", "G"), false));
+    }
+
+    @Test
+    public void aBatteryIsWorthSendingAgainOnlyWhenItSaysSomethingElse() {
+        final BatteryReading level = new BatteryReading(
+                FindMyAdvertisement.BatteryLevel.LOW, null, NOW, BatteryReading.Source.APPLE_NETWORK);
+        final BatteryReading later = new BatteryReading(
+                FindMyAdvertisement.BatteryLevel.LOW, null, NOW + 1, BatteryReading.Source.BLUETOOTH);
+        final BatteryReading measured = new BatteryReading(
+                FindMyAdvertisement.BatteryLevel.LOW, 15, NOW, BatteryReading.Source.SAMSUNG);
+        assertEquals(HomeAssistantPublisher.batteryKey(level), HomeAssistantPublisher.batteryKey(later));
+        assertNotEquals(HomeAssistantPublisher.batteryKey(level), HomeAssistantPublisher.batteryKey(measured));
+        assertTrue(HomeAssistantPublisher.hadPercent(HomeAssistantPublisher.batteryKey(measured)));
+        assertFalse(HomeAssistantPublisher.hadPercent(HomeAssistantPublisher.batteryKey(level)));
+        assertFalse(HomeAssistantPublisher.hadPercent(null));
+    }
+
+    @Test
+    public void onlyTheTwoLowestLevelsAreLow() {
+        assertFalse(HomeAssistantPublisher.isLow(FindMyAdvertisement.BatteryLevel.FULL));
+        assertFalse(HomeAssistantPublisher.isLow(FindMyAdvertisement.BatteryLevel.MEDIUM));
+        assertTrue(HomeAssistantPublisher.isLow(FindMyAdvertisement.BatteryLevel.LOW));
+        assertTrue(HomeAssistantPublisher.isLow(FindMyAdvertisement.BatteryLevel.VERY_LOW));
     }
 }

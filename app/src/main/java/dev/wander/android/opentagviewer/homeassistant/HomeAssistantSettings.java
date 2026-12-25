@@ -39,6 +39,9 @@ public final class HomeAssistantSettings {
     private static final String SENT_LAT = "sent_lat_";
     private static final String SENT_LON = "sent_lon_";
     private static final String SENSOR = "sensor_";
+    private static final String SENT_BATTERY = "sent_battery_";
+    private static final String BACKGROUND_AT = "background_at";
+    private static final String BACKGROUND_APPLE_FAILED = "background_apple_failed";
 
     private final SharedPreferences prefs;
     private final AppCryptographyUtil crypto = new AppCryptographyUtil();
@@ -143,6 +146,32 @@ public final class HomeAssistantSettings {
                 .putLong(LAST_SENT_AT, nowMs)
                 .remove(LAST_ERROR)
                 .commit();
+    }
+
+    /** The battery last sent for a tag, as {@link HomeAssistantPublisher#batteryKey} wrote it. */
+    @Nullable
+    public String sentBattery(final String beaconId) {
+        return this.prefs.getString(SENT_BATTERY + beaconId, null);
+    }
+
+    public void recordBatterySent(final String beaconId, final String battery, final long nowMs) {
+        this.prefs.edit().putString(SENT_BATTERY + beaconId, battery)
+                .putLong(LAST_SENT_AT, nowMs).remove(LAST_ERROR).commit();
+    }
+
+    /** When the app last updated by itself while closed, or 0. */
+    public long backgroundAt() {
+        return this.prefs.getLong(BACKGROUND_AT, 0L);
+    }
+
+    /** Whether that update could not ask Apple. */
+    public boolean backgroundAppleFailed() {
+        return this.prefs.getBoolean(BACKGROUND_APPLE_FAILED, false);
+    }
+
+    public void recordBackground(final long nowMs, final boolean appleFailed) {
+        this.prefs.edit().putLong(BACKGROUND_AT, nowMs)
+                .putBoolean(BACKGROUND_APPLE_FAILED, appleFailed).commit();
     }
 
     public long lastSentAt() {

@@ -50,6 +50,9 @@
     -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- So the Home Assistant screen can ask to be exempted from battery optimisation, without
+         which Android holds the background refresh back for hours. See BackgroundRefreshJob. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- A short buzz each time the Find screen gets warmer. A normal permission, granted at
          install; nothing else vibrates on its own. -->
     <uses-permission android:name="android.permission.VIBRATE" />
@@ -140,6 +143,13 @@
             android:name=".service.NearbyScanService"
             android:exported="false"
             android:foregroundServiceType="location|connectedDevice" />
+
+        <!-- Updates the tags every quarter of an hour with the app closed, while Home Assistant is
+             linked. Exported with that permission, so only the system can start it. -->
+        <service
+            android:name=".service.BackgroundRefreshJob"
+            android:exported="true"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
 
         <!--
             Loads Apple's ADI library in a process of its own, before the app loads it in its

@@ -527,12 +527,12 @@
     <string name="settings_home_assistant_subtitle">在 Home Assistant 中顯示所有標籤</string>
     <string name="home_assistant_explainer">登入你的 Home Assistant 後，每個標籤都會以帶有位置追蹤器的裝置出現在那裡——可用於地圖、區域和自動化。無需在 Home Assistant 中安裝任何東西。
 
-Home Assistant 收到的就是本 App 收到的內容：地圖開啟時取得的位置，以及開啟背景監聽時手機經過的標籤。</string>
+即使 App 已關閉，位置和電量也會大約每 15 分鐘更新一次。</string>
     <string name="home_assistant_url">Home Assistant 位址</string>
     <string name="home_assistant_url_helper">例如 http://homeassistant.local:8123，或你的 Nabu Casa 位址</string>
     <string name="home_assistant_connect">登入 Home Assistant</string>
     <string name="home_assistant_reconnect">重新登入</string>
-    <string name="home_assistant_send_automatically">自動傳送位置</string>
+    <string name="home_assistant_send_automatically">自動傳送</string>
     <string name="home_assistant_send_now">立即傳送所有位置</string>
     <string name="home_assistant_disconnect">中斷連線</string>
     <string name="home_assistant_not_linked">未連線。</string>
@@ -641,4 +641,11 @@ Home Assistant 收到的就是本 App 收到的內容：地圖開啟時取得的
     <string name="kind_find_my">尋找</string>
     <string name="panel_hide">隱藏面板</string>
     <string name="based_on_opentagviewer">基於 OpenTagViewer</string>
+    <string name="home_assistant_battery_sensor">電池</string>
+    <string name="home_assistant_battery_level_sensor">電量</string>
+    <string name="home_assistant_battery_low_sensor">電量不足</string>
+    <string name="home_assistant_background_last">上次背景更新：%1$s</string>
+    <string name="home_assistant_background_apple_failed">未能向 Apple 查詢。如果此提示一直存在，請開啟地圖：你可能需要重新登入。</string>
+    <string name="home_assistant_battery_limit">為了省電，App 關閉時 Android 可能會將更新延後數小時。解除此限制後，大約每 15 分鐘更新一次。</string>
+    <string name="home_assistant_battery_limit_lift">允許背景執行</string>
 </resources>

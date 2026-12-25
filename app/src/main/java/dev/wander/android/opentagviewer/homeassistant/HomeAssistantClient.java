@@ -326,6 +326,87 @@ public final class HomeAssistantClient {
         }
     }
 
+    /** What the battery's entities are called in Home Assistant, in the app's language. */
+    public static final class BatteryNames {
+        final String percent;
+        final String level;
+        final String low;
+
+        public BatteryNames(final String percent, final String level, final String low) {
+            this.percent = percent;
+            this.level = level;
+            this.low = low;
+        }
+    }
+
+    /**
+     * A tag's battery, as Home Assistant should show it: always whether it is low, and either a
+     * measured percentage or the level in words.
+     *
+     * <p>Never a percentage nobody measured. An AirTag reports one of four levels, and "50 %"
+     * made up from "medium" would be drawn on a graph as though it were a reading (AGENTS.md rule
+     * 29). The low/normal sensor is there for both, because it is what an automation wants.
+     *
+     * @param percent     null when the source only gave a level
+     * @param levelText   the level in words, used when there is no percentage
+     * @param hadPercent  a percentage was sent before, so without one now it has to be cleared, or
+     *                    the old number would stay up beside the new level
+     * @param hadLevel    the same for the level in words
+     */
+    static List<String> batteryMessages(@Nullable final Integer percent, final String levelText,
+                                        final boolean low, final boolean hadPercent,
+                                        final boolean hadLevel, final BatteryNames names) {
+        final List<String> messages = new ArrayList<>();
+        try {
+            if (percent != null || hadPercent) {
+                messages.add(registerSensor(new JSONObject()
+                        .put("type", "sensor")
+                        .put("unique_id", "battery")
+                        .put("name", names.percent)
+                        .put("device_class", "battery")
+                        .put("state_class", "measurement")
+                        .put("unit_of_measurement", "%")
+                        .put("icon", "mdi:battery")
+                        .put("state", percent == null ? JSONObject.NULL : percent)));
+            }
+            if (percent == null || hadLevel) {
+                messages.add(registerSensor(new JSONObject()
+                        .put("type", "sensor")
+                        .put("unique_id", "battery_state")
+                        .put("name", names.level)
+                        .put("icon", "mdi:battery")
+                        .put("state", percent == null ? levelText : JSONObject.NULL)));
+            }
+            messages.add(registerSensor(new JSONObject()
+                    .put("type", "binary_sensor")
+                    .put("unique_id", "battery_low")
+                    .put("name", names.low)
+                    .put("device_class", "battery")
+                    .put("icon", "mdi:battery-alert")
+                    .put("state", low)));
+        } catch (final JSONException e) {
+            throw new IllegalStateException(e);
+        }
+        return messages;
+    }
+
+    /**
+     * Always a registration, never an update: Home Assistant treats registering a sensor it
+     * already has as an update, and one it has lost is put back rather than refused.
+     */
+    private static String registerSensor(final JSONObject data) throws JSONException {
+        return new JSONObject().put("type", "register_sensor")
+                .put("data", data.put("entity_category", "diagnostic")).toString();
+    }
+
+    /** Sends a tag's battery to its webhook; see {@link #batteryMessages}. */
+    public void sendBattery(final Registration registration, @Nullable final Integer percent,
+                            final String levelText, final boolean low, final boolean hadPercent,
+                            final boolean hadLevel, final BatteryNames names) throws IOException {
+        this.sendToWebhook(registration,
+                batteryMessages(percent, levelText, low, hadPercent, hadLevel, names));
+    }
+
     /**
      * Sends a location, and the time it was seen, for one registered tag. Tries each webhook URL
      * in turn and returns once one has taken it.
@@ -333,12 +414,21 @@ public final class HomeAssistantClient {
     public void sendLocation(final Registration registration, final double latitude,
                              final double longitude, final long accuracyM, final long timestampMs,
                              final String lastSeenName, final boolean sensorRegistered) throws IOException {
+        this.sendToWebhook(registration, List.of(
+                locationMessage(latitude, longitude, accuracyM),
+                sensorRegistered ? lastSeenUpdate(timestampMs)
+                        : lastSeenRegistration(lastSeenName, timestampMs)));
+    }
+
+    /** Every message to the first webhook URL that takes them all. */
+    private void sendToWebhook(final Registration registration, final List<String> messages)
+            throws IOException {
         IOException last = null;
         for (final String url : registration.webhookUrls(this.baseUrl)) {
             try {
-                request("POST", url, locationMessage(latitude, longitude, accuracyM), "application/json", null);
-                request("POST", url, sensorRegistered ? lastSeenUpdate(timestampMs)
-                        : lastSeenRegistration(lastSeenName, timestampMs), "application/json", null);
+                for (final String message : messages) {
+                    request("POST", url, message, "application/json", null);
+                }
                 return;
             } catch (final IOException e) {
                 last = e;

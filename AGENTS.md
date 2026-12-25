@@ -1022,6 +1022,27 @@ means this app. Red is for alerts, and nothing else on the map uses it.
 Card text is tight at 360-400dp, and a Galaxy S25 Ultra is 384dp wide out of the box. `card_button` in
 `values/dimens.xml` is smaller below 400dp for that; check any change to that row at 384dp in French.
 
+### 31. With the app closed, one job fetches, and it leaves long searches to the map
+
+`BackgroundRefreshJob` runs every fifteen minutes while Home Assistant is linked and on
+(`sync(context)` after anything that changes that), and `BackgroundRefresh` decides what it asks.
+Four things there are deliberate:
+
+- **A tag whose keys were last aligned over a month ago, or never, is skipped.** Android may stop a
+  job part-way, a search cut short keeps nothing, and the next run would start the same tens of
+  thousands of keys again four times an hour (rule 6).
+- **No Apple tag is "fetched" without an account.** `ReportSources` answers empty then, and storing an
+  empty answer records a search that found nothing, which costs a new tag its week-long first window.
+- **It uses the account the process has, and gives way to one restored meanwhile**
+  (`setupUnlessThereIsOne`), because `setup` closes the one it replaces, which may be the map's.
+- **A failure is written on the Home Assistant screen and nothing else** (rule 15).
+
+Batteries go to Home Assistant by re-registering the sensor each time: registering one it already has
+is an update there, and one the person deleted comes back instead of being refused with a 200. Test a
+change against `homeassistant/components/mobile_app/webhook.py` (`pip download homeassistant`).
+Phones, watches and earbuds have no location on our route, so they are not registered at all: most
+already have Home Assistant's own app, and would show twice.
+
 ---
 
 ## Building and testing

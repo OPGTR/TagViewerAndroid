@@ -527,12 +527,12 @@
     <string name="settings_home_assistant_subtitle">在 Home Assistant 中显示所有标签</string>
     <string name="home_assistant_explainer">登录你的 Home Assistant 后，每个标签都会作为带位置追踪器的设备出现在那里——可用于地图、区域和自动化。无需在 Home Assistant 中安装任何东西。
 
-Home Assistant 收到的就是本应用收到的内容：地图打开时获取的位置，以及开启后台监听时手机经过的标签。</string>
+即使应用已关闭，位置和电量也会大约每 15 分钟更新一次。</string>
     <string name="home_assistant_url">Home Assistant 地址</string>
     <string name="home_assistant_url_helper">例如 http://homeassistant.local:8123，或你的 Nabu Casa 地址</string>
     <string name="home_assistant_connect">登录 Home Assistant</string>
     <string name="home_assistant_reconnect">重新登录</string>
-    <string name="home_assistant_send_automatically">自动发送位置</string>
+    <string name="home_assistant_send_automatically">自动发送</string>
     <string name="home_assistant_send_now">立即发送所有位置</string>
     <string name="home_assistant_disconnect">断开连接</string>
     <string name="home_assistant_not_linked">未连接。</string>
@@ -641,4 +641,11 @@ Home Assistant 收到的就是本应用收到的内容：地图打开时获取�
     <string name="kind_find_my">查找</string>
     <string name="panel_hide">隐藏面板</string>
     <string name="based_on_opentagviewer">基于 OpenTagViewer</string>
+    <string name="home_assistant_battery_sensor">电池</string>
+    <string name="home_assistant_battery_level_sensor">电量</string>
+    <string name="home_assistant_battery_low_sensor">电量低</string>
+    <string name="home_assistant_background_last">上次后台更新：%1$s</string>
+    <string name="home_assistant_background_apple_failed">未能向 Apple 查询。如果此提示一直存在，请打开地图：你可能需要重新登录。</string>
+    <string name="home_assistant_battery_limit">为了省电，应用关闭时 Android 可能会将更新推迟数小时。解除此限制后，大约每 15 分钟更新一次。</string>
+    <string name="home_assistant_battery_limit_lift">允许后台运行</string>
 </resources>

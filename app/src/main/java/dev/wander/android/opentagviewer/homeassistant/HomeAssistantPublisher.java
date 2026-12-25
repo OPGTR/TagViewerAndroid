@@ -15,6 +15,10 @@ import java.util.concurrent.Executors;
 
 import dev.wander.android.opentagviewer.BuildConfig;
 import dev.wander.android.opentagviewer.R;
+import dev.wander.android.opentagviewer.battery.BatteryReading;
+import dev.wander.android.opentagviewer.battery.KnownBattery;
+import dev.wander.android.opentagviewer.ble.FindMyAdvertisement;
+import dev.wander.android.opentagviewer.ble.NearbyTagLabel;
 import dev.wander.android.opentagviewer.data.model.BeaconInformation;
 import dev.wander.android.opentagviewer.data.model.BeaconLocationReport;
 import dev.wander.android.opentagviewer.db.repo.BeaconRepository;
@@ -34,9 +38,12 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
  * them knowing it exists. On one thread of its own, so reports are sent in order and a tag is
  * never registered twice by two reports racing.
  *
- * <p><b>Not a background fetch.</b> Home Assistant hears what the app hears: while the map is
- * open, and from the background Bluetooth listening when the phone passes a tag. The screen that
- * sets this up says so.
+ * <p><b>It only sends; it fetches nothing.</b> Home Assistant hears what the app hears: while the
+ * map is open, from the background Bluetooth listening, and, with the app closed, from
+ * {@code BackgroundRefreshJob}, which fetches every quarter of an hour and then calls
+ * {@link #publishPending} for whatever an earlier attempt could not deliver.
+ *
+ * <p>The battery goes along whenever it has changed, from {@link KnownBattery}.
  */
 public final class HomeAssistantPublisher {
     private static final String TAG = HomeAssistantPublisher.class.getSimpleName();
@@ -48,6 +55,7 @@ public final class HomeAssistantPublisher {
 
     private static final Scheduler ONE_AT_A_TIME = Schedulers.from(Executors.newSingleThreadExecutor());
     private static Disposable running;
+    private static final Object SENDING = new Object();
 
     /** What was last sent for a tag. */
     public static final class LastSent {
@@ -67,11 +75,13 @@ public final class HomeAssistantPublisher {
 
     private final Context context;
     private final HomeAssistantSettings settings;
+    private final KnownBattery battery;
     @Nullable private HomeAssistantClient.Tokens tokens;
 
     public HomeAssistantPublisher(final Context context) {
         this.context = context.getApplicationContext();
         this.settings = new HomeAssistantSettings(this.context);
+        this.battery = new KnownBattery(this.context);
     }
 
     /** Starts listening for the life of the process. Idempotent. */
@@ -144,6 +154,18 @@ public final class HomeAssistantPublisher {
 
     /** Sends every tag's newest known location now. Blocking. Returns how many went. */
     public int publishAllNow() throws IOException {
+        return this.publishStored(true);
+    }
+
+    /**
+     * Sends what Home Assistant does not have yet: a location that could not be delivered when it
+     * arrived, and a battery that changed without the tag moving. Blocking.
+     */
+    public int publishPending() throws IOException {
+        return this.publishStored(false);
+    }
+
+    private int publishStored(final boolean force) throws IOException {
         final BeaconRepository repo = new BeaconRepository(OpenTagViewerDatabase.getInstance(this.context));
         final Map<String, BeaconLocationReport> latest = repo.getLastLocationsForAll().blockingFirst();
         int sent = 0;
@@ -155,11 +177,16 @@ public final class HomeAssistantPublisher {
             }
             try {
                 if (this.send(e.getKey(), r.getTimestamp(), r.getLatitude(), r.getLongitude(),
-                        r.getHorizontalAccuracy(), true)) {
+                        r.getHorizontalAccuracy(), force)) {
                     sent++;
                 }
             } catch (final IOException ex) {
                 failure = ex;
+                if (!(ex instanceof HomeAssistantClient.HaException)) {
+                    // Nothing answered at all, so the next tag would only wait out the same
+                    // timeout - minutes of it, with several tags, away from home.
+                    break;
+                }
             }
         }
         if (sent == 0 && failure != null) {
@@ -177,14 +204,50 @@ public final class HomeAssistantPublisher {
         }
     }
 
-    private synchronized boolean send(final String beaconId, final long timestampMs,
-                                      final double latitude, final double longitude,
-                                      final long accuracyM, final boolean force) throws IOException {
+    /** What a battery reading comes down to for Home Assistant: a change in this is worth sending. */
+    static String batteryKey(final BatteryReading reading) {
+        return reading.level.name() + "|" + (reading.percent == null ? "" : reading.percent);
+    }
+
+    /** Whether the battery last sent carried a percentage. */
+    static boolean hadPercent(@Nullable final String sentKey) {
+        return sentKey != null && !sentKey.endsWith("|");
+    }
+
+    static boolean isLow(final FindMyAdvertisement.BatteryLevel level) {
+        return level == FindMyAdvertisement.BatteryLevel.LOW
+                || level == FindMyAdvertisement.BatteryLevel.VERY_LOW;
+    }
+
+    /**
+     * Sends a tag's location, its battery, or both, whichever Home Assistant does not have.
+     *
+     * <p><b>One lock for the whole process, not one per publisher.</b> The feed's publisher, the
+     * "send now" button and the background job each have their own, and two of them sending a new
+     * tag at once would register it twice.
+     */
+    private boolean send(final String beaconId, final long timestampMs,
+                         final double latitude, final double longitude,
+                         final long accuracyM, final boolean force) throws IOException {
+        synchronized (SENDING) {
+            return this.sendHoldingTheLock(beaconId, timestampMs, latitude, longitude, accuracyM, force);
+        }
+    }
+
+    private boolean sendHoldingTheLock(final String beaconId, final long timestampMs,
+                                       final double latitude, final double longitude,
+                                       final long accuracyM, final boolean force) throws IOException {
         if (!this.settings.isEnabled()) {
             return false;
         }
         final long now = System.currentTimeMillis();
-        if (!force && !shouldSend(this.settings.lastSent(beaconId), timestampMs, latitude, longitude, now)) {
+        final boolean locationDue = force
+                || shouldSend(this.settings.lastSent(beaconId), timestampMs, latitude, longitude, now);
+        final BatteryReading battery = this.battery.get(beaconId);
+        final String sentBattery = this.settings.sentBattery(beaconId);
+        final boolean batteryDue = battery != null
+                && (force || !batteryKey(battery).equals(sentBattery));
+        if (!locationDue && !batteryDue) {
             return false;
         }
         final HomeAssistantClient client = new HomeAssistantClient(this.settings.url());
@@ -198,10 +261,23 @@ public final class HomeAssistantPublisher {
                 registration = client.register(this.accessToken(client, now), device, BuildConfig.VERSION_NAME);
                 this.settings.storeRegistration(beaconId, registration);
             }
-            client.sendLocation(registration, latitude, longitude, accuracyM, timestampMs,
-                    this.context.getString(R.string.home_assistant_last_seen_sensor),
-                    this.settings.sensorRegistered(beaconId));
-            this.settings.recordSent(beaconId, timestampMs, now, latitude, longitude);
+            if (locationDue) {
+                client.sendLocation(registration, latitude, longitude, accuracyM, timestampMs,
+                        this.context.getString(R.string.home_assistant_last_seen_sensor),
+                        this.settings.sensorRegistered(beaconId));
+                this.settings.recordSent(beaconId, timestampMs, now, latitude, longitude);
+            }
+            if (batteryDue) {
+                client.sendBattery(registration, battery.percent,
+                        this.context.getString(NearbyTagLabel.shortBatteryLabel(battery.level)),
+                        isLow(battery.level), hadPercent(sentBattery),
+                        sentBattery != null && !hadPercent(sentBattery),
+                        new HomeAssistantClient.BatteryNames(
+                                this.context.getString(R.string.home_assistant_battery_sensor),
+                                this.context.getString(R.string.home_assistant_battery_level_sensor),
+                                this.context.getString(R.string.home_assistant_battery_low_sensor)));
+                this.settings.recordBatterySent(beaconId, batteryKey(battery), now);
+            }
             return true;
         } catch (final IOException e) {
             this.settings.recordError(e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());

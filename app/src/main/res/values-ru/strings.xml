@@ -527,12 +527,12 @@
     <string name="settings_home_assistant_subtitle">Показывать все метки в Home Assistant</string>
     <string name="home_assistant_explainer">Войдите в свой Home Assistant, и каждая метка появится там как устройство с отслеживанием местоположения - на карте, в зонах и в автоматизациях. В Home Assistant ничего устанавливать не нужно.
 
-Home Assistant получает то же, что и приложение: местоположения, полученные при открытой карте, и метки, мимо которых проходит телефон, когда включено фоновое прослушивание.</string>
+Местоположения и заряд батарей обновляются примерно каждые 15 минут, даже когда приложение закрыто.</string>
     <string name="home_assistant_url">Адрес Home Assistant</string>
     <string name="home_assistant_url_helper">Например, http://homeassistant.local:8123 или ваш адрес Nabu Casa</string>
     <string name="home_assistant_connect">Войти в Home Assistant</string>
     <string name="home_assistant_reconnect">Войти снова</string>
-    <string name="home_assistant_send_automatically">Отправлять местоположения автоматически</string>
+    <string name="home_assistant_send_automatically">Отправлять автоматически</string>
     <string name="home_assistant_send_now">Отправить все местоположения сейчас</string>
     <string name="home_assistant_disconnect">Отключить</string>
     <string name="home_assistant_not_linked">Не подключено.</string>
@@ -641,4 +641,11 @@ SmartThings Find используется так же, как в приложе�
     <string name="kind_find_my">Локатор</string>
     <string name="panel_hide">Скрыть панель</string>
     <string name="based_on_opentagviewer">На основе OpenTagViewer</string>
+    <string name="home_assistant_battery_sensor">Батарея</string>
+    <string name="home_assistant_battery_level_sensor">Уровень заряда</string>
+    <string name="home_assistant_battery_low_sensor">Батарея разряжена</string>
+    <string name="home_assistant_background_last">Последнее фоновое обновление: %1$s</string>
+    <string name="home_assistant_background_apple_failed">При этом не удалось запросить данные у Apple. Если сообщение не исчезает, откройте карту: возможно, нужно войти снова.</string>
+    <string name="home_assistant_battery_limit">Чтобы экономить заряд, Android может задерживать обновления на часы, пока приложение закрыто. Снимите это ограничение, и они будут приходить примерно каждые 15 минут.</string>
+    <string name="home_assistant_battery_limit_lift">Разрешить работу в фоне</string>
 </resources>

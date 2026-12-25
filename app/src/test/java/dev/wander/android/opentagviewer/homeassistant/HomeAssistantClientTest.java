@@ -197,4 +197,67 @@ public class HomeAssistantClientTest {
                         this.ha.url() + "/nowhere", null), 1, 2, 10, 0, "Last seen", true);
         assertTrue(this.ha.lastRequest().target.equals("/api/webhook/W1"));
     }
+
+    // --- the battery ----------------------------------------------------------------------------
+
+    private static final HomeAssistantClient.BatteryNames NAMES =
+            new HomeAssistantClient.BatteryNames("Battery", "Battery level", "Battery low");
+
+    private static JSONObject sensor(final String message) throws Exception {
+        final JSONObject m = new JSONObject(message);
+        assertEquals("register_sensor", m.getString("type"));
+        return m.getJSONObject("data");
+    }
+
+    /** What Home Assistant needs to draw it as a battery rather than as a bare number. */
+    @Test
+    public void aMeasuredBatteryIsAPercentageAndWhetherItIsLow() throws Exception {
+        final List<String> messages =
+                HomeAssistantClient.batteryMessages(82, "full", false, false, false, NAMES);
+        assertEquals(2, messages.size());
+        final JSONObject percent = sensor(messages.get(0));
+        assertEquals("sensor", percent.getString("type"));
+        assertEquals("battery", percent.getString("device_class"));
+        assertEquals("%", percent.getString("unit_of_measurement"));
+        assertEquals(82, percent.getInt("state"));
+        final JSONObject low = sensor(messages.get(1));
+        assertEquals("binary_sensor", low.getString("type"));
+        assertEquals("battery", low.getString("device_class"));
+        assertEquals(false, low.getBoolean("state"));
+    }
+
+    /** An AirTag gives a level, so no percentage appears anywhere (AGENTS.md rule 29). */
+    @Test
+    public void aBatteryKnownOnlyAsALevelIsNeverAPercentage() throws Exception {
+        final List<String> messages =
+                HomeAssistantClient.batteryMessages(null, "low", true, false, false, NAMES);
+        assertEquals(2, messages.size());
+        final JSONObject level = sensor(messages.get(0));
+        assertEquals("battery_state", level.getString("unique_id"));
+        assertEquals("low", level.getString("state"));
+        assertTrue(level.isNull("unit_of_measurement"));
+        assertEquals(true, sensor(messages.get(1)).getBoolean("state"));
+    }
+
+    /** A source that changes kind must not leave its old answer up beside the new one. */
+    @Test
+    public void theKindOfReadingThatStoppedComingIsCleared() throws Exception {
+        final List<String> toLevel =
+                HomeAssistantClient.batteryMessages(null, "low", true, true, false, NAMES);
+        assertEquals("battery", sensor(toLevel.get(0)).getString("unique_id"));
+        assertTrue(sensor(toLevel.get(0)).isNull("state"));
+        final List<String> toPercent =
+                HomeAssistantClient.batteryMessages(90, "full", false, false, true, NAMES);
+        assertEquals("battery_state", sensor(toPercent.get(1)).getString("unique_id"));
+        assertTrue(sensor(toPercent.get(1)).isNull("state"));
+    }
+
+    @Test
+    public void theBatteryGoesToTheTagsWebhook() throws Exception {
+        this.ha.answer("/api/webhook/W1", 200, "{}");
+        this.client().sendBattery(new HomeAssistantClient.Registration("W1", null, null),
+                50, "medium", false, false, false, NAMES);
+        assertEquals(2, this.ha.requests().size());
+        assertEquals("/api/webhook/W1", this.ha.lastRequest().target);
+    }
 }

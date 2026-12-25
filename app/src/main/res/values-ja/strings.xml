@@ -527,12 +527,12 @@ Appleが要求を拒否しただけなら、少し待ってからもう一度お
     <string name="settings_home_assistant_subtitle">すべてのタグを Home Assistant に表示</string>
     <string name="home_assistant_explainer">Home Assistant にサインインすると、すべてのタグが位置トラッカー付きのデバイスとして表示されます。地図、ゾーン、オートメーションで使えます。Home Assistant 側に何もインストールする必要はありません。
 
-Home Assistant が受け取るのはこのアプリが受け取った情報です。地図を開いている間に取得した位置と、バックグラウンドでの検出がオンのときにスマートフォンが近くを通ったタグです。</string>
+アプリを閉じていても、位置とバッテリーは約15分ごとに更新されます。</string>
     <string name="home_assistant_url">Home Assistant のアドレス</string>
     <string name="home_assistant_url_helper">例：http://homeassistant.local:8123 または Nabu Casa のアドレス</string>
     <string name="home_assistant_connect">Home Assistant にサインイン</string>
     <string name="home_assistant_reconnect">もう一度サインイン</string>
-    <string name="home_assistant_send_automatically">位置を自動で送信</string>
+    <string name="home_assistant_send_automatically">自動で送信</string>
     <string name="home_assistant_send_now">すべての位置を今すぐ送信</string>
     <string name="home_assistant_disconnect">接続を解除</string>
     <string name="home_assistant_not_linked">未接続です。</string>
@@ -641,4 +641,11 @@ Samsung のアプリと同じ方法で SmartThings Find を使いますが、Sam
     <string name="kind_find_my">探す</string>
     <string name="panel_hide">パネルを隠す</string>
     <string name="based_on_opentagviewer">OpenTagViewer をもとに作成</string>
+    <string name="home_assistant_battery_sensor">バッテリー</string>
+    <string name="home_assistant_battery_level_sensor">バッテリー残量</string>
+    <string name="home_assistant_battery_low_sensor">バッテリー低下</string>
+    <string name="home_assistant_background_last">前回のバックグラウンド更新：%1$s</string>
+    <string name="home_assistant_background_apple_failed">Apple に問い合わせできませんでした。この表示が続く場合は地図を開いてください。もう一度サインインが必要かもしれません。</string>
+    <string name="home_assistant_battery_limit">電池を節約するため、アプリを閉じている間、Android が更新を何時間も遅らせることがあります。この制限を解除すると、約15分ごとに届きます。</string>
+    <string name="home_assistant_battery_limit_lift">バックグラウンドを許可</string>
 </resources>

@@ -527,12 +527,12 @@ Apple이 요청을 거부한 것뿐이라면 잠시 기다렸다가 다시 시�
     <string name="settings_home_assistant_subtitle">모든 태그를 Home Assistant에 표시</string>
     <string name="home_assistant_explainer">Home Assistant에 로그인하면 모든 태그가 위치 추적기가 있는 기기로 표시됩니다. 지도, 구역, 자동화에서 사용할 수 있습니다. Home Assistant에는 아무것도 설치할 필요가 없습니다.
 
-Home Assistant는 이 앱이 받는 정보를 받습니다. 지도를 연 동안 가져온 위치와, 백그라운드 감지가 켜져 있을 때 휴대전화가 지나친 태그입니다.</string>
+앱이 닫혀 있어도 위치와 배터리가 약 15분마다 업데이트됩니다.</string>
     <string name="home_assistant_url">Home Assistant 주소</string>
     <string name="home_assistant_url_helper">예: http://homeassistant.local:8123 또는 Nabu Casa 주소</string>
     <string name="home_assistant_connect">Home Assistant에 로그인</string>
     <string name="home_assistant_reconnect">다시 로그인</string>
-    <string name="home_assistant_send_automatically">위치 자동 전송</string>
+    <string name="home_assistant_send_automatically">자동 전송</string>
     <string name="home_assistant_send_now">지금 모든 위치 보내기</string>
     <string name="home_assistant_disconnect">연결 해제</string>
     <string name="home_assistant_not_linked">연결되지 않았습니다.</string>
@@ -641,4 +641,11 @@ Samsung 앱과 같은 방식으로 SmartThings Find를 사용하지만 Samsung�
     <string name="kind_find_my">나의 찾기</string>
     <string name="panel_hide">패널 숨기기</string>
     <string name="based_on_opentagviewer">OpenTagViewer 기반</string>
+    <string name="home_assistant_battery_sensor">배터리</string>
+    <string name="home_assistant_battery_level_sensor">배터리 잔량</string>
+    <string name="home_assistant_battery_low_sensor">배터리 부족</string>
+    <string name="home_assistant_background_last">마지막 백그라운드 업데이트: %1$s</string>
+    <string name="home_assistant_background_apple_failed">Apple에 조회하지 못했습니다. 이 메시지가 계속 보이면 지도를 여세요. 다시 로그인해야 할 수 있습니다.</string>
+    <string name="home_assistant_battery_limit">배터리를 아끼기 위해 앱이 닫혀 있으면 Android가 업데이트를 몇 시간씩 늦출 수 있습니다. 이 제한을 해제하면 약 15분마다 도착합니다.</string>
+    <string name="home_assistant_battery_limit_lift">백그라운드 허용</string>
 </resources>

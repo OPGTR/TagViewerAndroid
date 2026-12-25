@@ -1,7 +1,12 @@
 package dev.wander.android.opentagviewer;
 
 import android.annotation.SuppressLint;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
+import android.os.PowerManager;
+import android.provider.Settings;
 import android.text.format.DateUtils;
 import android.util.Log;
 import android.view.View;
@@ -24,6 +29,7 @@ import java.util.Locale;
 import dev.wander.android.opentagviewer.homeassistant.HomeAssistantClient;
 import dev.wander.android.opentagviewer.homeassistant.HomeAssistantPublisher;
 import dev.wander.android.opentagviewer.homeassistant.HomeAssistantSettings;
+import dev.wander.android.opentagviewer.service.BackgroundRefreshJob;
 import dev.wander.android.opentagviewer.ui.compat.WindowPaddingUtil;
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.core.Single;
@@ -48,6 +54,7 @@ public class HomeAssistantActivity extends AppCompatActivity {
     private Button sendNow;
     private Button disconnect;
     private MaterialSwitch enabled;
+    private View batteryLimit;
     private View loginOverlay;
     private WebView webView;
 
@@ -79,9 +86,10 @@ public class HomeAssistantActivity extends AppCompatActivity {
         this.sendNow.setOnClickListener(v -> this.sendEverythingNow());
         this.disconnect.setOnClickListener(v -> {
             this.settings.unlink();
+            BackgroundRefreshJob.sync(this);
             this.showState();
         });
-        this.enabled.setOnCheckedChangeListener((b, on) -> this.settings.setEnabled(on));
+        this.enabled.setOnCheckedChangeListener((b, on) -> this.sendAutomatically(on));
 
         this.getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
@@ -99,8 +107,44 @@ public class HomeAssistantActivity extends AppCompatActivity {
             }
         });
 
+        this.batteryLimit = this.findViewById(R.id.home_assistant_battery_limit);
+        this.findViewById(R.id.home_assistant_battery_limit_lift)
+                .setOnClickListener(v -> this.askToLiftTheBatteryLimit());
+
         this.urlField.setText(this.settings.url());
+    }
+
+    /** Here rather than in onCreate: Android's own battery question is answered over this screen. */
+    @Override
+    protected void onResume() {
+        super.onResume();
         this.showState();
+    }
+
+    private void sendAutomatically(final boolean on) {
+        this.settings.setEnabled(on);
+        BackgroundRefreshJob.sync(this);
+        this.showState();
+    }
+
+    /** Android's own yes-or-no question, and its settings list on a phone that lacks it. */
+    @SuppressLint("BatteryLife")
+    private void askToLiftTheBatteryLimit() {
+        try {
+            this.startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                    Uri.parse("package:" + this.getPackageName())));
+        } catch (final ActivityNotFoundException e) {
+            try {
+                this.startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
+            } catch (final ActivityNotFoundException none) {
+                Log.w(TAG, "This phone has no battery optimisation screen", none);
+            }
+        }
+    }
+
+    private boolean isHeldBackToSaveBattery() {
+        final PowerManager power = this.getSystemService(PowerManager.class);
+        return power != null && !power.isIgnoringBatteryOptimizations(this.getPackageName());
     }
 
     @Override
@@ -117,10 +161,12 @@ public class HomeAssistantActivity extends AppCompatActivity {
         final boolean linked = this.settings.isLinked();
         this.enabled.setOnCheckedChangeListener(null);
         this.enabled.setChecked(this.settings.isEnabled());
-        this.enabled.setOnCheckedChangeListener((b, on) -> this.settings.setEnabled(on));
+        this.enabled.setOnCheckedChangeListener((b, on) -> this.sendAutomatically(on));
         this.enabled.setVisibility(linked ? View.VISIBLE : View.GONE);
         this.sendNow.setVisibility(linked ? View.VISIBLE : View.GONE);
         this.disconnect.setVisibility(linked ? View.VISIBLE : View.GONE);
+        this.batteryLimit.setVisibility(this.settings.isEnabled() && this.isHeldBackToSaveBattery()
+                ? View.VISIBLE : View.GONE);
         this.connect.setText(linked ? R.string.home_assistant_reconnect : R.string.home_assistant_connect);
 
         if (!linked) {
@@ -134,6 +180,15 @@ public class HomeAssistantActivity extends AppCompatActivity {
             text.append('\n').append(this.getString(R.string.home_assistant_last_sent,
                     DateUtils.getRelativeTimeSpanString(lastSent, System.currentTimeMillis(),
                             DateUtils.MINUTE_IN_MILLIS)));
+        }
+        final long background = this.settings.backgroundAt();
+        if (this.settings.isEnabled() && background > 0) {
+            text.append('\n').append(this.getString(R.string.home_assistant_background_last,
+                    DateUtils.getRelativeTimeSpanString(background, System.currentTimeMillis(),
+                            DateUtils.MINUTE_IN_MILLIS)));
+            if (this.settings.backgroundAppleFailed()) {
+                text.append('\n').append(this.getString(R.string.home_assistant_background_apple_failed));
+            }
         }
         final String error = this.settings.lastError();
         if (error != null) {
@@ -223,6 +278,7 @@ public class HomeAssistantActivity extends AppCompatActivity {
                         return;
                     }
                     this.settings.link(baseUrl, tokens.refreshToken);
+                    BackgroundRefreshJob.sync(this);
                     this.showState();
                     this.sendEverythingNow();
                 }, error -> {

@@ -18,6 +18,7 @@ import dev.wander.android.opentagviewer.db.repo.LocationHistoryRetention;
 import dev.wander.android.opentagviewer.db.repo.UserSettingsRepository;
 import dev.wander.android.opentagviewer.db.repo.model.UserSettings;
 import dev.wander.android.opentagviewer.db.room.OpenTagViewerDatabase;
+import dev.wander.android.opentagviewer.service.BackgroundRefreshJob;
 import dev.wander.android.opentagviewer.service.NearbyScanService;
 import dev.wander.android.opentagviewer.util.rx.UndeliverableErrors;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
@@ -66,7 +67,22 @@ public class OpenAirTagApplication extends Application {
         // background scan alike; see FoundNotifier for what that does and does not cover.
         FoundNotifier.start(this);
         HomeAssistantPublisher.start(this);
+        this.keepTheBackgroundRefreshScheduled();
         this.deleteHistoryOlderThanChosen();
+    }
+
+    /**
+     * Android keeps the job across restarts and updates, but not across a force-stop, and somebody
+     * who linked Home Assistant before the job existed has none.
+     */
+    private void keepTheBackgroundRefreshScheduled() {
+        Schedulers.io().scheduleDirect(() -> {
+            try {
+                BackgroundRefreshJob.sync(this);
+            } catch (final RuntimeException e) {
+                Log.w(TAG, "Could not schedule the background refresh", e);
+            }
+        });
     }
 
     private boolean isTheAppleLibraryProbe() {

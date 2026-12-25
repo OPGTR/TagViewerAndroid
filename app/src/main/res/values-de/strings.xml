@@ -527,12 +527,12 @@ Wenn Apple die Anfrage lediglich abgelehnt hat, lohnt es sich, zu warten und es 
     <string name="settings_home_assistant_subtitle">Alle Tags in Home Assistant anzeigen</string>
     <string name="home_assistant_explainer">Melde dich bei deinem Home Assistant an, und jeder Tag erscheint dort als Gerät mit Standort-Tracker - auf der Karte, in Zonen und in Automationen. In Home Assistant muss nichts installiert werden.
 
-Home Assistant erhält, was diese App erhält: Standorte, die bei geöffneter Karte abgerufen werden, und Tags, an denen dein Handy vorbeikommt, wenn das Hören im Hintergrund an ist.</string>
+Standorte und Akkustände werden etwa alle 15 Minuten aktualisiert, auch bei geschlossener App.</string>
     <string name="home_assistant_url">Adresse von Home Assistant</string>
     <string name="home_assistant_url_helper">Zum Beispiel http://homeassistant.local:8123 oder deine Nabu-Casa-Adresse</string>
     <string name="home_assistant_connect">Bei Home Assistant anmelden</string>
     <string name="home_assistant_reconnect">Erneut anmelden</string>
-    <string name="home_assistant_send_automatically">Standorte automatisch senden</string>
+    <string name="home_assistant_send_automatically">Automatisch senden</string>
     <string name="home_assistant_send_now">Alle Standorte jetzt senden</string>
     <string name="home_assistant_disconnect">Trennen</string>
     <string name="home_assistant_not_linked">Nicht verbunden.</string>
@@ -641,4 +641,11 @@ Das nutzt SmartThings Find so wie Samsungs eigene Apps, was Samsung nicht dokume
     <string name="kind_find_my">Wo ist?</string>
     <string name="panel_hide">Bereich ausblenden</string>
     <string name="based_on_opentagviewer">Basiert auf OpenTagViewer</string>
+    <string name="home_assistant_battery_sensor">Akku</string>
+    <string name="home_assistant_battery_level_sensor">Akkustand</string>
+    <string name="home_assistant_battery_low_sensor">Akku schwach</string>
+    <string name="home_assistant_background_last">Letzte Aktualisierung im Hintergrund %1$s</string>
+    <string name="home_assistant_background_apple_failed">Apple konnte dabei nicht abgefragt werden. Bleibt diese Meldung stehen, öffne die Karte: Eventuell musst du dich neu anmelden.</string>
+    <string name="home_assistant_battery_limit">Um Akku zu sparen, kann Android Aktualisierungen bei geschlossener App stundenlang zurückhalten. Hebe diese Beschränkung auf, damit sie etwa alle 15 Minuten ankommen.</string>
+    <string name="home_assistant_battery_limit_lift">Im Hintergrund erlauben</string>
 </resources>

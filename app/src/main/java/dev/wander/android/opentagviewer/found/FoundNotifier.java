@@ -28,11 +28,12 @@ import java.util.List;
  * turns up, then turns itself off - the way Apple's does.
  *
  * <p>Listens to {@link NewReportFeed}, so it hears a fetch from Apple's network and a Bluetooth
- * sighting alike. <b>What that does not cover, said plainly:</b> this app has no periodic
- * background fetch from Apple. A report from the network is therefore only heard while the map is
- * open (it refreshes on its own schedule) or when the background Bluetooth listening setting is on
- * and the phone itself walks past the item. The switch's explainer says so, so nobody waits for a
- * notification the app was never going to be awake to send.
+ * sighting alike. <b>What that does not cover, said plainly:</b> a report from the network is only
+ * heard while the map is open (it refreshes on its own schedule), or with the app closed when it is
+ * linked to Home Assistant, whose {@code BackgroundRefreshJob} fetches every quarter of an hour.
+ * Otherwise only the background Bluetooth listening, when the phone itself walks past the item.
+ * The switch's explainer says so, so nobody waits for a notification the app was never going to be
+ * awake to send.
  */
 public final class FoundNotifier {
     private static final String TAG = FoundNotifier.class.getSimpleName();

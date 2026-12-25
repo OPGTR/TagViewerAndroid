@@ -527,12 +527,12 @@ Si Apple a simplement refusé la requête, il vaut mieux attendre et réessayer.
     <string name="settings_home_assistant_subtitle">Afficher chaque objet dans Home Assistant</string>
     <string name="home_assistant_explainer">Connectez-vous à votre Home Assistant et chaque objet y apparaît comme un appareil avec un suivi de position - sur la carte, dans les zones et dans les automatisations. Rien à installer dans Home Assistant.
 
-Home Assistant reçoit ce que l’app reçoit : les positions récupérées quand la carte est ouverte, et les objets près desquels passe votre téléphone quand l’écoute en arrière-plan est activée.</string>
+Les positions et les batteries sont mises à jour environ toutes les 15 minutes, même quand l’app est fermée.</string>
     <string name="home_assistant_url">Adresse de Home Assistant</string>
     <string name="home_assistant_url_helper">Par exemple http://homeassistant.local:8123, ou votre adresse Nabu Casa</string>
     <string name="home_assistant_connect">Se connecter à Home Assistant</string>
     <string name="home_assistant_reconnect">Se reconnecter</string>
-    <string name="home_assistant_send_automatically">Envoyer les positions automatiquement</string>
+    <string name="home_assistant_send_automatically">Envoyer automatiquement</string>
     <string name="home_assistant_send_now">Envoyer toutes les positions maintenant</string>
     <string name="home_assistant_disconnect">Se déconnecter</string>
     <string name="home_assistant_not_linked">Non connecté.</string>
@@ -641,4 +641,11 @@ Cela utilise SmartThings Find comme le font les apps de Samsung, ce que Samsung 
     <string name="kind_find_my">Localiser</string>
     <string name="panel_hide">Masquer le panneau</string>
     <string name="based_on_opentagviewer">Basé sur OpenTagViewer</string>
+    <string name="home_assistant_battery_sensor">Batterie</string>
+    <string name="home_assistant_battery_level_sensor">Niveau de batterie</string>
+    <string name="home_assistant_battery_low_sensor">Batterie faible</string>
+    <string name="home_assistant_background_last">Dernière mise à jour en arrière-plan %1$s</string>
+    <string name="home_assistant_background_apple_failed">Elle n’a pas pu interroger Apple. Si ce message reste, ouvrez la carte : il faut peut-être vous reconnecter.</string>
+    <string name="home_assistant_battery_limit">Pour économiser la batterie, Android peut retarder les mises à jour de plusieurs heures quand l’app est fermée. Levez cette limite pour les recevoir environ toutes les 15 minutes.</string>
+    <string name="home_assistant_battery_limit_lift">Autoriser en arrière-plan</string>
 </resources>

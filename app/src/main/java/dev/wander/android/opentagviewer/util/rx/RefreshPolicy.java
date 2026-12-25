@@ -68,6 +68,15 @@ public final class RefreshPolicy {
         return shared;
     }
 
+    /**
+     * When the map last fetched in this process, or 0 if it has not. For the background refresh,
+     * which has nothing to add while the map is doing the same work every minute.
+     */
+    public static long sharedLastFetchAt() {
+        final RefreshPolicy now = shared;
+        return now == null ? 0L : now.lastFetchAt();
+    }
+
     /** Forget the shared instance, so a test starts from "never fetched". */
     public static synchronized void resetShared() {
         shared = null;

@@ -514,18 +514,32 @@ public class BeaconRepository {
             final List<Long> alignedAt = new ArrayList<>();
 
             for (final AccessoryRequest request : requests) {
-                final OwnedBeacon row = dao.getById(request.getBeaconId());
-                // **Both, and the later one wins.** The export's record is frozen at import;
-                // the accessory state carries the alignment the last fetch actually reached.
-                // Reading only the record showed the banner on every refresh for anybody whose
-                // export was more than a week old, however recently their tags had updated.
-                alignedAt.add(row == null ? null : SlowFirstFetch.laterOf(
-                        AccessoryAlignment.alignedAtMillis(row.accessoryJson),
-                        KeyAlignmentPlist.observedAtMillis(row.alignmentPlist)));
+                alignedAt.add(alignedAt(dao.getById(request.getBeaconId())));
             }
 
             return SlowFirstFetch.isLikely(alignedAt, System.currentTimeMillis());
         }).subscribeOn(Schedulers.io());
+    }
+
+    /**
+     * When a tag's keys were last aligned.
+     *
+     * <p><b>Both records, and the later one wins.</b> The export's is frozen at import; the
+     * accessory state carries the alignment the last fetch actually reached. Reading only the
+     * first showed the banner on every refresh for anybody whose export was more than a week old,
+     * however recently their tags had updated.
+     */
+    private static Long alignedAt(final OwnedBeacon row) {
+        return row == null ? null : SlowFirstFetch.laterOf(
+                AccessoryAlignment.alignedAtMillis(row.accessoryJson),
+                KeyAlignmentPlist.observedAtMillis(row.alignmentPlist));
+    }
+
+    /** As the private one, for one tag. Empty when nothing says, the longest search there is. */
+    public Observable<Optional<Long>> keysAlignedAt(final String beaconId) {
+        return Observable.fromCallable(
+                        () -> Optional.ofNullable(alignedAt(db.ownedBeaconDao().getById(beaconId))))
+                .subscribeOn(Schedulers.io());
     }
 
     public Observable<List<AccessoryRequest>> toAccessoryRequests(Map<String, String> beaconIdToPlistFallback) {

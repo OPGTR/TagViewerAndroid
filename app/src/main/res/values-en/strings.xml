@@ -527,12 +527,12 @@ If Apple simply refused the request, waiting and trying again is worth doing fir
     <string name="settings_home_assistant_subtitle">Show every tag in Home Assistant</string>
     <string name="home_assistant_explainer">Sign in to your Home Assistant and every tag appears there as a device with a location tracker - on its map, in zones and in automations. Nothing needs installing in Home Assistant.
 
-Home Assistant receives what this app receives: locations fetched while the map is open, and tags your phone passes when background listening is on.</string>
+Positions and batteries are updated about every 15 minutes, even with the app closed.</string>
     <string name="home_assistant_url">Home Assistant address</string>
     <string name="home_assistant_url_helper">For example http://homeassistant.local:8123, or your Nabu Casa address</string>
     <string name="home_assistant_connect">Sign in to Home Assistant</string>
     <string name="home_assistant_reconnect">Sign in again</string>
-    <string name="home_assistant_send_automatically">Send locations automatically</string>
+    <string name="home_assistant_send_automatically">Send automatically</string>
     <string name="home_assistant_send_now">Send all locations now</string>
     <string name="home_assistant_disconnect">Disconnect</string>
     <string name="home_assistant_not_linked">Not connected.</string>
@@ -641,4 +641,11 @@ This uses SmartThings Find the way Samsung\'s own apps do, which Samsung does no
     <string name="kind_find_my">Find My</string>
     <string name="panel_hide">Hide the panel</string>
     <string name="based_on_opentagviewer">Based on OpenTagViewer</string>
+    <string name="home_assistant_battery_sensor">Battery</string>
+    <string name="home_assistant_battery_level_sensor">Battery level</string>
+    <string name="home_assistant_battery_low_sensor">Battery low</string>
+    <string name="home_assistant_background_last">Last background update %1$s</string>
+    <string name="home_assistant_background_apple_failed">It could not ask Apple. If this stays here, open the map: you may need to sign in again.</string>
+    <string name="home_assistant_battery_limit">To save battery, Android can hold updates back for hours while the app is closed. Lift that limit so they arrive about every 15 minutes.</string>
+    <string name="home_assistant_battery_limit_lift">Allow in the background</string>
 </resources>
