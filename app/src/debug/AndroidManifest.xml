@@ -4,7 +4,25 @@
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!--
+        A test build installs the next one itself (TestBuildInstaller): Android asks the tester
+        once to allow it. Debug only - a release never installs anything, by the maintainer's
+        choice (see UpdateCheck).
+    -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
     <application>
+
+        <!-- Hands a downloaded test build to the package installer. See TestBuildInstaller. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.testbuilds"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/test_build_paths" />
+        </provider>
 
         <!--
             A bare activity for instrumented tests that need a real window and nothing else -

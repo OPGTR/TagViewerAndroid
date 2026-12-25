@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The glass panel for things that open in a window of their own (menus) or over the map, where
+     nothing blurs what is behind them. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient android:angle="315" android:centerColor="@color/glass_solid_mid" android:endColor="@color/glass_solid_bottom" android:startColor="@color/glass_solid_top" />
+    <stroke android:width="1dp" android:color="@color/glass_tile_stroke" />
+    <corners android:radius="20dp" />
+    <padding android:left="0dp" android:top="0dp" android:right="0dp" android:bottom="0dp" />
+</shape>

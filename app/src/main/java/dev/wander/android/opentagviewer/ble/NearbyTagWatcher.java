@@ -10,6 +10,7 @@ import android.bluetooth.le.ScanRecord;
 import android.bluetooth.le.ScanResult;
 import android.bluetooth.le.ScanSettings;
 import android.content.Context;
+import android.os.ParcelUuid;
 import android.util.Log;
 
 import androidx.annotation.Nullable;
@@ -57,6 +58,15 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
  */
 public class NearbyTagWatcher {
     private static final String TAG = NearbyTagWatcher.class.getSimpleName();
+
+    /**
+     * {@link FindMyAdvertisement#DULT_SERVICE_UUID}, parsed once.
+     *
+     * <p>Null in a JVM test: {@code ParcelUuid} is an Android stub there and returns its default.
+     * Every use guards for that, so the pure-Java parts of this class stay testable.
+     */
+    @Nullable
+    static final ParcelUuid DULT_UUID = ParcelUuid.fromString(FindMyAdvertisement.DULT_SERVICE_UUID);
 
     /** Injectable so a test can drive the whole pipeline without a radio. */
     interface Clock {
@@ -337,11 +347,21 @@ public class NearbyTagWatcher {
             // do that discarding itself: Apple's company ID plus the offline-finding type byte
             // is exactly the check FindMyAdvertisement.parse starts with, so nothing that would
             // have matched is lost, and the callback now fires only for Find My frames.
-            final List<ScanFilter> findMyFramesOnly = List.of(new ScanFilter.Builder()
-                    .setManufacturerData(FindMyAdvertisement.APPLE_COMPANY_ID,
-                            new byte[]{FindMyAdvertisement.TYPE_OFFLINE_FINDING},
-                            new byte[]{(byte) 0xFF})
-                    .build());
+            //
+            // Filters are OR'ed, so the second one adds DULT frames: an AirTag (2nd generation)
+            // near its owner sends nothing else, and the first filter alone dropped it in the
+            // controller before sightingFrom ever saw it. One byte with a zero mask means "any
+            // service data under this UUID", rather than an empty array some controllers' offload
+            // paths treat inconsistently.
+            final List<ScanFilter> findMyFramesOnly = List.of(
+                    new ScanFilter.Builder()
+                            .setManufacturerData(FindMyAdvertisement.APPLE_COMPANY_ID,
+                                    new byte[]{FindMyAdvertisement.TYPE_OFFLINE_FINDING},
+                                    new byte[]{(byte) 0xFF})
+                            .build(),
+                    new ScanFilter.Builder()
+                            .setServiceData(DULT_UUID, new byte[]{0}, new byte[]{0})
+                            .build());
             scanner.startScan(findMyFramesOnly, settingsFor(this.scanMode), callback);
 
             this.activeScanner = scanner;
@@ -499,8 +519,14 @@ public class NearbyTagWatcher {
             return null;
         }
 
-        final FindMyAdvertisement advertisement = FindMyAdvertisement.parse(
+        FindMyAdvertisement advertisement = FindMyAdvertisement.parse(
                 record.getManufacturerSpecificData(FindMyAdvertisement.APPLE_COMPANY_ID));
+        if (advertisement == null && DULT_UUID != null) {
+            // An AirTag (2nd generation) beside its owner sends only DULT service data - see
+            // FindMyAdvertisement.DULT_SERVICE_UUID. DULT_UUID is null on the JVM, where
+            // ParcelUuid is a stub.
+            advertisement = FindMyAdvertisement.parseDult(record.getServiceData(DULT_UUID));
+        }
         if (advertisement == null) {
             return null;
         }

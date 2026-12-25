@@ -35,6 +35,8 @@ public final class ImportChooser {
         void openHaystackKeys();
 
         void googleFindHub();
+
+        void samsungFind();
     }
 
     private ImportChooser() {
@@ -44,6 +46,7 @@ public final class ImportChooser {
     static final int EXPORTER_ZIP = 0;
     static final int OPENHAYSTACK_KEYS = 1;
     static final int GOOGLE_FIND_HUB = 2;
+    static final int SAMSUNG_FIND = 3;
 
     private static final class Choice {
         final int icon;
@@ -64,6 +67,8 @@ public final class ImportChooser {
                     R.string.import_choice_openhaystack_subtitle),
             new Choice(R.drawable.host_24px, R.string.import_choice_google,
                     R.string.import_choice_google_subtitle),
+            new Choice(R.drawable.devices_24px, R.string.import_choice_samsung,
+                    R.string.import_choice_samsung_subtitle),
     };
 
     public static AlertDialog show(final Context context, final Choices choices) {
@@ -98,6 +103,9 @@ public final class ImportChooser {
                             break;
                         case GOOGLE_FIND_HUB:
                             choices.googleFindHub();
+                            break;
+                        case SAMSUNG_FIND:
+                            choices.samsungFind();
                             break;
                         default:
                             break;

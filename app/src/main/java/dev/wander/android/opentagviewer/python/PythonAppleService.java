@@ -50,6 +50,26 @@ public class PythonAppleService {
     }
 
     /**
+     * As {@link #setup}, for the background refresh: gives way to an account that was signed in
+     * or restored meanwhile. The map may have opened while this one was being restored, and
+     * replacing its account would close the one it is using.
+     */
+    public static PythonAppleService setupUnlessThereIsOne(final PythonAppleAccount account) {
+        final PythonAppleService existing;
+        synchronized (PythonAppleService.class) {
+            existing = INSTANCE;
+            if (existing == null) {
+                INSTANCE = new PythonAppleService(account);
+                return INSTANCE;
+            }
+        }
+        if (existing.account != account) {
+            closeQuietly(account);
+        }
+        return existing;
+    }
+
+    /**
      * Let go of the signed-in account, closing it.
      *
      * <p>For signing out, which is the clearest case of an account nobody will use again. Safe

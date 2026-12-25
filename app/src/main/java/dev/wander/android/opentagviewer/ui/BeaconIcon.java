@@ -10,6 +10,7 @@ import androidx.appcompat.content.res.AppCompatResources;
 import com.google.android.material.button.MaterialButton;
 
 import dev.wander.android.opentagviewer.R;
+import dev.wander.android.opentagviewer.source.ExternalAccessory;
 import dev.wander.android.opentagviewer.data.model.BeaconInformation;
 import android.content.Context;
 
@@ -53,6 +54,10 @@ public final class BeaconIcon {
      */
     @DrawableRes
     public static int forBeacon(final BeaconInformation beacon) {
+        // A Galaxy phone, watch or earbuds: a device, not a haystack of keys
+        if (ExternalAccessory.isSamsungDevice(beacon.getOwnedBeaconAccessoryJson())) {
+            return R.drawable.smartphone_24px;
+        }
         if (beacon.isCustomAccessory()) {
             return R.drawable.tag_self_generated;
         }
@@ -126,6 +131,11 @@ public final class BeaconIcon {
 
         view.setImageResource(icon);
         view.setImageTintList(tintFor(view.getContext(), icon));
+    }
+
+    /** Whether this icon is one flat shape that takes the colour of where it is drawn. */
+    public static boolean isFlat(@DrawableRes final int icon) {
+        return icon != R.drawable.findmy_accessory;
     }
 
     /** The same, for the one surface that shows this on a button rather than an image. */

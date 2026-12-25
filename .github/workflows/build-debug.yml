@@ -124,6 +124,23 @@ jobs:
           ./gradlew :app:testEmulatorDebugAndroidTest --console=plain 2>&1 \
             | tee instrumented-run.log
 
+      # **Name the failures where they can be read without the artefacts.** The run log is long
+      # and the HTML report is a download; an annotation is on the run's summary page and in the
+      # checks API. One per failed test, with the first line of its message.
+      - name: Annotate failed instrumented tests
+        if: failure()
+        shell: python3 {0}
+        run: |
+          import glob, xml.etree.ElementTree as ET
+          files = glob.glob("app/build/outputs/androidTest-results/**/TEST-*.xml", recursive=True)
+          print(f"{len(files)} result file(s)")
+          for path in files:
+              for case in ET.parse(path).getroot().iter("testcase"):
+                  for bad in list(case.findall("failure")) + list(case.findall("error")):
+                      text = (bad.get("message") or bad.text or "").strip().splitlines()
+                      first = text[0][:300] if text else ""
+                      print(f"::error title={case.get('classname')}.{case.get('name')}::{first}")
+
       # **Did every test actually run?**
       #
       # A crashed instrumentation process is reported as a couple of failed tests, and those two
@@ -191,9 +208,29 @@ jobs:
           path: app/build/reports/androidTests/
           if-no-files-found: ignore
 
+      # What the screenshot tests drew, on a real Android rather than a layout preview.
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: instrumented-screenshots
+          path: app/build/outputs/managed_device_android_test_additional_output/
+          if-no-files-found: ignore
+          retention-days: 7
+
   build:
     environment: 'Android Build'
     runs-on: ubuntu-latest
+    # Write, for the one step that publishes the test build as a release; nothing else writes.
+    permissions:
+      contents: write
+    # **Whether this run builds and publishes a test build** (update/TestBuilds), read by Gradle
+    # and by the publish step. Only with the shared debug key, which is what lets the next build
+    # install over this one, and never for a pull request from a fork, which cannot publish.
+    # Here rather than in a step's `if`, where the secrets context is not available.
+    env:
+      OTV_TEST_BUILD_REPO: ${{ (secrets.DEBUG_KEYSTORE_BASE64 != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && github.repository || '' }}
+      OTV_TEST_BUILD_NUMBER: ${{ github.run_number }}
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -270,8 +307,27 @@ jobs:
         run: python -m pytest app/src/test/python -v
 
       # Create APK Debug
+      #
+      # Stamped as a test build when this run publishes one - see OTV_TEST_BUILD_REPO above.
       - name: Build Debug APK - ${{ env.main_project_module }} module
         run: ./gradlew testDebugUnitTest assembleDebug
+
+      # **Say which key signed the APK, where it can be read without downloading anything.**
+      #
+      # Whether a debug APK installs over the last one depends only on this certificate, and the
+      # only other evidence is a phone refusing with "App not installed" and no reason. A notice
+      # is on the run's summary page and in the checks API; a warning when the key is AGP's
+      # per-run one, because that APK will not update anything.
+      - name: Report the signing certificate
+        run: |
+          apk=$(ls ${{ env.main_project_module }}/build/outputs/apk/debug/*.apk | head -1)
+          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
+          sha1=$("$apksigner" verify --print-certs "$apk" | grep -m1 'SHA-1 digest' | awk '{print $NF}')
+          if [ -f app/debug-keystore.jks ]; then
+            echo "::notice title=Debug APK signing key::SHA-1 $sha1 (the shared debug keystore)"
+          else
+            echo "::warning title=Debug APK signing key::SHA-1 $sha1 - generated for this run only; this APK will not install over another"
+          fi
 
       # Upload Artifact Build
       # Noted For Output [main_project_module]/build/outputs/apk/debug/
@@ -280,6 +336,36 @@ jobs:
         with:
           name: ${{ env.date_today }} - ${{ env.app_name }} - ${{ env.repository_name }} - APK(s) debug generated
           path: ${{ env.main_project_module }}/build/outputs/apk/debug/
+
+      # **The test build the app installs by itself** (update/TestBuilds): this APK as the one
+      # asset of a pre-release tagged `test-build`, titled with the run number, replacing the
+      # last one. A release asset downloads without signing in; an Actions artifact does not,
+      # which is why the app cannot use the artifact above.
+      #
+      # Same condition as the stamp (OTV_TEST_BUILD_REPO): an APK not stamped as a test build would
+      # not offer the next one. Skipped when a newer run already published, so a slow run that
+      # finishes last cannot replace a newer build with an older one.
+      - name: Publish the test build
+        if: env.OTV_TEST_BUILD_REPO != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BUILD: ${{ github.run_number }}
+          COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          published=$(gh release view test-build --json name --jq .name 2>/dev/null | grep -oE '[0-9]+$' || true)
+          if [ -n "$published" ] && [ "$published" -gt "$BUILD" ]; then
+            echo "Test build $published is newer than this run ($BUILD); leaving it."
+            exit 0
+          fi
+          apk=$(ls ${{ env.main_project_module }}/build/outputs/apk/debug/*.apk | head -1)
+          cp "$apk" OpenTagViewer-test.apk
+          gh release delete test-build --yes --cleanup-tag 2>/dev/null || true
+          gh release create test-build OpenTagViewer-test.apk \
+            --prerelease --target "$COMMIT" --title "Test build $BUILD" \
+            --notes "Debug APK from $BRANCH at $COMMIT. Installed over the previous test build from inside the app (Settings, App updates)."
+          echo "::notice title=Test build::Published test build $BUILD"
 
       # Room writes these during the build, and rule 1 requires the new one to be committed with
       # the migration that produced it. They are generated, so somebody without an Android

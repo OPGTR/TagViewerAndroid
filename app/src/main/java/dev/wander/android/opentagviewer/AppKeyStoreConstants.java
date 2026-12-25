@@ -18,4 +18,7 @@ public final class AppKeyStoreConstants {
 
     /** The Google Find Hub service's API token and HTTP password - see ExtraSourcesSettings. */
     public static final String KEYSTORE_ALIAS_EXTRA_SOURCES = "extra_sources";
+
+    /** The Home Assistant refresh token - see HomeAssistantSettings. */
+    public static final String KEYSTORE_ALIAS_HOME_ASSISTANT = "home_assistant";
 }

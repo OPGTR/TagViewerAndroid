@@ -30,7 +30,7 @@ public final class FakeGooglefindServer implements Closeable {
         public final String method;
         public final String target;
         public final Map<String, String> headers;
-        final String body;
+        public final String body;
 
         Request(final String method, final String target, final Map<String, String> headers, final String body) {
             this.method = method;
@@ -43,10 +43,12 @@ public final class FakeGooglefindServer implements Closeable {
     private static final class Answer {
         final int status;
         final String body;
+        final Map<String, String> headers;
 
-        Answer(final int status, final String body) {
+        Answer(final int status, final String body, final Map<String, String> headers) {
             this.status = status;
             this.body = body;
+            this.headers = headers;
         }
     }
 
@@ -69,11 +71,18 @@ public final class FakeGooglefindServer implements Closeable {
 
     /** Answer any request whose path (query excluded) is {@code path}. Unknown paths get 404. */
     public synchronized FakeGooglefindServer answer(final String path, final int status, final String body) {
-        this.answers.put(path, new Answer(status, body));
+        this.answers.put(path, new Answer(status, body, Map.of()));
         return this;
     }
 
-    synchronized List<Request> requests() {
+    /** As {@link #answer}, with extra response headers - SmartThings Find's {@code _csrf}. */
+    public synchronized FakeGooglefindServer answer(final String path, final int status, final String body,
+                                                    final Map<String, String> headers) {
+        this.answers.put(path, new Answer(status, body, headers));
+        return this;
+    }
+
+    public synchronized List<Request> requests() {
         return new ArrayList<>(this.requests);
     }
 
@@ -123,12 +132,17 @@ public final class FakeGooglefindServer implements Closeable {
         final Answer answer;
         synchronized (this) {
             this.requests.add(new Request(requestLine[0], target, headers, body));
-            answer = this.answers.getOrDefault(path, new Answer(404, "{\"detail\":\"Not Found\"}"));
+            answer = this.answers.getOrDefault(path, new Answer(404, "{\"detail\":\"Not Found\"}", Map.of()));
         }
 
         final byte[] payload = answer.body.getBytes(StandardCharsets.UTF_8);
+        final StringBuilder extra = new StringBuilder();
+        for (final Map.Entry<String, String> h : answer.headers.entrySet()) {
+            extra.append(h.getKey()).append(": ").append(h.getValue()).append("\r\n");
+        }
         final OutputStream out = client.getOutputStream();
         out.write(("HTTP/1.1 " + answer.status + " X\r\n"
+                + extra
                 + "Content-Type: application/json\r\n"
                 + "Content-Length: " + payload.length + "\r\n"
                 + "Connection: close\r\n\r\n").getBytes(StandardCharsets.UTF_8));

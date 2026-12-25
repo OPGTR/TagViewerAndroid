@@ -148,51 +148,31 @@ public class TagCardLayoutTest {
 
     // --- the button row -------------------------------------------------------------------
 
-    /** The four buttons along the bottom of the card, by the icon each one holds. */
+    /** The round buttons along the bottom of the card, left to right, by the icon each holds. */
     private static final int[] BUTTON_ICONS = {
-        R.id.history_icon, R.id.refresh_icon, R.id.perform_ring_icon, R.id.tag_more_icon,
+        R.id.perform_ring_icon, R.id.refresh_icon, R.id.history_icon, R.id.tag_more_icon,
     };
 
-    /**
-     * Every button's circle sits at the same height as the others.
-     *
-     * <p><b>The labels under them are not all one line.</b> "Location History" wraps in English,
-     * and which of the four wrap changes with the language - so a row that lets a label's height
-     * move its button produces circles at different heights in some locales and not others. It
-     * did: the row centred its buttons, so the three with one-line labels were pushed down by
-     * half a line relative to the two-line one.
-     *
-     * <p><b>Measured on the circles, not on the icons inside them</b>, and that distinction is the
-     * whole reason this test was wrong the first time it was written. The icons are deliberately
-     * different sizes - 28dp for history, 20dp for refresh, 18dp for ring and more - and each is
-     * centred in its 40dp circle, so their own top edges differ by design and always will. An
-     * assertion on the icons fails on a correctly aligned row, which is exactly what happened.
-     */
+    /** Every button's circle sits at the same height as the others. Measured on the circles. */
     @Test
     public void everyButtonCircleSitsAtTheSameHeight() {
         final List<Integer> tops = this.circleTops(card -> { });
 
         for (int i = 1; i < tops.size(); i++) {
-            assertEquals(
-                    "button circle " + i + " sits at a different height from the first, which is"
-                            + " what a wrapping label does when the row centres its buttons",
-                    tops.get(0),
-                    tops.get(i));
+            assertEquals("button circle " + i + " sits at a different height from the first",
+                    tops.get(0), tops.get(i));
         }
     }
 
     /**
-     * And it stays level when a label is forced onto two lines.
-     *
-     * <p>The English strings happen to wrap a particular way at a particular width; a translation
-     * wraps differently. Driving the case directly means the guard survives somebody shortening
-     * the string, rather than passing because nothing wraps any more.
+     * And it stays level when the directions button beside them runs out of room, which is what a
+     * longer translation of "Directions" does.
      */
     @Test
-    public void aWrappingLabelDoesNotDragItsButtonOutOfLine() {
+    public void aLongDirectionsLabelDoesNotDragTheButtonsOutOfLine() {
         final List<Integer> tops = this.circleTops(card ->
-                ((TextView) card.findViewById(R.id.refreshText))
-                        .setText("A refresh label long enough to wrap onto several lines"));
+                ((TextView) ((ViewGroup) card.findViewById(R.id.device_directions_button)).getChildAt(1))
+                        .setText("A directions label long enough to wrap onto several lines"));
 
         for (int i = 1; i < tops.size(); i++) {
             assertEquals("a long label moved a button", tops.get(0), tops.get(i));
@@ -227,7 +207,7 @@ public class TagCardLayoutTest {
                 final View icon = card.findViewById(id);
                 assertNotNull("the card has no view with this id", icon);
 
-                // The circle is the icon's parent: a 40dp FrameLayout with no id of its own.
+                // The circle is the icon's parent.
                 final View circle = (View) icon.getParent();
 
                 // Relative to the card, not to the circle's own parent: each button is its own
@@ -304,8 +284,7 @@ public class TagCardLayoutTest {
             // (NearbyBatteryIcon), so the icon has to fit on the line beside it, not a word.
             ((TextView) withNearbyStatus.findViewById(R.id.device_last_update))
                     .setText("Nearby (●●●●●)");
-            NearbyBatteryIcon.show(withNearbyStatus.findViewById(R.id.device_nearby_battery),
-                    FindMyAdvertisement.BatteryLevel.VERY_LOW);
+            BatteryPill.show(withNearbyStatus, FindMyAdvertisement.BatteryLevel.VERY_LOW, null);
 
             for (final FrameLayout card : new FrameLayout[]{baseline, withNearbyStatus}) {
                 card.measure(
@@ -345,62 +324,19 @@ public class TagCardLayoutTest {
         assertTrue(this.measureHeights(new CardSpec("Keys", "Amsterdam")).get(0) > 0);
     }
 
-    // --- the shadow -----------------------------------------------------------------------
+    // --- the glass -------------------------------------------------------------------------
 
     /**
-     * The cards are elevated, so their shadow is drawn outside their own bounds. With the
-     * scroll row clipping, the shadow is sliced off along the edges - which reads as a card
-     * with a hard border rather than as a bug.
+     * The panel is glass over the map, so nothing may be drawn behind it: an elevation shadow
+     * shows through a translucent fill as a grey smudge inside the card's own edge.
      */
     @Test
-    public void theScrollRowDoesNotClipTheCardShadows() {
-        final AtomicBoolean rowClipsChildren = new AtomicBoolean(true);
-        final AtomicBoolean rowClipsToPadding = new AtomicBoolean(true);
-        final AtomicBoolean areaClipsChildren = new AtomicBoolean(true);
-        final AtomicBoolean areaClipsToPadding = new AtomicBoolean(true);
-
-        getInstrumentation().runOnMainSync(() -> {
-            final View activityMaps = LayoutInflater.from(this.context)
-                    .inflate(R.layout.activity_maps, null);
-
-            final ViewGroup row = activityMaps.findViewById(R.id.tags_scroll_container);
-            rowClipsChildren.set(row.getClipChildren());
-            rowClipsToPadding.set(row.getClipToPadding());
-
-            final ViewGroup area = activityMaps.findViewById(R.id.tags_scrollable_area);
-            areaClipsChildren.set(area.getClipChildren());
-            areaClipsToPadding.set(area.getClipToPadding());
-        });
-
-        assertFalse("tags_scroll_container must not clip its children", rowClipsChildren.get());
-        assertFalse("tags_scroll_container must not clip to padding", rowClipsToPadding.get());
-        assertFalse("tags_scrollable_area must not clip its children", areaClipsChildren.get());
-        assertFalse("tags_scrollable_area must not clip to padding", areaClipsToPadding.get());
-    }
-
-    /**
-     * <b>The card is elevated, so something has to make room for its shadow.</b>
-     *
-     * <p>Only half the story is checkable here, and it is worth being explicit about which half.
-     * The elevation is in the layout; the room below it is <b>not</b> - {@code MapsActivity}
-     * calls {@code WindowPaddingUtil.insertUIBottomPadding} at runtime and the space comes from
-     * the navigation-bar inset. A freshly inflated layout therefore has zero bottom padding and
-     * always will, so asserting on it here fails for a reason that has nothing to do with the
-     * app. This test says the elevation exists and leaves the measurement to a test that has an
-     * activity to measure.
-     */
-    @Test
-    public void theCardIsElevatedSoItsShadowNeedsRoomBelow() {
-        final int[] elevation = {0};
-
-        getInstrumentation().runOnMainSync(() -> {
-            final FrameLayout card = (FrameLayout) LayoutInflater.from(this.context)
-                    .inflate(R.layout.maps_tag_card, null);
-            elevation[0] = Math.round(card.findViewById(R.id.tag_item_container).getElevation());
-        });
-
-        assertTrue("the card is no longer elevated, so the row's bottom inset and its"
-                + " clipToPadding settings are now protecting nothing", elevation[0] > 0);
+    public void theCardCastsNoShadowThroughItsOwnGlass() {
+        final float[] elevation = {-1};
+        getInstrumentation().runOnMainSync(() -> elevation[0] = LayoutInflater.from(this.context)
+                .inflate(R.layout.maps_tag_card, null)
+                .findViewById(R.id.tag_item_container).getElevation());
+        assertEquals(0f, elevation[0], 0f);
     }
 
     // --- the width of a card, and the one behind it ----------------------------------------
@@ -614,43 +550,20 @@ public class TagCardLayoutTest {
     // --- the buttons along the bottom -------------------------------------------------------
 
     /**
-     * <b>Every action that ships still has room, whatever the card is holding.</b>
-     *
-     * <p>History, Refresh and More share the bottom row, each carrying a label under an icon.
-     * They are what a longer address squeezes, because it sits directly above them and the
-     * card's height is fixed by its shortest neighbour - so the failure is a row of icons with
-     * the words clipped away, on one card out of four.
-     *
-     * <p>Ring is included alongside the other three - see
-     * {@code dev.wander.android.opentagviewer.ble} for what is behind it now.
-     */
-    /**
      * <b>The four actions are evenly spaced across the row.</b>
      *
-     * <p>They are laid out with {@code layout_weight="1"} apiece, which makes them equal in
-     * <i>width</i> and says nothing about where they sit: the margins between them are what puts
-     * them on an even pitch, and one container missing a pair of them shifts every gap around it
-     * without changing any width. Ring shipped without its 8dp margins, which pushed the first
-     * gap 8dp wider than the other two - visible on a phone as Location History sitting too far
-     * from Refresh, and invisible to
-     * {@link #everyActionOnTheCardStillHasRoomWithTheWorstContent}, which asks about sizes.
-     *
-     * <p>Measured between the centres of the icons rather than the containers, because the icon
-     * is the thing a person's eye lines up.
-     *
-     * <p><b>The tolerance is in dp, and it is the difference between a test and a nuisance.</b>
-     * Four weighted columns rarely divide a card width exactly, so neighbouring gaps land a
-     * pixel or two apart - measured at 243 and 245 here - and a 1px tolerance fails on that
-     * while proving nothing. A missing margin is 8dp, which is four times this threshold at any
-     * density, so the gap between "rounding" and "the bug" is wide and this sits in it.
+     * <p>One container missing its margin shifts every gap around it, which reads on a phone as
+     * two buttons belonging together. Measured between the centres of the icons, because the icon
+     * is what an eye lines up, and with a 2dp tolerance for rounding against the 8dp a missing
+     * margin is.
      */
     @Test
     public void theFourActionsAreEvenlySpacedAcrossTheRow() {
         final int[] centres = new int[4];
         final int[] iconIds = {
-                R.id.history_icon,
-                R.id.refresh_icon,
                 R.id.perform_ring_icon,
+                R.id.refresh_icon,
+                R.id.history_icon,
                 R.id.tag_more_icon,
         };
 

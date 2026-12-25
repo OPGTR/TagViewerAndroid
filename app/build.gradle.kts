@@ -88,6 +88,17 @@ val gitCommit: String? by lazy {
     }.getOrNull()
 }
 
+/**
+ * Where this build is published as a test build, and its number - set by `build-debug.yml` only
+ * when it publishes one (see `update/TestBuilds`). Null and 0 otherwise, which turns the in-app
+ * test-build updates off: a local build or a fork without the shared debug key has nothing to
+ * update from. Validated, since it ends up in a URL.
+ */
+val testBuildRepo: String? = providers.environmentVariable("OTV_TEST_BUILD_REPO").orNull
+    ?.takeIf { it.matches(Regex("^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")) }
+val testBuildNumber: Int = providers.environmentVariable("OTV_TEST_BUILD_NUMBER").orNull
+    ?.toIntOrNull() ?: 0
+
 android {
     namespace = "dev.wander.android.opentagviewer"
     compileSdk = 35
@@ -103,6 +114,9 @@ android {
         // and its versionName is exactly right, so there is nothing a commit would add; the
         // field exists in both variants so code reading it compiles in both.
         buildConfigField("String", "BUILD_COMMIT", "null")
+        // Test-build updates: off unless the debug block below sets them.
+        buildConfigField("String", "TEST_BUILD_REPO", "null")
+        buildConfigField("int", "TEST_BUILD_NUMBER", "0")
 
         // Grants the app's runtime permissions before the first test - see the class, which
         // explains why an ungranted one hangs the suite rather than failing a test.
@@ -282,9 +296,13 @@ android {
                 "BUILD_COMMIT",
                 gitCommit?.let { "\"$it\"" } ?: "null")
 
+            buildConfigField("String", "TEST_BUILD_REPO",
+                testBuildRepo?.let { "\"$it\"" } ?: "null")
+            buildConfigField("int", "TEST_BUILD_NUMBER", testBuildNumber.toString())
+
             // Distinct launcher name, otherwise a debug install sits next to a real one
             // with an identical icon and label and there is no way to tell them apart.
-            manifestPlaceholders["appLabel"] = "OpenTagViewer (debug)"
+            manifestPlaceholders["appLabel"] = "Find It test"
         }
     }
     compileOptions {

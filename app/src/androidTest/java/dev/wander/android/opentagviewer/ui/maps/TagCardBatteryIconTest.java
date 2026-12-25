@@ -43,7 +43,7 @@ import java.nio.charset.StandardCharsets;
  * The battery icon on a map tag card's "Nearby" line (#228), which replaced the word.
  *
  * <p>Inflates the real card against the app theme, light and dark, and applies
- * {@link NearbyBatteryIcon} the way {@code MapsActivity#showNearbyStatusOn} does. No activity,
+ * {@link BatteryPill} the way {@code MapsActivity#showNearbyStatusOn} does. No activity,
  * no map and no Apple session. Writes before/after screenshots for every level and theme to the
  * directory AGP passes as {@code additionalTestOutputDir}; see the device-screenshots skill.
  */
@@ -55,8 +55,8 @@ public class TagCardBatteryIconTest {
     /** Matches TagCardLayoutTest: roughly a card's width on a phone. */
     private static final int CARD_WIDTH_PX = 1000;
 
-    /** WCAG 2.1 minimum for a non-text element against what is behind it. */
-    private static final double MINIMUM_NON_TEXT_CONTRAST = 3.0d;
+    /** WCAG 2.1 AA for text, which the icon shares its colour with. */
+    private static final double MINIMUM_TEXT_CONTRAST = 4.5d;
 
     private static final String NEARBY_LINE = "Nearby (●●●○○)";
 
@@ -147,56 +147,57 @@ public class TagCardBatteryIconTest {
     }
 
     /**
-     * The tint against the card background clears 3:1 in both themes.
+     * The icon and the words beside it are one colour, and clear their contrast on the panel.
      *
-     * <p>Resolved colours, not attribute names: a selected map pin here once shipped at 1.23:1.
-     * The figures are also written next to the screenshots for the pull request.
+     * <p>Sampled from the rendered pixels as well as resolved: {@code app:tint} is read by
+     * AppCompat's inflater and ignored by a plain {@code LayoutInflater}, so a tint written that
+     * way leaves the vector's own colour and every resolved figure still looks right. Checked
+     * against both ends of the panel's gradient, since the pill can sit over either.
      */
     @Test
-    public void theTintClearsNonTextContrastInBothThemes() {
+    public void theIconAndItsWordsAreOneLegibleColourAtEveryLevel() {
         final StringBuilder figures = new StringBuilder();
         for (final Context theme : new Context[]{lightTheme(), darkTheme()}) {
-            final int tint = resolve(theme, com.google.android.material.R.attr.colorOutline);
-            final int background = resolve(theme, android.R.attr.colorBackground);
-            final double ratio = contrastRatio(tint, background);
             final String name = isNight(theme) ? "dark" : "light";
-            figures.append(String.format(Locale.ROOT, "%s: tint #%06X on #%06X = %.2f:1%n",
-                    name, tint & 0xFFFFFF, background & 0xFFFFFF, ratio));
-            assertTrue(String.format(Locale.ROOT, "%s battery icon contrast %.2f:1 is under 3:1",
-                    name, ratio), ratio >= MINIMUM_NON_TEXT_CONTRAST);
+            for (final BatteryLevel level : BatteryLevel.values()) {
+                final FrameLayout card = this.inflateCard(theme, NEARBY_LINE, level);
+                final int words = ((TextView) card.findViewById(R.id.device_battery_text))
+                        .getCurrentTextColor();
+                final Bitmap bitmap = this.draw(card.findViewById(R.id.device_nearby_battery));
+                int solid = 0;
+                for (int y = 0; y < bitmap.getHeight(); y++) {
+                    for (int x = 0; x < bitmap.getWidth(); x++) {
+                        final int pixel = bitmap.getPixel(x, y);
+                        if (Color.alpha(pixel) == 255) {
+                            solid++;
+                            assertEquals(name + " " + level + " icon is not the colour of its words",
+                                    words & 0xFFFFFF, pixel & 0xFFFFFF);
+                        }
+                    }
+                }
+                assertTrue(name + " icon has no solid pixels to sample", solid > 0);
+
+                for (final int panel : new int[]{R.color.glass_solid_top, R.color.glass_solid_bottom}) {
+                    final double ratio = contrastRatio(words, theme.getColor(panel));
+                    figures.append(String.format(Locale.ROOT, "%s %s: #%06X on #%06X = %.2f:1%n", name,
+                            level, words & 0xFFFFFF, theme.getColor(panel) & 0xFFFFFF, ratio));
+                    assertTrue(figures.toString(), ratio >= MINIMUM_TEXT_CONTRAST);
+                }
+            }
         }
-        Log.i(TAG, figures.toString());
         this.writeText("tag_card_battery_contrast.txt", figures.toString());
     }
 
-    /**
-     * The icon is drawn in the colour of the text beside it.
-     *
-     * <p>Samples the rendered pixels, because the contrast test above only resolves
-     * {@code colorOutline} from the theme and says nothing about what the view paints. {@code
-     * app:tint} is read by AppCompat's inflater and ignored by a plain {@code LayoutInflater},
-     * so a tint written that way leaves the vector's own {@code colorControlNormal}, which was
-     * visibly darker than the text in light mode and lighter in dark.
-     */
+    /** Low turns to the warning colour; the others do not. */
     @Test
-    public void theIconIsPaintedInTheColourOfTheTextBesideIt() {
-        for (final Context theme : new Context[]{lightTheme(), darkTheme()}) {
-            final String name = isNight(theme) ? "dark" : "light";
-            final int outline = resolve(theme, com.google.android.material.R.attr.colorOutline);
-            final FrameLayout card = this.inflateCard(theme, NEARBY_LINE, BatteryLevel.MEDIUM);
-            final Bitmap bitmap = this.draw(card.findViewById(R.id.device_nearby_battery));
-            int solid = 0;
-            for (int y = 0; y < bitmap.getHeight(); y++) {
-                for (int x = 0; x < bitmap.getWidth(); x++) {
-                    final int pixel = bitmap.getPixel(x, y);
-                    if (Color.alpha(pixel) == 255) {
-                        solid++;
-                        assertEquals(name + " icon pixel (" + x + "," + y + ") is not colorOutline",
-                                outline & 0xFFFFFF, pixel & 0xFFFFFF);
-                    }
-                }
-            }
-            assertTrue(name + " icon has no solid pixels to sample", solid > 0);
+    public void onlyALowBatteryIsInTheWarningColour() {
+        final Context theme = darkTheme();
+        final int alert = theme.getColor(R.color.alert);
+        for (final BatteryLevel level : BatteryLevel.values()) {
+            final int words = ((TextView) this.inflateCard(theme, NEARBY_LINE, level)
+                    .findViewById(R.id.device_battery_text)).getCurrentTextColor();
+            final boolean low = level == BatteryLevel.LOW || level == BatteryLevel.VERY_LOW;
+            assertEquals(level.toString(), low, words == alert);
         }
     }
 
@@ -229,7 +230,7 @@ public class TagCardBatteryIconTest {
             ((TextView) card.findViewById(R.id.device_name)).setText("Keys");
             ((TextView) card.findViewById(R.id.device_location)).setText("Amsterdam, Netherlands");
             ((TextView) card.findViewById(R.id.device_last_update)).setText(line);
-            NearbyBatteryIcon.show(card.findViewById(R.id.device_nearby_battery), level);
+            BatteryPill.show(card, level, null);
             card.measure(
                     View.MeasureSpec.makeMeasureSpec(CARD_WIDTH_PX, View.MeasureSpec.EXACTLY),
                     View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
@@ -279,12 +280,6 @@ public class TagCardBatteryIconTest {
     private static boolean isNight(final Context context) {
         return (context.getResources().getConfiguration().uiMode
                 & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-    }
-
-    private static int resolve(final Context context, final int attr) {
-        final TypedValue value = new TypedValue();
-        context.getTheme().resolveAttribute(attr, value, true);
-        return value.data;
     }
 
     /** WCAG 2.1 relative luminance. */

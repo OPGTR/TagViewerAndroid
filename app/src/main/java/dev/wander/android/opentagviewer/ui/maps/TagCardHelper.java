@@ -1,13 +1,17 @@
 package dev.wander.android.opentagviewer.ui.maps;
 
 import static android.view.View.GONE;
+import static android.view.View.INVISIBLE;
 import static android.view.View.VISIBLE;
 
 import android.content.res.ColorStateList;
 import android.util.Log;
+import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
+
+import androidx.appcompat.widget.TooltipCompat;
 
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.progressindicator.CircularProgressIndicator;
@@ -39,6 +43,15 @@ public final class TagCardHelper {
         }
     }
 
+    /** The round buttons have no words on them, so a long press says what each one does. */
+    public static void nameTheButtons(final FrameLayout container) {
+        for (final int id : new int[] {R.id.device_ring_button_container, R.id.device_refresh_button_container,
+                R.id.device_history_button_container, R.id.device_more_button_container}) {
+            final View button = container.findViewById(id);
+            TooltipCompat.setTooltipText(button, button.getContentDescription());
+        }
+    }
+
     /**
      * Shows whether continuous ping (repeated scan + play-sound-nearby) is running for this
      * card's tag - the icon becomes a stop glyph, tinted with the theme's error colour so it
@@ -49,11 +62,17 @@ public final class TagCardHelper {
             ImageView icon = container.findViewById(R.id.perform_ring_icon);
             TextView label = container.findViewById(R.id.ringText);
 
-            icon.setImageResource(active ? R.drawable.close_24px : R.drawable.volume_24);
+            icon.setImageResource(active ? R.drawable.close_24px : R.drawable.line_volume);
             icon.setImageTintList(ColorStateList.valueOf(active
                     ? MaterialColors.getColor(container, com.google.android.material.R.attr.colorError)
-                    : MaterialColors.getColor(container, com.google.android.material.R.attr.colorOnSurfaceVariant)));
+                    : MaterialColors.getColor(container, com.google.android.material.R.attr.colorOnSurface)));
             label.setText(active ? R.string.stop_ringing : R.string.do_ring);
+            // The status takes the place of "Open with" while it runs, so the card keeps its height
+            label.setVisibility(active ? VISIBLE : INVISIBLE);
+            container.findViewById(R.id.open_with_label).setVisibility(active ? INVISIBLE : VISIBLE);
+            final View button = container.findViewById(R.id.device_ring_button_container);
+            button.setContentDescription(label.getText());
+            TooltipCompat.setTooltipText(button, label.getText());
         } catch (Exception e) {
             Log.e(TAG, "Failure while trying to toggle the ring button's active state", e);
         }

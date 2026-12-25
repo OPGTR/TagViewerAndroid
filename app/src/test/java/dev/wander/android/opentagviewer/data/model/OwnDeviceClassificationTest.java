@@ -82,6 +82,20 @@ public class OwnDeviceClassificationTest {
                 airTag.isOwnDevice());
     }
 
+    /** The 2nd-generation AirTag is an AirTag, and an accessory like the first. */
+    @Test
+    public void aSecondGenerationAirTagIsAnAirTagAndAnAccessory() {
+        final BeaconInformation airTag2 = BeaconInformation.builder()
+                .beaconId("a")
+                .model("")
+                .productId(22034)
+                .vendorId(APPLE_VENDOR_ID)
+                .build();
+
+        assertTrue("product id 22034 is an AirTag (2nd generation)", airTag2.isAirTag());
+        assertFalse(airTag2.isOwnDevice());
+    }
+
     /**
      * <b>A third-party tag is an accessory even though nothing here identifies it.</b>
      *

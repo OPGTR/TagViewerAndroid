@@ -3,6 +3,9 @@ package dev.wander.android.opentagviewer.ui.maps;
 import android.app.Activity;
 import android.view.View;
 
+import androidx.annotation.ColorInt;
+import androidx.annotation.Nullable;
+
 /**
  * 地图提供商抽象接口
  * 定义统一的地图操作API,支持多地图SDK切换
@@ -74,6 +77,29 @@ public interface IMapProvider {
      */
     void clearPolylines();
     
+    /**
+     * Draws a circle around the selected tag, as wide as its position is uncertain, replacing the
+     * one drawn before. There is only ever one.
+     *
+     * <p>A default no-op: the circle illustrates a number the card also states, so a provider
+     * without it loses decoration and no information.
+     *
+     * @param radiusMetres how far off the position may be; zero or less removes the circle
+     */
+    default void showAccuracyCircle(double latitude, double longitude, double radiusMetres,
+                                    @ColorInt int fill, @ColorInt int stroke) {
+    }
+
+    /**
+     * The view the glass panels over the map can show through, blurred - or null where the map
+     * cannot be drawn into a picture. Google's and AMap's draw on a surface of their own, which
+     * another view cannot read back; the panels are then simply less transparent.
+     */
+    @Nullable
+    default View getBackdropView() {
+        return null;
+    }
+
     /**
      * 移动相机（不带动画）
      * @param latitude 纬度

@@ -20,6 +20,7 @@ import dev.wander.android.opentagviewer.ble.AccessorySoundTrigger;
 import dev.wander.android.opentagviewer.ble.BleAccessorySoundTrigger;
 import dev.wander.android.opentagviewer.ble.FmdnRingTrigger;
 import dev.wander.android.opentagviewer.ble.RoutingSoundTrigger;
+import dev.wander.android.opentagviewer.samsung.SamsungFindRingTrigger;
 import dev.wander.android.opentagviewer.python.icloud.ICloudService;
 import dev.wander.android.opentagviewer.python.icloud.PythonICloudService;
 import dev.wander.android.opentagviewer.db.repo.LocalDataEraser;
@@ -259,7 +260,8 @@ public final class AppDependencies {
         if (accessorySoundTrigger == null) {
             accessorySoundTrigger = new RoutingSoundTrigger(
                     BleAccessorySoundTrigger.forRealBluetooth(accessoryMacResolver),
-                    new FmdnRingTrigger());
+                    new FmdnRingTrigger(),
+                    new SamsungFindRingTrigger());
         }
         return accessorySoundTrigger;
     }

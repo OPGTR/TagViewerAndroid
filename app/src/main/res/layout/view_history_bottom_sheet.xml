@@ -3,14 +3,12 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/view_history_bottom_sheet_layout"
-    style="@style/Widget.Material3.BottomSheet"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    app:backgroundTint="?android:attr/colorBackground"
+    android:background="@drawable/glass_sheet"
     app:behavior_hideable="false"
     app:behavior_peekHeight="74dp"
-    app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior"
-    app:shapeAppearance="?attr/shapeAppearanceCornerMedium">
+    app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior">
 
     <com.google.android.material.bottomsheet.BottomSheetDragHandleView
         android:id="@+id/drag_handle"
@@ -80,9 +78,6 @@
                 app:icon="@drawable/arrow_forward_24px" />
         </LinearLayout>
 
-        <com.google.android.material.divider.MaterialDivider
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
 
 
         <LinearLayout
@@ -111,9 +106,6 @@
                 android:textSize="12sp" />
         </LinearLayout>
 
-        <com.google.android.material.divider.MaterialDivider
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
 
         <com.google.android.material.progressindicator.LinearProgressIndicator
             android:id="@+id/history_loading_progress_indicator"
@@ -149,7 +141,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/history_fetch_retry_button"
-                style="@style/Widget.Material3.Button"
+                style="@style/FilledButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:clickable="true"

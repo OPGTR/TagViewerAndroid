@@ -676,6 +676,11 @@ public class MyDevicesListActivity extends AppCompatActivity {
                     public void googleFindHub() {
                         MyDevicesListActivity.this.externalImporter.importFromGoogle();
                     }
+
+                    @Override
+                    public void samsungFind() {
+                        MyDevicesListActivity.this.externalImporter.importFromSamsung();
+                    }
                 });
                 return true;
             }

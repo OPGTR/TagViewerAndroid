@@ -883,6 +883,166 @@ the row (`moveToFirst()`), and do the same for any `PRAGMA` run for its effect.
 `auto_vacuum` on it is always 0. `CompactingAfterDeletingHistoryTest` reads the files byte for byte
 for text only the deleted rows carried, and both of its tests fail with the cursor left unread.
 
+### 25. Every location report goes through `BeaconRepository`, because "Notify when found" listens there
+
+`FoundNotifier` hears about new reports through `NewReportFeed`, which `BeaconRepository`
+publishes to from the two methods every report is written by: `storeToLocationCache` (fetches,
+from the map and the history screen alike) and `recordLocalSighting` (Bluetooth). A new source of
+reports that inserts into `locationReportDao` directly is never heard, and the only symptom is a
+notification that does not arrive - nothing fails, nothing logs, and the switch still looks on.
+
+So add any new report source as a call to one of those two methods, or publish to the feed beside
+the insert. The feed is hot and process-wide; `OpenAirTagApplication` starts the one subscriber.
+
+
+### 26. A device with no Apple keys must never reach the Apple or Bluetooth Find My paths
+
+Three kinds of device carry no Apple keys: Google Find Hub trackers (`google_find_hub`), Samsung
+SmartThings Find devices (`samsung_find`), and whatever comes next. FindMy.py raises on an accessory
+type it does not know, so one of them handed to a fetch fails the fetch; handed to the Bluetooth
+matching, it fails quietly. Ask `ExternalAccessory.hasNoAppleKeys`, not `isGoogle`, wherever the
+question is "can Apple's paths take this?" - `isGoogle` was the only check before Samsung, and every
+site that used it had to be found by hand. Report routing lives in `ReportSources`, sounds in
+`RoutingSoundTrigger`.
+
+**Samsung is signed in to in the person's browser, never in a WebView.** A Samsung account made
+with Google can only be entered through Google, and Google refuses sign-ins inside an embedded page;
+Samsung's page then simply hides its Google button. Making the WebView look like a browser to get the
+button back is getting around Google's control, and was taken out again. `SamsungAuth` builds the
+sign-in address for the SmartThings app for Windows's client and return address (`ms-app://…`,
+answered by `SamsungFindActivity` through an intent filter), as the HA-SmartThings-Find integration
+does, and the tokens it ends with renew themselves. Locations come through SmartThings Find's
+installed app on the account (`SmartThingsFind`); only SmartTags have one there.
+
+Home Assistant registers each tag **once**, through `mobile_app` (`HomeAssistantClient`), and keeps
+the webhook in `HomeAssistantSettings`. A registration per report would add a device to Home
+Assistant every time. Locations reach it through `NewReportFeed` (rule 25), so a new report source
+needs nothing extra to appear there.
+
+
+**A Samsung location is the newest one in the answer, for this device only.**
+`SmartThingsFind.parseLocation` used to take the first item when none matched the id, and the first
+of its locations - so with several trackers or several positions it could draw one tag at another's
+place, or at an older one. Keep both: match the item, take the newest location. Phones, watches and
+earbuds get no location on this route at all, only a battery from SmartThings' device list, by name.
+
+### 27. Find is judged by simulated searches, and a sure arrow must not be a wrong one
+
+The Find screen's distance and arrow come from `TagLocator`, a particle filter over where the
+person walked (`StepDetector`, the gyroscope's `GAME_ROTATION_VECTOR`) and the signal heard along
+the way. Nothing in CI holds a tag, so `SearchSimulation` stands in: the tag's strength, the room's
+path loss, the person's stride and the gyroscope's drift are all drawn wrong on purpose, and the
+person follows the arrow. `TagLocatorTest` asserts outcomes - tags found, confidence that means
+something - not internals. Change the filter and that is the test that says whether Find got worse.
+
+**The worst output is an arrow that is sure of itself and wrong**, and a plain particle filter
+produces it: the cloud settles early on a wrong spot, resampling tightens it there, and no guess is
+left near the truth for later readings to favour. `FRESH_SHARE` re-draws a few guesses from each new
+reading; without it, a fifth to a half of confident arrows were off by more than 60 degrees in
+simulation. **Measure it per search, not per step.** A per-step error count makes the filter look
+miscalibrated when it is not, because failed searches last longest and contribute the most steps;
+on a fixed walk the claimed spread held 98% of the time.
+
+Two choices that look arbitrary and are not: the gyroscope's rotation vector without the
+magnetometer, because indoors the magnetometer is pulled about while the gyroscope drifts a few
+degrees a search; and steps from the accelerometer rather than `TYPE_STEP_DETECTOR`, which needs the
+physical-activity permission - a prompt on the screen people open when they have lost something.
+
+### 28. Test builds update themselves, and only CI decides that an APK is one
+
+`build-debug.yml` publishes each debug APK as the `test-build` pre-release ("Test build <run
+number>") and stamps that APK with the repository and number (`BuildConfig.TEST_BUILD_REPO`,
+`TEST_BUILD_NUMBER`), so it can offer and install the next one (`update/TestBuilds`,
+`TestBuildInstaller`). Two conditions gate both the stamp and the publish, and they must stay the
+same condition: the shared debug key, without which the next APK cannot install over this one, and
+not a pull request from a fork, which cannot publish. An APK stamped but never published would
+offer nothing; one published but not stamped would never offer the next.
+
+A release asset, not the Actions artifact: artifacts need a signed-in download. The install
+permission and the file provider are in the **debug** manifest only, because a release installs
+nothing (see `UpdateCheck`). Builds are numbered by run number, not `versionName`, which every test
+build shares (rule 9 is why nothing patches it).
+
+### 29. Battery levels come from every source, and are kept in one place
+
+`battery/KnownBattery` holds the last level per device, whichever said it: this phone hearing the
+tag, a Find My network report's status byte, or Samsung. The status byte is read only in the two
+shapes known (`BatteryReading.levelOfStatusByte`, and `LocationReportFields` for why) - never a
+report this phone wrote, which for an AirTag 2nd generation near its owner carries a DULT byte.
+SharedPreferences, not Room: a column would be a migration (rule 1) for a value only overwritten.
+
+**A percentage is shown only when a source measured one.** Samsung usually sends a word (FULL,
+MEDIUM, LOW, VERY_LOW), which `SamsungFindApi.batteryPercent` turns into 100/50/15/5 for ordering;
+shown as "5 %" that claimed a precision nobody measured. `BatteryReading.ofSamsung` keeps the level
+and drops the number unless Samsung sent digits. A reading with the same time replaces the stored
+one, so a corrected reading is not refused for being "no newer".
+
+### 30. The glass look has four ways to break without anything failing
+
+- **A translucent drawable cannot be tinted.** `layout_rounded` and `glass_tile` are a few percent
+  opaque; `backgroundTint` keeps that alpha, so a tinted card is an invisible one. Cards on a screen
+  use `layout_rounded` untinted, anything in a window of its own or over the map uses `panel_solid`
+  (menus, the emoji picker, the fetch banner), errors use `panel_error`, loading uses `skeleton`.
+- **No elevation on a glass panel.** Android draws the shadow behind the view, and it shows through.
+- **Theme items go in `values/themes.xml` and `values-night/themes.xml`.** The night theme redeclares
+  everything; an item in one file only is the platform default in the other.
+- **An inverted map is not a dark map.** On OpenStreetMap's tiles roads are white and land is nearly
+  white, so inversion draws roads darker than land. `DarkTileColours` bends the curve instead, and
+  `DarkTileColoursTest` holds it to carto's real colours.
+
+`GlassBackdrop` can only read a map that draws into a view's canvas, which is OpenStreetMap's. Google's
+and AMap's draw on a surface of their own, so `getBackdropView` returns null there and the panels are
+nearly opaque: that is the design, not a fault. Wallpaper colours are off by default now and were
+turned off once on upgrade (`setupSystemColors`), because they replace the palette all of this uses.
+
+**The cards can be swiped away, and the row holds one tab's cards at a time** (`SlidingPanelLayout`;
+`openTab` in `MapsActivity`). So a new way to pick a tag on the map goes through `showTheCardOf`, which
+opens the right tab and brings the panel up: scrolling to the card alone selects it off the screen or in
+a row it is not in, and the tap looks ignored. The cards of the other tab are still in the row, `GONE`,
+and answer with stale positions, so ask `TagListSwiperHelper` rather than looping over the map of cards.
+Every tag has a card, also one with no location (`lastLocation` is null then): for Galaxy phones, watches
+and earbuds that is always so, and with no cards the Devices tab had nothing to bring up. Those with a
+location come first in the row, because the row opens on its first card. The panel moves by translation: read positions with `getY()` or `getLocationInWindow`, never `getTop()`.
+
+The Me tab's card (`MeCard`) goes in the same row, with the ids `SlidingPanelLayout` looks for, and is
+taken out of it when another tab opens. It is not a tag: nothing that asks about the row's tags sees it.
+
+Between up and away the card and the tab bar are one shape (`BubbleShape`, drawn by `GlassBlob`), chosen
+by the owner of the OPGTR fork from a mockup. Meanwhile the glass of both views is lent out, the card's icon has alpha 0 and
+its panel is scaled and faded. **`SlidingPanelLayout.render` sets all of that from one number on every
+call, and that is the only place to touch it**: a finger can stop the movement anywhere, so anything
+undone at the end of an animation is sometimes never undone. Two translucent panels may not overlap,
+even for a frame, because the overlap shows darker: that is why they are traced as one outline.
+
+**This fork is called Find It**, and the mark is `drawable/app_mark` and the launcher icon, in the colours the
+theme is built on (green to blue). `OpenTagViewer` stays wherever it means the project this came from, the
+desktop exporter, a bundle's `via:`, or the identity Apple is given (rule 11): replace it only where a string
+means this app. Red is for alerts, and nothing else on the map uses it.
+
+Card text is tight at 360-400dp, and a Galaxy S25 Ultra is 384dp wide out of the box. `card_button` in
+`values/dimens.xml` is smaller below 400dp for that; check any change to that row at 384dp in French.
+
+### 31. With the app closed, one job fetches, and it leaves long searches to the map
+
+`BackgroundRefreshJob` runs every fifteen minutes while Home Assistant is linked and on
+(`sync(context)` after anything that changes that), and `BackgroundRefresh` decides what it asks.
+Four things there are deliberate:
+
+- **A tag whose keys were last aligned over a month ago, or never, is skipped.** Android may stop a
+  job part-way, a search cut short keeps nothing, and the next run would start the same tens of
+  thousands of keys again four times an hour (rule 6).
+- **No Apple tag is "fetched" without an account.** `ReportSources` answers empty then, and storing an
+  empty answer records a search that found nothing, which costs a new tag its week-long first window.
+- **It uses the account the process has, and gives way to one restored meanwhile**
+  (`setupUnlessThereIsOne`), because `setup` closes the one it replaces, which may be the map's.
+- **A failure is written on the Home Assistant screen and nothing else** (rule 15).
+
+Batteries go to Home Assistant by re-registering the sensor each time: registering one it already has
+is an update there, and one the person deleted comes back instead of being refused with a 200. Test a
+change against `homeassistant/components/mobile_app/webhook.py` (`pip download homeassistant`).
+Phones, watches and earbuds have no location on our route, so they are not registered at all: most
+already have Home Assistant's own app, and would show twice.
+
 ---
 
 ## Building and testing

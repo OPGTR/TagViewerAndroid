@@ -970,7 +970,7 @@ run regardless: each AES entry carries a fresh random salt.
 | Workflow | When | What |
 | --- | --- | --- |
 | `static-checks.yml` | `app/**`, `scripts/**` changes | Translation check, pyright, tooling tests, Java import check. Seconds, no Android |
-| `build-debug.yml` | Android build inputs change | Instrumented tests on an emulator, JVM tests, Chaquopy bridge tests, debug APK. Also publishes the generated Room schemas as `room-schemas`, so a version bump made without an Android toolchain can still commit the JSON rule 1 requires |
+| `build-debug.yml` | Android build inputs change | Instrumented tests on an emulator, JVM tests, Chaquopy bridge tests, debug APK. Also publishes the generated Room schemas as `room-schemas`, so a version bump made without an Android toolchain can still commit the JSON rule 1 requires. With the shared debug key (`DEBUG_KEYSTORE_BASE64`) and not from a fork, also replaces the `test-build` pre-release with this APK, which test builds offer and install from inside the app (`update/TestBuilds`) |
 | `build-release.yml` | on release | Translation check, JVM tests, Chaquopy bridge tests and an unsigned release APK in one job; signing in a second job that alone holds the key; attaching it to the release in a third |
 | `macos-scripts-python.yml` | `python/**` or its own changes, or by hand | Exporter and shared-package tests across Python 3.10–3.13 on macOS 15, and 3.13 on Ubuntu under Xvfb |
 | `macos-exporter-python.yml` | on release | Tag/version check, exporter tests, and the PyInstaller build for macOS (both architectures), Windows and Linux |

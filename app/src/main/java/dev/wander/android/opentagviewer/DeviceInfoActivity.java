@@ -1,5 +1,6 @@
 package dev.wander.android.opentagviewer;
 
+import dev.wander.android.opentagviewer.found.NotifyWhenFoundStore;
 import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
 import static android.view.View.inflate;
@@ -75,6 +76,8 @@ import dev.wander.android.opentagviewer.db.repo.KeychainMembershipRepository;
 import dev.wander.android.opentagviewer.db.repo.UserSettingsRepository;
 import dev.wander.android.opentagviewer.db.repo.model.BeaconData;
 import dev.wander.android.opentagviewer.db.repo.model.LastSightingData;
+import dev.wander.android.opentagviewer.battery.BatteryReading;
+import dev.wander.android.opentagviewer.battery.KnownBattery;
 import dev.wander.android.opentagviewer.db.repo.model.UserSettings;
 import dev.wander.android.opentagviewer.db.room.OpenTagViewerDatabase;
 import dev.wander.android.opentagviewer.db.room.entity.Import;
@@ -103,6 +106,9 @@ import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 import io.reactivex.rxjava3.annotations.NonNull;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import androidx.core.content.ContextCompat;
 
 public class DeviceInfoActivity extends AppCompatActivity
         implements ActivityCompat.OnRequestPermissionsResultCallback {
@@ -668,6 +674,72 @@ public class DeviceInfoActivity extends AppCompatActivity
         this.startWatchingForThisTag();
         this.showWhatWasHeardOverBluetooth();
         this.showLeftBehindSwitch();
+        this.showNotifyWhenFoundSwitch();
+        this.showKnownBattery();
+    }
+
+    /**
+     * The battery level the Find My network or Samsung last reported, with its source and age -
+     * a level with no date reads as current. Bluetooth readings are left to the section below,
+     * which already shows them.
+     */
+    private void showKnownBattery() {
+        final BatteryReading reading = new KnownBattery(this).get(this.beaconId);
+        final View row = this.findViewById(R.id.device_known_battery);
+        if (reading == null || reading.source == BatteryReading.Source.BLUETOOTH) {
+            row.setVisibility(GONE);
+            return;
+        }
+        final StringBuilder text = new StringBuilder(this.getString(
+                NearbyTagLabel.shortBatteryLabel(reading.level)));
+        if (reading.percent != null) {
+            text.append(" (").append(reading.percent).append(" %)");
+        }
+        text.append(" · ").append(this.getString(reading.source == BatteryReading.Source.SAMSUNG
+                ? R.string.source_samsung : R.string.battery_from_find_my_network));
+        text.append(" · ").append(DateUtils.getRelativeTimeSpanString(reading.atMs,
+                System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS));
+        this.binding.setKnownBatteryLevel(text.toString());
+        row.setVisibility(VISIBLE);
+    }
+
+    /**
+     * Wires "Notify when found" and the Find button. The switch reads its state on every resume,
+     * because {@code FoundNotifier} turns it off by itself once it has notified.
+     */
+    private void showNotifyWhenFoundSwitch() {
+        final NotifyWhenFoundStore store = new NotifyWhenFoundStore(this);
+        final MaterialSwitch toggle = this.findViewById(R.id.device_notify_when_found);
+        toggle.setOnCheckedChangeListener(null);
+        toggle.setChecked(store.isArmed(this.beaconId));
+        toggle.setOnCheckedChangeListener((button, isChecked) -> {
+            if (isChecked) {
+                store.arm(this.beaconId, System.currentTimeMillis());
+                this.askForNotificationPermissionIfNeeded();
+            } else {
+                store.disarm(this.beaconId);
+            }
+            Log.i(TAG, "Notify-when-found for beaconId=" + this.beaconId + " is now "
+                    + (isChecked ? "on" : "off"));
+        });
+
+        // The Find screen can hear a Find My tag and a Samsung SmartTag; a Google tracker, or a
+        // Samsung phone, watch or earbuds, it cannot pick out over Bluetooth
+        final String json = this.accessoryJson();
+        final boolean findable = !ExternalAccessory.hasNoAppleKeys(json) || ExternalAccessory.isSamsungTag(json);
+        this.findViewById(R.id.device_find_nearby).setVisibility(findable ? View.VISIBLE : View.GONE);
+        this.findViewById(R.id.device_find_nearby).setOnClickListener(v ->
+                this.startActivity(FindNearbyActivity.forBeacon(this, this.beaconId)));
+    }
+
+    private void askForNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && ContextCompat.checkSelfPermission(this,
+                android.Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            this.requestPermissions(
+                    new String[] {android.Manifest.permission.POST_NOTIFICATIONS}, 0x0F0D);
+        }
     }
 
     @Override
@@ -764,8 +836,11 @@ public class DeviceInfoActivity extends AppCompatActivity
 
         this.binding.setBleLastSeen(this.getString(R.string.seen_just_now));
         this.binding.setBleSignalStrength(NearbyTagLabel.signalStrengthBars(sighting.getRssi()));
-        this.binding.setBleBatteryLevel(
-                this.getString(NearbyTagLabel.shortBatteryLabel(sighting.getBatteryLevel())));
+        // Null for a DULT-only frame (AirTag 2nd generation near its owner): its status byte is
+        // not Apple's, so say it is unknown rather than decode it as if it were.
+        this.binding.setBleBatteryLevel(this.getString(sighting.getBatteryLevel() == null
+                ? R.string.battery_level_unknown
+                : NearbyTagLabel.shortBatteryLabel(sighting.getBatteryLevel())));
         this.showStatusByteForDebugging(sighting.getStatusByte());
 
         this.showBluetoothSection(true);
@@ -1103,6 +1178,9 @@ public class DeviceInfoActivity extends AppCompatActivity
         if (ExternalAccessory.isGoogle(this.accessoryJson())) {
             return this.getString(R.string.google_find_hub_tracker);
         }
+        if (ExternalAccessory.isSamsung(this.accessoryJson())) {
+            return this.getString(R.string.samsung_find_device);
+        }
         if (this.beaconInformation.isCustomAccessory()) {
             return this.getString(R.string.custom_tag);
         }
@@ -1229,7 +1307,7 @@ public class DeviceInfoActivity extends AppCompatActivity
 
         // A Google tracker rings through FMDN (see RoutingSoundTrigger) and has nothing to link
         popupMenu.getMenu().findItem(R.id.device_link_google)
-                .setVisible(!ExternalAccessory.isGoogle(this.accessoryJson()));
+                .setVisible(!ExternalAccessory.hasNoAppleKeys(this.accessoryJson()));
 
         popupMenu.setOnMenuItemClickListener(menuItem -> {
             Log.d(TAG, "Device menu option " + menuItem.getTitle() + " was selected");

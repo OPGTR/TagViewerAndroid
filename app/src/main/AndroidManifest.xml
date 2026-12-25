@@ -50,6 +50,12 @@
     -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- So the Home Assistant screen can ask to be exempted from battery optimisation, without
+         which Android holds the background refresh back for hours. See BackgroundRefreshJob. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- A short buzz each time the Find screen gets warmer. A normal permission, granted at
+         install; nothing else vibrates on its own. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -79,6 +85,9 @@
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="geo" />
         </intent>
+        <!-- The two the card's "Open with" names, so it can tell whether they are installed. -->
+        <package android:name="com.google.android.apps.maps" />
+        <package android:name="com.waze" />
     </queries>
 
     <application
@@ -135,6 +144,13 @@
             android:exported="false"
             android:foregroundServiceType="location|connectedDevice" />
 
+        <!-- Updates the tags every quarter of an hour with the app closed, while Home Assistant is
+             linked. Exported with that permission, so only the system can start it. -->
+        <service
+            android:name=".service.BackgroundRefreshJob"
+            android:exported="true"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
         <!--
             Loads Apple's ADI library in a process of its own, before the app loads it in its
             own. On some phones that library kills whatever process loads it (issue #232), and
@@ -170,6 +186,37 @@
             android:name=".DeviceInfoActivity"
             android:exported="false"
             android:theme="@style/Theme.OpenTagViewer.GenericGreyishActivity" />
+
+        <!-- The hot/cold Find screen for one tag. See FindNearbyActivity. -->
+        <activity
+            android:name=".FindNearbyActivity"
+            android:exported="false"
+            android:theme="@style/Theme.OpenTagViewer.GenericGreyishActivity" />
+        <activity
+            android:name=".HomeAssistantActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/Theme.OpenTagViewer.GenericGreyishActivity" />
+        <!--
+            Exported for one thing only: Samsung's sign-in sends the browser back to this
+            ms-app:// address (the SmartThings app for Windows's, see SamsungAuth), and the browser
+            hands it to this screen. A return that does not carry the state this install chose is
+            refused there, so another app opening it achieves nothing.
+        -->
+        <activity
+            android:name=".SamsungFindActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:theme="@style/Theme.OpenTagViewer.GenericGreyishActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="s-1-15-2-4027708247-2189610-1983755848-2937435718-1578786913-2158692839-1974417358"
+                    android:scheme="ms-app" />
+            </intent-filter>
+        </activity>
 
         <activity
             android:name=".HistoryViewActivity"

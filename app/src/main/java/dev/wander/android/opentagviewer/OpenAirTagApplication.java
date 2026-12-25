@@ -18,6 +18,7 @@ import dev.wander.android.opentagviewer.db.repo.LocationHistoryRetention;
 import dev.wander.android.opentagviewer.db.repo.UserSettingsRepository;
 import dev.wander.android.opentagviewer.db.repo.model.UserSettings;
 import dev.wander.android.opentagviewer.db.room.OpenTagViewerDatabase;
+import dev.wander.android.opentagviewer.service.BackgroundRefreshJob;
 import dev.wander.android.opentagviewer.service.NearbyScanService;
 import dev.wander.android.opentagviewer.util.rx.UndeliverableErrors;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
@@ -26,7 +27,10 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
 import java.io.FileInputStream;
 import java.nio.charset.StandardCharsets;
 import android.content.Context;
+import android.content.SharedPreferences;
 import java.lang.reflect.Method;
+import dev.wander.android.opentagviewer.found.FoundNotifier;
+import dev.wander.android.opentagviewer.homeassistant.HomeAssistantPublisher;
 
 public class OpenAirTagApplication extends Application {
     private static final String TAG = OpenAirTagApplication.class.getSimpleName();
@@ -58,7 +62,27 @@ public class OpenAirTagApplication extends Application {
         this.setupTheme();
         this.setupSystemColors();
         this.resumeBackgroundScanIfEnabled();
+
+        // "Notify when found" hears every report written in this process, from a fetch or the
+        // background scan alike; see FoundNotifier for what that does and does not cover.
+        FoundNotifier.start(this);
+        HomeAssistantPublisher.start(this);
+        this.keepTheBackgroundRefreshScheduled();
         this.deleteHistoryOlderThanChosen();
+    }
+
+    /**
+     * Android keeps the job across restarts and updates, but not across a force-stop, and somebody
+     * who linked Home Assistant before the job existed has none.
+     */
+    private void keepTheBackgroundRefreshScheduled() {
+        Schedulers.io().scheduleDirect(() -> {
+            try {
+                BackgroundRefreshJob.sync(this);
+            } catch (final RuntimeException e) {
+                Log.w(TAG, "Could not schedule the background refresh", e);
+            }
+        });
     }
 
     private boolean isTheAppleLibraryProbe() {
@@ -151,6 +175,9 @@ public class OpenAirTagApplication extends Application {
         });
     }
 
+    private static final String LOOK_PREFERENCES = "look";
+    private static final String KEY_GLASS_LOOK_SEEN = "glassLookSeen";
+
     /**
      * Whether to colour activities from the user's wallpaper.
      *
@@ -190,20 +217,18 @@ public class OpenAirTagApplication extends Application {
 
             final Boolean stored = repository.getUserSettings().getUseSystemColors();
 
-            if (stored != null) {
-                useSystemColors = stored;
-            } else {
-                // Nobody has chosen. A first install should look like the phone it is on; an
-                // update should look like it did yesterday. See UserSettings.useSystemColors.
-                useSystemColors = this.isFirstRun();
+            // Off unless somebody turned it on, and turned off once for installs that predate the
+            // glass look: most had it on because it used to be the first-run default, not because
+            // anyone chose it, and wallpaper colours hide the whole design. The Settings switch
+            // still works, and is left alone from then on.
+            final SharedPreferences look = this.getSharedPreferences(LOOK_PREFERENCES, MODE_PRIVATE);
+            final boolean lookSeen = look.getBoolean(KEY_GLASS_LOOK_SEEN, false);
+            useSystemColors = lookSeen && Boolean.TRUE.equals(stored);
 
-                // Recorded now so the answer does not change out from under the user later:
-                // the database appears as soon as anything reads it, so isFirstRun() is only
-                // ever true during this one launch, and an unresolved setting would silently
-                // flip their app back to the app palette on the next.
-                var async = repository.storeUseSystemColors(useSystemColors)
-                        .subscribe(() -> { },
-                                error -> Log.e(TAG, "Could not record the system colours default", error));
+            if (!lookSeen) {
+                var async = repository.storeUseSystemColors(false).subscribe(
+                        () -> look.edit().putBoolean(KEY_GLASS_LOOK_SEEN, true).apply(),
+                        error -> Log.e(TAG, "Could not record the system colours default", error));
             }
         } catch (Exception e) {
             // The app's own palette is a working fallback, and a theme is not worth failing
@@ -232,8 +257,7 @@ public class OpenAirTagApplication extends Application {
      * "clear app data before launch" set - is reported as an existing user and quietly gets the
      * old default. The database is a property of the data, so it follows the data.
      *
-     * <p>Errs towards {@code false} - the app palette - because that is the answer that changes
-     * nothing for somebody who already had the app.
+     * <p>Errs towards {@code false}, "somebody has used it", which changes nothing for them.
      */
     private boolean isFirstRun() {
         try {

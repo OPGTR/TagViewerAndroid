@@ -72,7 +72,7 @@ public final class BeaconLocationHistory {
         return Optional.of(reports.get(reports.size() - 1));
     }
 
-    /** Whether this beacon can be drawn at all: no location means no marker and no card. */
+    /** Whether this beacon can be drawn at all: no location means no marker, and a card that says so. */
     public boolean isDrawable(final String beaconId) {
         return this.lastLocationOf(beaconId).isPresent();
     }

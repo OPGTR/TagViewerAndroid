@@ -123,6 +123,11 @@
             name="bleBatteryLevel"
             type="String" />
 
+        <!-- The last battery level known from the network or Samsung, with where and when. -->
+        <variable
+            name="knownBatteryLevel"
+            type="String" />
+
         <!-- The raw status byte the battery reading above was decoded from, for the debug
              panel. See the row itself for why it is worth showing next to the reading. -->
         <variable
@@ -233,7 +238,6 @@
                         android:layout_marginRight="22dp"
                         android:layout_marginBottom="8dp"
                         android:background="@drawable/layout_rounded"
-                        android:backgroundTint="?attr/colorSurfaceContainerLow"
                         android:orientation="vertical"
                         android:padding="16dp"
                         android:visibility="gone"
@@ -264,6 +268,7 @@
 
                     </LinearLayout>
 
+                    <LinearLayout style="@style/RowGroup">
                     <LinearLayout
                         android:id="@+id/device_settings_name"
                         android:layout_width="match_parent"
@@ -334,11 +339,21 @@
                     </LinearLayout>
 
 
-                    <com.google.android.material.divider.MaterialDivider
+                    </LinearLayout>
+
+                    <!-- Opens the hot/cold Find screen. See FindNearbyActivity. -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/device_find_nearby"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:layout_marginBottom="10dp" />
+                        android:layout_marginStart="16dp"
+                        android:layout_marginTop="8dp"
+                        android:layout_marginEnd="16dp"
+                        android:layout_marginBottom="4dp"
+                        android:minHeight="52dp"
+                        android:fontFamily="@font/nunito_bold"
+                        android:text="@string/find_nearby" />
+
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -358,6 +373,7 @@
 
                     </LinearLayout>
 
+                    <LinearLayout style="@style/RowGroup">
                     <include
                         android:id="@+id/device_settings_exported_by"
                         layout="@layout/settings_item_noicon_clickable"
@@ -466,14 +482,14 @@
                         phone has never met has nothing to report here, and empty rows would
                         read as "nothing detected", which is a claim nobody can make.
                     -->
-                    <com.google.android.material.divider.MaterialDivider
+                    </LinearLayout>
+
+                    <Space
                         android:id="@+id/device_ble_divider"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:layout_marginBottom="10dp"
+                        android:layout_height="8dp"
                         android:visibility="gone"
-                        tools:visibility="visible" />
+                        tools:visibility="invisible" />
 
                     <LinearLayout
                         android:id="@+id/device_ble_header"
@@ -496,6 +512,9 @@
 
                     </LinearLayout>
 
+                    <LinearLayout
+                        style="@style/RowGroup"
+                        android:layout_marginTop="10dp">
                     <!--
                         When the tag was last heard: "just now" for as long as it is still being
                         heard, then how long ago. This row is what makes the other two readable,
@@ -581,6 +600,55 @@
                         android:visibility="gone"
                         tools:visibility="visible" />
 
+                    <!--
+                        Apple's "Notify When Found". Stored outside Room on purpose - see
+                        NotifyWhenFoundStore - and always visible: unlike the row above it, it
+                        works from Apple's network as well as from the radio.
+                    -->
+                    <LinearLayout
+                        android:id="@+id/device_notify_when_found_row"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingLeft="22dp"
+                        android:paddingTop="8dp"
+                        android:paddingRight="22dp">
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/device_notify_when_found"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/nunito_medium"
+                            android:text="@string/notify_when_found"
+                            android:textSize="16sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/device_notify_when_found_explainer"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="22dp"
+                        android:layout_marginEnd="22dp"
+                        android:layout_marginBottom="8dp"
+                        android:fontFamily="@font/nunito_medium"
+                        android:text="@string/notify_when_found_explainer"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textSize="13sp" />
+
+                    <!--
+                        The last battery level the Find My network or Samsung reported. What this
+                        phone heard over Bluetooth has its own section below, so it is not here.
+                    -->
+                    <include
+                        android:id="@+id/device_known_battery"
+                        layout="@layout/settings_item_noicon_clickable"
+                        android:visibility="gone"
+                        app:clickable="@{false}"
+                        app:sectionSubtitle="@{knownBatteryLevel}"
+                        app:title="@{@string/battery}"
+                        tools:visibility="visible" />
+
                     <include
                         android:id="@+id/device_settings_ble_battery"
                         layout="@layout/settings_item_noicon_clickable"
@@ -590,6 +658,8 @@
                         app:title="@{@string/battery}"
                         tools:visibility="visible" />
 
+                    </LinearLayout>
+
                     <LinearLayout
                         android:id="@+id/device_debug_info"
                         android:layout_width="match_parent"
@@ -598,11 +668,6 @@
                         android:visibility="gone"
                         tools:visibility="visible">
 
-                        <com.google.android.material.divider.MaterialDivider
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
-                            android:layout_marginBottom="10dp" />
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -622,6 +687,7 @@
 
                         </LinearLayout>
 
+                        <LinearLayout style="@style/RowGroup">
                         <include
                             android:id="@+id/settings_debug_last_scan"
                             layout="@layout/settings_item_noicon_clickable"
@@ -782,6 +848,7 @@
                             app:onClick="@{clickItemHandler}"
                             app:sectionSubtitle="@{vendorId}"
                             app:title="@{@string/debug_vendor_id}" />
+                        </LinearLayout>
 
                     </LinearLayout>
                 </LinearLayout>
@@ -816,8 +883,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:layout_marginTop="40dp"
-                    android:background="@drawable/layout_rounded"
-                    android:backgroundTint="?android:attr/colorBackground"
+                    android:background="@drawable/panel_solid"
                     android:clipChildren="false"
                     android:clipToPadding="false"
                     android:elevation="30dp"

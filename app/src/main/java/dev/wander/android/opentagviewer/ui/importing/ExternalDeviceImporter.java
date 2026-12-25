@@ -16,10 +16,17 @@ import com.google.android.material.textfield.TextInputLayout;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.security.MessageDigest;
+import java.util.ArrayList;
 import java.util.List;
 
 import dev.wander.android.opentagviewer.R;
+import dev.wander.android.opentagviewer.SamsungFindActivity;
+import dev.wander.android.opentagviewer.samsung.SamsungFindApi;
+import dev.wander.android.opentagviewer.samsung.SamsungFindSource;
+import dev.wander.android.opentagviewer.samsung.SamsungSession;
+import dev.wander.android.opentagviewer.samsung.SmartThingsFind;
 import dev.wander.android.opentagviewer.db.repo.BeaconRepository;
+import dev.wander.android.opentagviewer.db.repo.DeviceListChanges;
 import dev.wander.android.opentagviewer.db.repo.model.ImportData;
 import dev.wander.android.opentagviewer.db.room.OpenTagViewerDatabase;
 import dev.wander.android.opentagviewer.db.room.entity.Import;
@@ -130,6 +137,75 @@ public final class ExternalDeviceImporter {
                 });
     }
 
+    // ---- Samsung SmartThings Find ----
+
+    /**
+     * Lists the SmartThings Find devices of the signed-in Samsung account, every one ticked, and
+     * adds those left ticked. Signs in first when there is no session. Adding one that is already
+     * here updates it rather than duplicating it: the id is SmartThings Find's own.
+     */
+    public void importFromSamsung() {
+        final ExtraSourcesSettings settings = new ExtraSourcesSettings(this.activity);
+        final SamsungSession session = new SamsungSession(settings);
+        if (!session.isSignedIn() || session.isExpired()) {
+            this.activity.startActivity(SamsungFindActivity.toSignInAndImport(this.activity));
+            return;
+        }
+        final var async = Observable.fromCallable(() -> SamsungFindSource.client(settings).devices())
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(devices -> {
+                    if (devices.isEmpty()) {
+                        Toast.makeText(this.activity, R.string.samsung_find_no_devices, Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    final String[] names = new String[devices.size()];
+                    final boolean[] ticked = new boolean[devices.size()];
+                    for (int i = 0; i < devices.size(); i++) {
+                        names[i] = devices.get(i).name;
+                        ticked[i] = true;
+                    }
+                    new MaterialAlertDialogBuilder(this.activity)
+                            .setTitle(R.string.samsung_find_choose)
+                            .setMultiChoiceItems(names, ticked, (d, which, on) -> ticked[which] = on)
+                            .setPositiveButton(R.string.add, (d, w) -> {
+                                final List<OwnedBeacon> chosen = new ArrayList<>();
+                                for (int i = 0; i < devices.size(); i++) {
+                                    if (ticked[i]) {
+                                        chosen.add(samsungBeacon(devices.get(i)));
+                                    }
+                                }
+                                if (!chosen.isEmpty()) {
+                                    this.insertAll(chosen, "samsung-smartthings-find");
+                                }
+                            })
+                            .setNegativeButton(android.R.string.cancel, null)
+                            .show();
+                }, error -> {
+                    Log.w(TAG, "Could not list SmartThings Find devices", error);
+                    if (error instanceof SamsungFindApi.SessionExpiredException) {
+                        session.markExpired();
+                        this.activity.startActivity(SamsungFindActivity.toSignInAndImport(this.activity));
+                        return;
+                    }
+                    Toast.makeText(this.activity,
+                            this.activity.getString(R.string.samsung_find_list_failed, error.getMessage()),
+                            Toast.LENGTH_LONG).show();
+                });
+    }
+
+    private static OwnedBeacon samsungBeacon(final SmartThingsFind.Device device) {
+        final String id = "samsung-" + device.id;
+        return OwnedBeacon.builder()
+                .id(id)
+                .version(VERSION)
+                .content(null)
+                .alignmentPlist(null)
+                .accessoryJson(ExternalAccessory.newSamsung(device.id, "", device.name,
+                        device.isTag() ? "TAG" : device.kind))
+                .build();
+    }
+
     // ---- shared ----
 
     private void askName(final String suggestion, final Chosen<String> chosen) {
@@ -156,6 +232,17 @@ public final class ExternalDeviceImporter {
     }
 
     private void insert(final String id, final String accessoryJson, final String via) {
+        this.insertAll(List.of(OwnedBeacon.builder()
+                .id(id)
+                .version(VERSION)
+                .content(null)
+                .alignmentPlist(null)
+                .accessoryJson(accessoryJson)
+                .build()), via);
+    }
+
+    private void insertAll(final List<OwnedBeacon> beacons, final String via) {
+        final String id = beacons.get(0).id;
         final long now = System.currentTimeMillis();
         final Import anImport = Import.builder()
                 .version(VERSION)
@@ -164,19 +251,13 @@ public final class ExternalDeviceImporter {
                 .sourceUser(null)
                 .exportedVia(via)
                 .build();
-        final OwnedBeacon beacon = OwnedBeacon.builder()
-                .id(id)
-                .version(VERSION)
-                .content(null)
-                .alignmentPlist(null)
-                .accessoryJson(accessoryJson)
-                .build();
         try {
             final var async = new BeaconRepository(OpenTagViewerDatabase.getInstance(this.activity.getApplicationContext()))
-                    .addNewImport(new ImportData(anImport, List.of(beacon), List.of()))
+                    .addNewImport(new ImportData(anImport, beacons, List.of()))
                     .subscribeOn(Schedulers.io())
                     .observeOn(AndroidSchedulers.mainThread())
                     .subscribe(done -> {
+                        DeviceListChanges.changed();
                         Toast.makeText(this.activity, R.string.device_added, Toast.LENGTH_SHORT).show();
                         this.onChanged.run();
                     }, error -> {

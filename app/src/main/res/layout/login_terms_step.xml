@@ -80,7 +80,7 @@
     <!-- Same two buttons the rest of this screen uses, so they look and behave the same. -->
     <Button
         android:id="@+id/login_terms_agree_button"
-        style="@style/Widget.Material3.Button"
+        style="@style/FilledButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"

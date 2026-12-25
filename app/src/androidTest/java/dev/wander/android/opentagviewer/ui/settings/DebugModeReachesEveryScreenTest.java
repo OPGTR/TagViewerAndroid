@@ -267,9 +267,14 @@ public class DebugModeReachesEveryScreenTest {
                 shown[0] = block != null && block.getVisibility() == View.VISIBLE;
             });
             // Asked once the screen has drawn something, so "not yet built" is not read as
-            // "deliberately hidden".
-            onView(withId(R.id.device_debug_info)).check(matches(
-                    shown[0] ? isDisplayed() : not(isDisplayed())));
+            // "deliberately hidden". Scrolled to first: the block is at the foot of a long page,
+            // and whether it starts above the fold depends on which rows above it are showing
+            // (a battery row appears once any source has reported one).
+            if (shown[0]) {
+                onView(withId(R.id.device_debug_info)).perform(scrollTo()).check(matches(isDisplayed()));
+            } else {
+                onView(withId(R.id.device_debug_info)).check(matches(not(isDisplayed())));
+            }
         });
 
         this.closeTheScreen();

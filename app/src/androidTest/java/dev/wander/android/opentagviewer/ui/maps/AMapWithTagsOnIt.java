@@ -21,6 +21,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import dev.wander.android.opentagviewer.source.ExternalAccessory;
 import dev.wander.android.opentagviewer.ble.BlePermissions;
 import dev.wander.android.opentagviewer.DeviceStateGuard;
 import dev.wander.android.opentagviewer.MapsActivity;
@@ -116,9 +117,9 @@ public final class AMapWithTagsOnIt {
     /**
      * Seed a tag per name, each with a location, and put the fakes in place.
      *
-     * <p>Every tag is given a location on purpose. A tag without one gets no card and no pin -
-     * intended behaviour, and the reason a fixture that quietly seeded one would make a test
-     * about cards fail for a reason nowhere near the card.
+     * <p>Every tag is given a location on purpose. A tag without one gets no pin, and a fixture
+     * that quietly seeded one would make a test about the map fail for a reason nowhere near it.
+     * {@link #nowhereAt} takes one away again.
      */
     public AMapWithTagsOnIt seed(final String... names) {
         this.guard = DeviceStateGuard.capture(this.context);
@@ -313,6 +314,24 @@ public final class AMapWithTagsOnIt {
         }
 
         this.db.userBeaconOptionsDao().storeArrangement(positions, System.currentTimeMillis());
+        return this;
+    }
+
+    /**
+     * Make one of the seeded tags a phone rather than an accessory, so it is under Devices. A
+     * Galaxy, because that is told by its own record and not by an account.
+     */
+    public AMapWithTagsOnIt withAPhoneAt(final int seedIndex) {
+        this.db.ownedBeaconDao().updateAccessoryJson(this.beaconIds.get(seedIndex),
+                ExternalAccessory.newSamsung("test-phone", "test-user", "Phone", "PHONE"));
+        return this;
+    }
+
+    /** Leave one of the seeded tags without any location, as Samsung does for phones and earbuds. */
+    public AMapWithTagsOnIt nowhereAt(final int seedIndex) {
+        this.db.getOpenHelper().getWritableDatabase().execSQL(
+                "DELETE FROM LocationReport WHERE beacon_id = ?",
+                new Object[] {this.beaconIds.get(seedIndex)});
         return this;
     }
 

@@ -427,6 +427,9 @@ public class BleAccessorySoundTriggerTest {
         // Give it a moment to run a few cycles, then stop it.
         Thread.sleep(200);
         subscription.dispose();
+        // A cycle already under way on its own thread when that returned may still count itself.
+        // At 1ms apart, a loop that had not stopped would add far more in the wait below.
+        Thread.sleep(100);
         final int callsAtDispose = scannerCalls.get();
         Thread.sleep(200);
 

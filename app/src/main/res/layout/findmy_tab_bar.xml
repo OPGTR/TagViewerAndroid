@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The bottom tab bar, after Apple's Find My: Devices, Items, Me. The first two bring up the
+    cards of what they name, and tapped again put them away; with none
+    to bring up, a sheet says why. The one whose cards are up is selected.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/findmy_tab_bar"
+    android:layout_width="match_parent"
+    android:layout_height="62dp"
+    android:background="@drawable/glass_pill"
+    android:orientation="horizontal"
+    android:paddingStart="10dp"
+    android:paddingEnd="10dp">
+
+    <LinearLayout
+        android:id="@+id/findmy_tab_devices"
+        style="@style/FindMyTab">
+
+        <ImageView
+            style="@style/FindMyTabIcon"
+            android:importantForAccessibility="no"
+            android:src="@drawable/line_devices" />
+
+        <TextView
+            style="@style/FindMyTabLabel"
+            android:text="@string/findmy_tab_devices" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/findmy_tab_items"
+        style="@style/FindMyTab">
+
+        <ImageView
+            style="@style/FindMyTabIcon"
+            android:importantForAccessibility="no"
+            android:src="@drawable/line_items" />
+
+        <TextView
+            style="@style/FindMyTabLabel"
+            android:text="@string/findmy_tab_items" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/findmy_tab_me"
+        style="@style/FindMyTab">
+
+        <ImageView
+            style="@style/FindMyTabIcon"
+            android:importantForAccessibility="no"
+            android:src="@drawable/line_me" />
+
+        <TextView
+            style="@style/FindMyTabLabel"
+            android:text="@string/findmy_tab_me" />
+    </LinearLayout>
+</LinearLayout>

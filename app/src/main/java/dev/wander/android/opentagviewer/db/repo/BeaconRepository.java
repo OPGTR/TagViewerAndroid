@@ -1,5 +1,6 @@
 package dev.wander.android.opentagviewer.db.repo;
 
+import dev.wander.android.opentagviewer.found.NewReportFeed;
 import android.util.Log;
 
 import java.util.ArrayList;
@@ -48,6 +49,7 @@ import lombok.NonNull;
 import dev.wander.android.opentagviewer.db.room.dao.OwnedBeaconDao;
 import java.util.Collections;
 import java.util.Random;
+import java.util.Comparator;
 
 public class BeaconRepository {
     private final static String TAG = BeaconRepository.class.getSimpleName();
@@ -512,18 +514,32 @@ public class BeaconRepository {
             final List<Long> alignedAt = new ArrayList<>();
 
             for (final AccessoryRequest request : requests) {
-                final OwnedBeacon row = dao.getById(request.getBeaconId());
-                // **Both, and the later one wins.** The export's record is frozen at import;
-                // the accessory state carries the alignment the last fetch actually reached.
-                // Reading only the record showed the banner on every refresh for anybody whose
-                // export was more than a week old, however recently their tags had updated.
-                alignedAt.add(row == null ? null : SlowFirstFetch.laterOf(
-                        AccessoryAlignment.alignedAtMillis(row.accessoryJson),
-                        KeyAlignmentPlist.observedAtMillis(row.alignmentPlist)));
+                alignedAt.add(alignedAt(dao.getById(request.getBeaconId())));
             }
 
             return SlowFirstFetch.isLikely(alignedAt, System.currentTimeMillis());
         }).subscribeOn(Schedulers.io());
+    }
+
+    /**
+     * When a tag's keys were last aligned.
+     *
+     * <p><b>Both records, and the later one wins.</b> The export's is frozen at import; the
+     * accessory state carries the alignment the last fetch actually reached. Reading only the
+     * first showed the banner on every refresh for anybody whose export was more than a week old,
+     * however recently their tags had updated.
+     */
+    private static Long alignedAt(final OwnedBeacon row) {
+        return row == null ? null : SlowFirstFetch.laterOf(
+                AccessoryAlignment.alignedAtMillis(row.accessoryJson),
+                KeyAlignmentPlist.observedAtMillis(row.alignmentPlist));
+    }
+
+    /** As the private one, for one tag. Empty when nothing says, the longest search there is. */
+    public Observable<Optional<Long>> keysAlignedAt(final String beaconId) {
+        return Observable.fromCallable(
+                        () -> Optional.ofNullable(alignedAt(db.ownedBeaconDao().getById(beaconId))))
+                .subscribeOn(Schedulers.io());
     }
 
     public Observable<List<AccessoryRequest>> toAccessoryRequests(Map<String, String> beaconIdToPlistFallback) {
@@ -734,6 +750,10 @@ public class BeaconRepository {
             // Handed back rather than announced as a bare boolean so a caller that draws a map
             // can put this on it without rebuilding the same report from the same inputs and
             // risking a second, subtly different definition of what a local report looks like.
+            NewReportFeed.publish(new NewReportFeed.Report(beaconId, report.getTimestamp(),
+                    report.getLatitude(), report.getLongitude(), true,
+                    report.getHorizontalAccuracy()));
+
             return Optional.of(report);
         }).subscribeOn(Schedulers.io());
     }
@@ -979,6 +999,21 @@ public class BeaconRepository {
                             .toArray(LocationReport[]::new);
 
             db.locationReportDao().insertAll(allRecords);
+
+            // The newest report per tag only: a fetch brings back dozens per tag, and a listener
+            // that wants "has this been seen since X" needs only the latest. See NewReportFeed.
+            for (final var entry : reportsForBeaconId.entrySet()) {
+                if (!held.contains(entry.getKey()) || entry.getValue() == null) {
+                    continue;
+                }
+                entry.getValue().stream()
+                        .max(Comparator.comparingLong(BeaconLocationReport::getTimestamp))
+                        .ifPresent(newest -> NewReportFeed.publish(new NewReportFeed.Report(
+                                entry.getKey(), newest.getTimestamp(), newest.getLatitude(),
+                                newest.getLongitude(),
+                                LocationReport.PROVENANCE_LOCAL.equals(newest.getProvenance()),
+                                newest.getHorizontalAccuracy())));
+            }
 
             return reportsForBeaconId;
         }).subscribeOn(Schedulers.io());

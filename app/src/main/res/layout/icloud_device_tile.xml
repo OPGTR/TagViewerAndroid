@@ -15,7 +15,6 @@
     android:layout_marginTop="6dp"
     android:layout_marginBottom="6dp"
     android:background="@drawable/layout_rounded"
-    android:backgroundTint="?attr/colorSurfaceContainerLow"
     android:clickable="true"
     android:focusable="true"
     android:foreground="@drawable/ripple_rounded_rect"
